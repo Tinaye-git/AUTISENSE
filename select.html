@@ -1,560 +1,671 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Who is using AutiSense? - View Selector</title>
-  <meta name="description" content="Select whether to enter the sensory-friendly Child view or the PIN-protected Caregiver hub.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Who is using AutiSense? - View Selector</title>
+    <meta
+      name="description"
+      content="Select whether to enter the sensory-friendly Child view or the PIN-protected Caregiver hub."
+    />
 
-  <!-- Sensory-friendly Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Sensory-friendly Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="shared.css" />
 
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <script>
+      (function () {
+        try {
+          const path = window.location.pathname.toLowerCase();
+          const protectedPage =
+            path.includes("select.html") ||
+            path.includes("app.html") ||
+            path.includes("caregiver.html");
+          if (!protectedPage) return;
+          const demoMode =
+            new URLSearchParams(window.location.search).get("demo") === "1" ||
+            sessionStorage.getItem("autisense_demo") === "1";
+          if (demoMode) sessionStorage.setItem("autisense_demo", "1");
+          const hasAccount = !!localStorage.getItem("autisense_account");
+          if (!hasAccount && !demoMode) {
+            window.location.replace("index.html");
+          }
+        } catch (e) {
+          // Guard fallback: do not block pages if storage is unavailable.
+        }
+      })();
+    </script>
 
-    body {
-      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      line-height: 1.6;
-      font-size: 1.05rem;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background-color var(--trans-normal), color var(--trans-normal);
-    }
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
 
-    h1, h2, h3, h4 {
-      font-family: 'Lexend', sans-serif;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
+      body {
+        font-family:
+          "Nunito",
+          "Lexend",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+        line-height: 1.6;
+        font-size: 1.05rem;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transition:
+          background-color var(--trans-normal),
+          color var(--trans-normal);
+      }
 
-    a {
-      color: var(--accent-primary);
-      text-decoration: none;
-    }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Lexend", sans-serif;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.3;
+      }
 
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(245, 243, 238, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--card-border);
-    }
+      a {
+        color: var(--accent-primary);
+        text-decoration: none;
+      }
 
-    body.theme-twilight .site-header {
-      background: rgba(21, 28, 24, 0.92);
-    }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: rgba(245, 243, 238, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--card-border);
+      }
 
-    .header-inner {
-      max-width: 840px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
+      body.theme-twilight .site-header {
+        background: rgba(21, 28, 24, 0.92);
+      }
 
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-main);
-      font-family: 'Lexend', sans-serif;
-      font-weight: 700;
-      font-size: 1.25rem;
-    }
+      .header-inner {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
 
-    .brand-logo-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--sage-100);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      border: 1px solid var(--card-border);
-    }
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-main);
+        font-family: "Lexend", sans-serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
 
-    body.theme-twilight .brand-logo-icon {
-      background: var(--accent-soft);
-    }
+      .brand-logo-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--sage-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        border: 1px solid var(--card-border);
+      }
 
-    .theme-toggle-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      cursor: pointer;
-      transition: background var(--trans-fast);
-    }
+      body.theme-twilight .brand-logo-icon {
+        background: var(--accent-soft);
+      }
 
-    .theme-toggle-btn:hover {
-      background: var(--accent-soft);
-    }
+      .theme-toggle-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: background var(--trans-fast);
+      }
 
-    /* Main Container */
-    .select-main {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 40px 16px 60px;
-    }
+      .theme-toggle-btn:hover {
+        background: var(--accent-soft);
+      }
 
-    .select-container {
-      width: 100%;
-      max-width: 840px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      text-align: center;
-    }
+      /* Main Container */
+      .select-main {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 16px 60px;
+      }
 
-    .select-header {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-    }
+      .select-container {
+        width: 100%;
+        max-width: 840px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        text-align: center;
+      }
 
-    .select-header h1 {
-      font-size: clamp(2rem, 3.6vw, 2.7rem);
-      letter-spacing: -0.02em;
-    }
+      .select-header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
 
-    .select-header p {
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      max-width: 520px;
-    }
+      .select-header h1 {
+        font-size: clamp(2rem, 3.6vw, 2.7rem);
+        letter-spacing: -0.02em;
+      }
 
-    /* Active Child Selector Strip */
-    .child-picker-section {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-lg);
-      padding: 18px 24px;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-      text-align: left;
-    }
+      .select-header p {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 520px;
+      }
 
-    .child-picker-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+      /* Active Child Selector Strip */
+      .child-picker-section {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 18px 24px;
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        text-align: left;
+      }
 
-    .child-cards-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      width: 100%;
-    }
+      .child-picker-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
 
-    .child-select-btn {
-      flex: 1;
-      min-width: 180px;
-      background: var(--app-bg);
-      border: 2px solid var(--card-border);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      transition: all var(--trans-fast);
-      font-family: inherit;
-      color: var(--text-main);
-    }
+      .child-cards-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+      }
 
-    .child-select-btn:hover {
-      border-color: var(--accent-primary);
-      background: var(--card-bg);
-      transform: translateY(-2px);
-    }
+      .child-select-btn {
+        flex: 1;
+        min-width: 180px;
+        background: var(--app-bg);
+        border: 2px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all var(--trans-fast);
+        font-family: inherit;
+        color: var(--text-main);
+      }
 
-    .child-select-btn.active {
-      border-color: var(--accent-primary);
-      background: var(--sage-100);
-      box-shadow: 0 4px 14px rgba(85, 117, 100, 0.2);
-    }
+      .child-select-btn:hover {
+        border-color: var(--accent-primary);
+        background: var(--card-bg);
+        transform: translateY(-2px);
+      }
 
-    body.theme-twilight .child-select-btn.active {
-      background: var(--accent-soft);
-    }
+      .child-select-btn.active {
+        border-color: var(--accent-primary);
+        background: var(--sage-100);
+        box-shadow: 0 4px 14px rgba(85, 117, 100, 0.2);
+      }
 
-    .child-btn-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--card-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      border: 1px solid var(--card-border);
-      flex-shrink: 0;
-    }
+      body.theme-twilight .child-select-btn.active {
+        background: var(--accent-soft);
+      }
 
-    .child-btn-info {
-      display: flex;
-      flex-direction: column;
-    }
+      .child-btn-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        border: 1px solid var(--card-border);
+        flex-shrink: 0;
+      }
 
-    .child-btn-info strong {
-      font-family: 'Lexend', sans-serif;
-      font-size: 1.05rem;
-    }
+      .child-btn-info {
+        display: flex;
+        flex-direction: column;
+      }
 
-    .child-btn-info span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
+      .child-btn-info strong {
+        font-family: "Lexend", sans-serif;
+        font-size: 1.05rem;
+      }
 
-    .add-child-inline-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.84rem;
-      color: var(--accent-primary);
-      font-weight: 700;
-      text-decoration: underline;
-    }
+      .child-btn-info span {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
 
-    /* Two Primary Big View Choice Cards */
-    .view-choice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
+      .add-child-inline-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.84rem;
+        color: var(--accent-primary);
+        font-weight: 700;
+        text-decoration: underline;
+      }
 
-    .choice-card {
-      background: var(--card-bg);
-      border: 2px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 38px 28px;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--text-main);
-      position: relative;
-      transition: all var(--trans-fast);
-    }
-
-    .choice-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-hover);
-    }
-
-    /* Child Card Soft Theme */
-    .choice-card-child {
-      border-color: rgba(143, 168, 155, 0.4);
-    }
-    .choice-card-child:hover {
-      border-color: var(--accent-primary);
-      background: linear-gradient(180deg, var(--card-bg) 0%, var(--sage-50) 100%);
-    }
-
-    /* Caregiver Card Soft Theme */
-    .choice-card-caregiver {
-      border-color: rgba(147, 120, 181, 0.4);
-    }
-    .choice-card-caregiver:hover {
-      border-color: var(--lavender-500);
-      background: linear-gradient(180deg, var(--card-bg) 0%, var(--lavender-50) 100%);
-    }
-
-    body.theme-twilight .choice-card-child:hover {
-      background: linear-gradient(180deg, var(--card-bg) 0%, rgba(85, 117, 100, 0.12) 100%);
-    }
-
-    body.theme-twilight .choice-card-caregiver:hover {
-      background: linear-gradient(180deg, var(--card-bg) 0%, rgba(147, 120, 181, 0.12) 100%);
-    }
-
-    .choice-badge {
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 4px 12px;
-      border-radius: var(--radius-full);
-    }
-
-    .choice-badge-child {
-      background: var(--sage-100);
-      color: var(--sage-800);
-    }
-    .choice-badge-caregiver {
-      background: var(--lavender-100);
-      color: var(--lavender-700);
-    }
-
-    body.theme-twilight .choice-badge-child { background: var(--accent-soft); color: var(--sage-200); }
-    body.theme-twilight .choice-badge-caregiver { background: rgba(147, 120, 181, 0.2); color: var(--lavender-300); }
-
-    .choice-icon-stage {
-      width: 76px;
-      height: 76px;
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.4rem;
-      margin: 4px 0;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-    }
-
-    .choice-card-child .choice-icon-stage {
-      background: linear-gradient(135deg, var(--peach-100) 0%, var(--sage-100) 100%);
-    }
-    .choice-card-caregiver .choice-icon-stage {
-      background: linear-gradient(135deg, var(--blue-100) 0%, var(--lavender-100) 100%);
-    }
-
-    .choice-card h2 {
-      font-size: 1.6rem;
-    }
-
-    .choice-card p {
-      font-size: 0.98rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .choice-action-pill {
-      margin-top: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 800;
-      padding: 10px 22px;
-      border-radius: var(--radius-full);
-      color: #FFFFFF;
-      transition: all var(--trans-fast);
-    }
-
-    .choice-card-child .choice-action-pill {
-      background: var(--accent-primary);
-      box-shadow: 0 4px 12px rgba(85, 117, 100, 0.25);
-    }
-    .choice-card-caregiver .choice-action-pill {
-      background: var(--lavender-500);
-      box-shadow: 0 4px 12px rgba(147, 120, 181, 0.25);
-    }
-
-    /* Bottom Info */
-    .select-footer-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      font-size: 0.92rem;
-      color: var(--text-subtle);
-      margin-top: 8px;
-    }
-
-    .select-footer-links a {
-      color: var(--text-muted);
-      text-decoration: underline;
-    }
-
-    @media (max-width: 700px) {
+      /* Two Primary Big View Choice Cards */
       .view-choice-grid {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
       }
+
       .choice-card {
-        padding: 28px 22px;
+        background: var(--card-bg);
+        border: 2px solid var(--card-border);
+        border-radius: var(--radius-xl);
+        padding: 38px 28px;
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        color: var(--text-main);
+        position: relative;
+        transition: all var(--trans-fast);
       }
-    }
-  </style>
-</head>
-<body>
 
-  <!-- Accessible Skip Link -->
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+      .choice-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+      }
 
-  <!-- Header -->
-  <header class="site-header" role="banner">
-    <div class="header-inner">
-      <a href="index.html" class="brand-link" aria-label="AutiSense Home">
-        <span class="brand-logo-icon" aria-hidden="true">🌿</span>
-        <span>AutiSense</span>
-      </a>
+      /* Child Card Soft Theme */
+      .choice-card-child {
+        border-color: rgba(143, 168, 155, 0.4);
+      }
+      .choice-card-child:hover {
+        border-color: var(--accent-primary);
+        background: linear-gradient(
+          180deg,
+          var(--card-bg) 0%,
+          var(--sage-50) 100%
+        );
+      }
 
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleLocalTheme()" title="Toggle Soft Daylight / Calming Twilight Theme" aria-label="Toggle sensory color theme">
-          🌙
-        </button>
-      </div>
-    </div>
-  </header>
+      /* Caregiver Card Soft Theme */
+      .choice-card-caregiver {
+        border-color: rgba(147, 120, 181, 0.4);
+      }
+      .choice-card-caregiver:hover {
+        border-color: var(--lavender-500);
+        background: linear-gradient(
+          180deg,
+          var(--card-bg) 0%,
+          var(--lavender-50) 100%
+        );
+      }
 
-  <!-- Main View Selector Content -->
-  <main class="select-main" id="main-content">
-    <div class="select-container">
-      
-      <div class="select-header">
-        <h1>Who is using AutiSense?</h1>
-        <p>Choose the calm, picture-based Child view or enter the PIN-protected Caregiver hub.</p>
-      </div>
+      body.theme-twilight .choice-card-child:hover {
+        background: linear-gradient(
+          180deg,
+          var(--card-bg) 0%,
+          rgba(85, 117, 100, 0.12) 100%
+        );
+      }
 
-      <!-- Child Profile Selector (Shown when >= 1 child exists) -->
-      <section class="child-picker-section" id="child-picker-container" aria-label="Active Child Profile">
-        <div class="child-picker-header">
-          <span>Active Child Profile:</span>
-          <a href="profile.html" class="add-child-inline-btn">+ Add another child</a>
-        </div>
-        <div class="child-cards-row" id="child-cards-list" role="radiogroup" aria-label="Select active child">
-          <!-- Dynamically populated by JS -->
-        </div>
-      </section>
+      body.theme-twilight .choice-card-caregiver:hover {
+        background: linear-gradient(
+          180deg,
+          var(--card-bg) 0%,
+          rgba(147, 120, 181, 0.12) 100%
+        );
+      }
 
-      <!-- Two Large View Choices -->
-      <div class="view-choice-grid">
-        
-        <!-- 1. Child View Card -->
-        <a href="app.html" class="choice-card choice-card-child" id="btn-child-view" aria-label="Enter Child View">
-          <span class="choice-badge choice-badge-child">Sensory Safe Space</span>
-          <div class="choice-icon-stage" aria-hidden="true">
-            <span id="child-view-avatar">🌟</span>
-          </div>
-          <h2 id="child-view-title">Child view</h2>
-          <p>Simple, peaceful and picture-based. Features guided breathing, bubble popping, picture sentences, and visual routines.</p>
-          <span class="choice-action-pill">
-            <span>Open Child View</span>
-            <span aria-hidden="true">&rarr;</span>
-          </span>
+      .choice-badge {
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+      }
+
+      .choice-badge-child {
+        background: var(--sage-100);
+        color: var(--sage-800);
+      }
+      .choice-badge-caregiver {
+        background: var(--lavender-100);
+        color: var(--lavender-700);
+      }
+
+      body.theme-twilight .choice-badge-child {
+        background: var(--accent-soft);
+        color: var(--sage-200);
+      }
+      body.theme-twilight .choice-badge-caregiver {
+        background: rgba(147, 120, 181, 0.2);
+        color: var(--lavender-300);
+      }
+
+      .choice-icon-stage {
+        width: 76px;
+        height: 76px;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.4rem;
+        margin: 4px 0;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      }
+
+      .choice-card-child .choice-icon-stage {
+        background: linear-gradient(
+          135deg,
+          var(--peach-100) 0%,
+          var(--sage-100) 100%
+        );
+      }
+      .choice-card-caregiver .choice-icon-stage {
+        background: linear-gradient(
+          135deg,
+          var(--blue-100) 0%,
+          var(--lavender-100) 100%
+        );
+      }
+
+      .choice-card h2 {
+        font-size: 1.6rem;
+      }
+
+      .choice-card p {
+        font-size: 0.98rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+
+      .choice-action-pill {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Nunito", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        padding: 10px 22px;
+        border-radius: var(--radius-full);
+        color: #ffffff;
+        transition: all var(--trans-fast);
+      }
+
+      .choice-card-child .choice-action-pill {
+        background: var(--accent-primary);
+        box-shadow: 0 4px 12px rgba(85, 117, 100, 0.25);
+      }
+      .choice-card-caregiver .choice-action-pill {
+        background: var(--lavender-500);
+        box-shadow: 0 4px 12px rgba(147, 120, 181, 0.25);
+      }
+
+      /* Bottom Info */
+      .select-footer-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        font-size: 0.92rem;
+        color: var(--text-subtle);
+        margin-top: 8px;
+      }
+
+      .select-footer-links a {
+        color: var(--text-muted);
+        text-decoration: underline;
+      }
+
+      @media (max-width: 700px) {
+        .view-choice-grid {
+          grid-template-columns: 1fr;
+        }
+        .choice-card {
+          padding: 28px 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Accessible Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <a href="index.html" class="brand-link" aria-label="AutiSense Home">
+          <span class="brand-logo-icon" aria-hidden="true">🌿</span>
+          <span>AutiSense</span>
         </a>
 
-        <!-- 2. Caregiver View Card -->
-        <a href="caregiver.html" class="choice-card choice-card-caregiver" id="btn-caregiver-view" aria-label="Enter Caregiver Hub">
-          <span class="choice-badge choice-badge-caregiver">PIN-Protected Hub</span>
-          <div class="choice-icon-stage" aria-hidden="true">
-            🛡️
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button
+            class="theme-toggle-btn"
+            id="theme-toggle"
+            onclick="toggleLocalTheme()"
+            title="Toggle Soft Daylight / Calming Twilight Theme"
+            aria-label="Toggle sensory color theme"
+          >
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Selector Content -->
+    <main class="select-main" id="main-content">
+      <div class="select-container">
+        <div class="select-header">
+          <h1>Who is using AutiSense?</h1>
+          <p>
+            Choose the calm, picture-based Child view or enter the PIN-protected
+            Caregiver hub.
+          </p>
+        </div>
+
+        <!-- Child Profile Selector (Shown when >= 1 child exists) -->
+        <section
+          class="child-picker-section"
+          id="child-picker-container"
+          aria-label="Active Child Profile"
+        >
+          <div class="child-picker-header">
+            <span>Active Child Profile:</span>
+            <a href="profile.html" class="add-child-inline-btn"
+              >+ Add another child</a
+            >
           </div>
-          <h2>Caregiver view</h2>
-          <p>Protected by a PIN. View real-time activity, customize visual routines, manage contacts, and log sensory journal notes.</p>
-          <span class="choice-action-pill">
-            <span>Open Caregiver Hub</span>
-            <span aria-hidden="true">🔒</span>
-          </span>
-        </a>
+          <div
+            class="child-cards-row"
+            id="child-cards-list"
+            role="radiogroup"
+            aria-label="Select active child"
+          >
+            <!-- Dynamically populated by JS -->
+          </div>
+        </section>
 
+        <!-- Two Large View Choices -->
+        <div class="view-choice-grid">
+          <!-- 1. Child View Card -->
+          <a
+            href="app.html"
+            class="choice-card choice-card-child"
+            id="btn-child-view"
+            aria-label="Enter Child View"
+          >
+            <span class="choice-badge choice-badge-child"
+              >Sensory Safe Space</span
+            >
+            <div class="choice-icon-stage" aria-hidden="true">
+              <span id="child-view-avatar">🌟</span>
+            </div>
+            <h2 id="child-view-title">Child view</h2>
+            <p>
+              Simple, peaceful and picture-based. Features guided breathing,
+              bubble popping, picture sentences, and visual routines.
+            </p>
+            <span class="choice-action-pill">
+              <span>Open Child View</span>
+              <span aria-hidden="true">&rarr;</span>
+            </span>
+          </a>
+
+          <!-- 2. Caregiver View Card -->
+          <a
+            href="caregiver.html"
+            class="choice-card choice-card-caregiver"
+            id="btn-caregiver-view"
+            aria-label="Enter Caregiver Hub"
+          >
+            <span class="choice-badge choice-badge-caregiver"
+              >PIN-Protected Hub</span
+            >
+            <div class="choice-icon-stage" aria-hidden="true">🛡️</div>
+            <h2>Caregiver view</h2>
+            <p>
+              Protected by a PIN. View real-time activity, customize visual
+              routines, manage contacts, and log sensory journal notes.
+            </p>
+            <span class="choice-action-pill">
+              <span>Open Caregiver Hub</span>
+              <span aria-hidden="true">🔒</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- Bottom Helper -->
+        <div class="select-footer-links">
+          <a href="index.html">&larr; Back to Landing Page</a>
+          <span>&bull;</span>
+          <a href="caregiver.html#settings">Manage Profiles</a>
+        </div>
       </div>
+    </main>
 
-      <!-- Bottom Helper -->
-      <div class="select-footer-links">
-        <a href="index.html">&larr; Back to Landing Page</a>
-        <span>&bull;</span>
-        <a href="caregiver.html#settings">Manage Profiles</a>
-      </div>
-
-    </div>
-  </main>
-
-  <script src="shared.js"></script>
-  <script>
-    function toggleLocalTheme() {
-      const isTwilight = document.body.classList.toggle('theme-twilight');
-      const themeBtn = document.getElementById('theme-toggle');
-      if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
-      try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
-      } catch (err) {}
-    }
-
-    function renderChildPicker() {
-      const container = document.getElementById('child-cards-list');
-      const children = getChildren();
-      const activeChild = getActiveChild();
-
-      // Update avatar on the child view card
-      const childAvatarSpan = document.getElementById('child-view-avatar');
-      const childTitle = document.getElementById('child-view-title');
-      if (childAvatarSpan && activeChild) {
-        childAvatarSpan.textContent = activeChild.avatar || '🌟';
-      }
-      if (childTitle && activeChild) {
-        childTitle.textContent = `${activeChild.name}'s view`;
+    <script src="shared.js"></script>
+    <script>
+      function toggleLocalTheme() {
+        const isTwilight = document.body.classList.toggle("theme-twilight");
+        const themeBtn = document.getElementById("theme-toggle");
+        if (themeBtn) themeBtn.textContent = isTwilight ? "☀️" : "🌙";
+        try {
+          localStorage.setItem(
+            "autisense_theme",
+            isTwilight ? "twilight" : "daylight",
+          );
+        } catch (err) {}
       }
 
-      if (children.length === 0) {
-        container.innerHTML = `
+      function renderChildPicker() {
+        const container = document.getElementById("child-cards-list");
+        const children = getChildren();
+        const activeChild = getActiveChild();
+
+        // Update avatar on the child view card
+        const childAvatarSpan = document.getElementById("child-view-avatar");
+        const childTitle = document.getElementById("child-view-title");
+        if (childAvatarSpan && activeChild) {
+          childAvatarSpan.textContent = activeChild.avatar || "🌟";
+        }
+        if (childTitle && activeChild) {
+          childTitle.textContent = `${activeChild.name}'s view`;
+        }
+
+        if (children.length === 0) {
+          container.innerHTML = `
           <div style="font-size:0.9rem; color:var(--text-muted); padding: 8px 0;">
             Using standard demo profile (Leo). <a href="profile.html" style="text-decoration:underline;">Create a profile &rarr;</a>
           </div>
         `;
-        return;
-      }
+          return;
+        }
 
-      container.innerHTML = children.map(child => {
-        const isCurrent = activeChild && (activeChild.id === child.id || activeChild.name === child.name);
-        return `
+        container.innerHTML = children
+          .map((child) => {
+            const isCurrent =
+              activeChild &&
+              (activeChild.id === child.id || activeChild.name === child.name);
+            return `
           <button type="button" 
-                  class="child-select-btn ${isCurrent ? 'active' : ''}" 
+                  class="child-select-btn ${isCurrent ? "active" : ""}" 
                   onclick="selectActiveChildProfile('${child.id}')"
                   role="radio"
-                  aria-checked="${isCurrent ? 'true' : 'false'}"
+                  aria-checked="${isCurrent ? "true" : "false"}"
                   aria-label="Select ${child.name}">
-            <div class="child-btn-avatar">${child.avatar || '🌟'}</div>
+            <div class="child-btn-avatar">${child.avatar || "🌟"}</div>
             <div class="child-btn-info">
               <strong>${child.name}</strong>
-              <span>Age ${child.ageRange || 'Child'}</span>
+              <span>Age ${child.ageRange || "Child"}</span>
             </div>
-            ${isCurrent ? '<span style="margin-left:auto; color:var(--accent-primary); font-weight:800; font-size:1.1rem;">✓</span>' : ''}
+            ${isCurrent ? '<span style="margin-left:auto; color:var(--accent-primary); font-weight:800; font-size:1.1rem;">✓</span>' : ""}
           </button>
         `;
-      }).join('');
-    }
+          })
+          .join("");
+      }
 
-    function selectActiveChildProfile(childId) {
-      setActiveChild(childId);
-      renderChildPicker();
-      playGentleSharedChime(520, 0.12);
-    }
+      function selectActiveChildProfile(childId) {
+        setActiveChild(childId);
+        renderChildPicker();
+        playGentleSharedChime(520, 0.12);
+      }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderChildPicker();
-    });
-  </script>
-</body>
+      window.addEventListener("DOMContentLoaded", () => {
+        renderChildPicker();
+      });
+    </script>
+  </body>
 </html>

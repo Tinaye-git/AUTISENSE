@@ -1,1294 +1,1725 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Caregiver Hub - AutiSense</title>
-  <meta name="description" content="PIN-protected caregiver control hub for AutiSense. Monitor activity, edit visual routines, manage contacts, and log wellbeing notes.">
-
-  <!-- Sensory-friendly Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="shared.css">
-
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      line-height: 1.6;
-      font-size: 1rem;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background-color var(--trans-normal), color var(--trans-normal);
-    }
-
-    h1, h2, h3, h4 {
-      font-family: 'Lexend', sans-serif;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
-    a {
-      color: var(--accent-primary);
-      text-decoration: none;
-    }
-
-    button {
-      font-family: inherit;
-      border: none;
-      background: none;
-      cursor: pointer;
-      font-size: inherit;
-    }
-
-    /* Caregiver Hub Header */
-    .hub-header {
-      position: sticky;
-      top: 0;
-      z-index: 900;
-      background: rgba(245, 243, 238, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--card-border);
-      transition: background-color var(--trans-normal);
-    }
-
-    body.theme-twilight .hub-header {
-      background: rgba(21, 28, 24, 0.95);
-    }
-
-    .hub-header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .hub-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Lexend', sans-serif;
-      font-weight: 700;
-      font-size: 1.25rem;
-    }
-
-    .hub-tag {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 3px 8px;
-      border-radius: var(--radius-full);
-      background: var(--lavender-100);
-      color: var(--lavender-700);
-      border: 1px solid var(--card-border);
-    }
-
-    body.theme-twilight .hub-tag {
-      background: rgba(147, 120, 181, 0.25);
-      color: var(--lavender-300);
-    }
-
-    .hub-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-child-view-pill {
-      background: var(--accent-soft);
-      color: var(--accent-primary);
-      border: 1px solid var(--card-border);
-      padding: 6px 14px;
-      border-radius: var(--radius-full);
-      font-size: 0.88rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all var(--trans-fast);
-    }
-
-    .btn-child-view-pill:hover {
-      background: var(--accent-primary);
-      color: #FFFFFF;
-      transform: translateY(-1px);
-    }
-
-    .btn-lock-pill {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all var(--trans-fast);
-    }
-
-    .btn-lock-pill:hover {
-      background: var(--rose-100);
-      color: var(--rose-500);
-      border-color: rgba(201, 91, 103, 0.4);
-    }
-
-    .btn-logout-pill {
-      background: var(--cream-100);
-      border: 1px solid var(--card-border);
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all var(--trans-fast);
-    }
-
-    .btn-logout-pill:hover {
-      background: #FEECEB;
-      color: #A93226;
-    }
-
-    body.theme-twilight .btn-logout-pill {
-      background: var(--accent-soft);
-    }
-
-    /* Sub-nav Strip */
-    .hub-nav-strip {
-      background: var(--card-bg);
-      border-bottom: 1px solid var(--card-border);
-      padding: 6px 20px;
-    }
-
-    .hub-nav-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .hub-nav-inner::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-btn {
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-family: 'Lexend', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: all var(--trans-fast);
-    }
-
-    .tab-btn:hover {
-      color: var(--text-main);
-      background: var(--app-bg);
-    }
-
-    .tab-btn.active {
-      color: var(--accent-primary);
-      background: var(--accent-soft);
-      font-weight: 700;
-    }
-
-    body.theme-twilight .tab-btn.active {
-      background: rgba(85, 117, 100, 0.25);
-    }
-
-    /* Main Content */
-    .hub-main {
-      flex: 1;
-      max-width: 1040px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 24px 20px 60px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 22px;
-      animation: gentle-fade 0.25s ease-out;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
-    @keyframes gentle-fade {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Containers */
-    .hub-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .hub-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hub-card-title {
-      font-size: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Child Overview Badge Card */
-    .child-summary-hero {
-      background: linear-gradient(135deg, var(--card-bg) 0%, var(--lavender-50) 100%);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 22px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    body.theme-twilight .child-summary-hero {
-      background: linear-gradient(135deg, var(--card-bg) 0%, rgba(147, 120, 181, 0.12) 100%);
-    }
-
-    .child-hero-details {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .child-hero-avatar {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: var(--sage-100);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      border: 2px solid var(--card-border);
-      box-shadow: var(--shadow-soft);
-    }
-
-    body.theme-twilight .child-hero-avatar {
-      background: var(--accent-soft);
-    }
-
-    /* Telemetry Cards Grid */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
-    .telemetry-card {
-      background: var(--app-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: relative;
-    }
-
-    .telemetry-badge-tag {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-size: 0.65rem;
-      font-weight: 800;
-      background: var(--cream-200);
-      color: var(--text-muted);
-      padding: 2px 6px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    body.theme-twilight .telemetry-badge-tag {
-      background: var(--accent-soft);
-    }
-
-    .telemetry-val {
-      font-family: 'Lexend', sans-serif;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin: 4px 0 2px;
-    }
-
-    .telemetry-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* GPS Map Card */
-    .map-preview-box {
-      height: 160px;
-      background: #DEE7E2;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--card-border);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body.theme-twilight .map-preview-box {
-      background: #1C2721;
-    }
-
-    .map-grid {
-      position: absolute;
-      inset: 0;
-      background-size: 28px 28px;
-      background-image: 
-        linear-gradient(to right, rgba(85, 117, 100, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(85, 117, 100, 0.12) 1px, transparent 1px);
-    }
-
-    .map-circle {
-      position: absolute;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: rgba(85, 168, 116, 0.2);
-      border: 2px dashed #55A874;
-    }
-
-    .map-pin {
-      position: relative;
-      z-index: 2;
-      background: #FFFFFF;
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #27362E;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Activity Feed Items */
-    .activity-feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .activity-item-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 14px 16px;
-      background: var(--app-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      transition: background var(--trans-fast);
-    }
-
-    .activity-item-row:hover {
-      background: var(--card-bg);
-    }
-
-    .activity-icon-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      flex-shrink: 0;
-    }
-
-    .activity-row-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .activity-row-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .activity-type-pill {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
-    .pill-mood { background: var(--peach-100); color: #8F492D; }
-    .pill-routine { background: var(--sage-100); color: #2D5441; }
-    .pill-aac { background: var(--blue-100); color: #2B627D; }
-
-    body.theme-twilight .pill-mood { background: rgba(227, 151, 116, 0.2); color: #F0BDBD; }
-    body.theme-twilight .pill-routine { background: rgba(85, 117, 100, 0.25); color: #C7DEC4; }
-    body.theme-twilight .pill-aac { background: rgba(91, 142, 166, 0.25); color: #A2C4D9; }
-
-    .activity-time {
-      font-size: 0.76rem;
-      color: var(--text-subtle);
-    }
-
-    .activity-val-text {
-      font-size: 0.96rem;
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    /* Routine Editor List */
-    .routine-edit-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--app-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
-      gap: 12px;
-    }
-
-    /* Contact Card */
-    .contacts-grid-layout {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .contact-entry-card {
-      background: var(--app-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* Journal Entry */
-    .journal-box {
-      border-left: 4px solid var(--accent-primary);
-      background: var(--app-bg);
-      border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.92rem;
-    }
-
-    .journal-box.high-severity {
-      border-left-color: var(--peach-400);
-    }
-
-    /* Form Fields */
-    .hub-form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hub-label {
-      font-family: 'Lexend', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .hub-input,
-    .hub-select,
-    .hub-textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 0.96rem;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--card-border);
-      background: var(--app-bg);
-      color: var(--text-main);
-    }
-
-    .hub-input:focus,
-    .hub-select:focus,
-    .hub-textarea:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px rgba(85, 117, 100, 0.18);
-    }
-
-    /* 4-DIGIT PIN OVERLAY MODAL */
-    .pin-modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(21, 28, 24, 0.8);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 99999;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .pin-modal-overlay.active {
-      display: flex;
-    }
-
-    .pin-modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 32px 28px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 18px;
-    }
-
-    .pin-lock-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--lavender-100);
-      color: var(--lavender-700);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-    }
-
-    body.theme-twilight .pin-lock-icon {
-      background: rgba(147, 120, 181, 0.25);
-      color: var(--lavender-300);
-    }
-
-    .pin-dots-display {
-      display: flex;
-      gap: 14px;
-      margin: 8px 0;
-    }
-
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--card-border);
-      background: var(--app-bg);
-      transition: all var(--trans-fast);
-    }
-
-    .pin-dot.filled {
-      background: var(--accent-primary);
-      border-color: var(--accent-primary);
-      transform: scale(1.15);
-    }
-
-    .pin-keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      width: 100%;
-      max-width: 280px;
-    }
-
-    .pin-key-btn {
-      aspect-ratio: 1.25;
-      background: var(--app-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      font-family: 'Lexend', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all var(--trans-fast);
-    }
-
-    .pin-key-btn:hover {
-      background: var(--accent-soft);
-      transform: translateY(-2px);
-    }
-
-    .pin-feedback {
-      font-size: 0.88rem;
-      color: #C95B67;
-      min-height: 22px;
-    }
-
-    @media (max-width: 600px) {
-      .hub-header-inner {
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caregiver Hub - AutiSense</title>
+    <meta
+      name="description"
+      content="PIN-protected caregiver control hub for AutiSense. Monitor activity, edit visual routines, manage contacts, and log wellbeing notes."
+    />
+
+    <!-- Sensory-friendly Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="shared.css" />
+
+    <script>
+      (function () {
+        try {
+          const path = window.location.pathname.toLowerCase();
+          const protectedPage =
+            path.includes("select.html") ||
+            path.includes("app.html") ||
+            path.includes("caregiver.html");
+          if (!protectedPage) return;
+          const demoMode =
+            new URLSearchParams(window.location.search).get("demo") === "1" ||
+            sessionStorage.getItem("autisense_demo") === "1";
+          if (demoMode) sessionStorage.setItem("autisense_demo", "1");
+          const hasAccount = !!localStorage.getItem("autisense_account");
+          if (!hasAccount && !demoMode) {
+            window.location.replace("index.html");
+          }
+        } catch (e) {
+          // Guard fallback: do not block pages if storage is unavailable.
+        }
+      })();
+    </script>
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          "Nunito",
+          "Lexend",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+        line-height: 1.6;
+        font-size: 1rem;
+        min-height: 100vh;
+        display: flex;
         flex-direction: column;
-        align-items: stretch;
+        transition:
+          background-color var(--trans-normal),
+          color var(--trans-normal);
       }
-      .hub-actions {
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Lexend", sans-serif;
+        font-weight: 600;
+        color: var(--text-main);
+        line-height: 1.3;
+      }
+
+      a {
+        color: var(--accent-primary);
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: inherit;
+      }
+
+      /* Caregiver Hub Header */
+      .hub-header {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        background: rgba(245, 243, 238, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--card-border);
+        transition: background-color var(--trans-normal);
+      }
+
+      body.theme-twilight .hub-header {
+        background: rgba(21, 28, 24, 0.95);
+      }
+
+      .hub-header-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
         justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
       }
-    }
-  </style>
-</head>
-<body>
 
-  <!-- Accessible Skip Link -->
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+      .hub-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Lexend", sans-serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
 
-  <!-- ==========================================================================
+      .hub-tag {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 3px 8px;
+        border-radius: var(--radius-full);
+        background: var(--lavender-100);
+        color: var(--lavender-700);
+        border: 1px solid var(--card-border);
+      }
+
+      body.theme-twilight .hub-tag {
+        background: rgba(147, 120, 181, 0.25);
+        color: var(--lavender-300);
+      }
+
+      .hub-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn-child-view-pill {
+        background: var(--accent-soft);
+        color: var(--accent-primary);
+        border: 1px solid var(--card-border);
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        font-size: 0.88rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all var(--trans-fast);
+      }
+
+      .btn-child-view-pill:hover {
+        background: var(--accent-primary);
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .btn-lock-pill {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        padding: 6px 12px;
+        border-radius: var(--radius-full);
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all var(--trans-fast);
+      }
+
+      .btn-lock-pill:hover {
+        background: var(--rose-100);
+        color: var(--rose-500);
+        border-color: rgba(201, 91, 103, 0.4);
+      }
+
+      .btn-logout-pill {
+        background: var(--cream-100);
+        border: 1px solid var(--card-border);
+        padding: 6px 12px;
+        border-radius: var(--radius-full);
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all var(--trans-fast);
+      }
+
+      .btn-logout-pill:hover {
+        background: #feeceb;
+        color: #a93226;
+      }
+
+      body.theme-twilight .btn-logout-pill {
+        background: var(--accent-soft);
+      }
+
+      /* Sub-nav Strip */
+      .hub-nav-strip {
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--card-border);
+        padding: 6px 20px;
+      }
+
+      .hub-nav-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .hub-nav-inner::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+        font-family: "Lexend", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: all var(--trans-fast);
+      }
+
+      .tab-btn:hover {
+        color: var(--text-main);
+        background: var(--app-bg);
+      }
+
+      .tab-btn.active {
+        color: var(--accent-primary);
+        background: var(--accent-soft);
+        font-weight: 700;
+      }
+
+      body.theme-twilight .tab-btn.active {
+        background: rgba(85, 117, 100, 0.25);
+      }
+
+      /* Main Content */
+      .hub-main {
+        flex: 1;
+        max-width: 1040px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .tab-panel {
+        display: none;
+        flex-direction: column;
+        gap: 22px;
+        animation: gentle-fade 0.25s ease-out;
+      }
+
+      .tab-panel.active {
+        display: flex;
+      }
+
+      @keyframes gentle-fade {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Cards & Containers */
+      .hub-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .hub-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .hub-card-title {
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Child Overview Badge Card */
+      .child-summary-hero {
+        background: linear-gradient(
+          135deg,
+          var(--card-bg) 0%,
+          var(--lavender-50) 100%
+        );
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-xl);
+        padding: 22px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      body.theme-twilight .child-summary-hero {
+        background: linear-gradient(
+          135deg,
+          var(--card-bg) 0%,
+          rgba(147, 120, 181, 0.12) 100%
+        );
+      }
+
+      .child-hero-details {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .child-hero-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--sage-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        border: 2px solid var(--card-border);
+        box-shadow: var(--shadow-soft);
+      }
+
+      body.theme-twilight .child-hero-avatar {
+        background: var(--accent-soft);
+      }
+
+      /* Telemetry Cards Grid */
+      .telemetry-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+      }
+
+      .telemetry-card {
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        position: relative;
+      }
+
+      .telemetry-badge-tag {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        background: var(--cream-200);
+        color: var(--text-muted);
+        padding: 2px 6px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+      }
+
+      body.theme-twilight .telemetry-badge-tag {
+        background: var(--accent-soft);
+      }
+
+      .telemetry-val {
+        font-family: "Lexend", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 4px 0 2px;
+      }
+
+      .telemetry-sub {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* GPS Map Card */
+      .map-preview-box {
+        height: 160px;
+        background: #dee7e2;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--card-border);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      body.theme-twilight .map-preview-box {
+        background: #1c2721;
+      }
+
+      .map-grid {
+        position: absolute;
+        inset: 0;
+        background-size: 28px 28px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(85, 117, 100, 0.12) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(85, 117, 100, 0.12) 1px,
+            transparent 1px
+          );
+      }
+
+      .map-circle {
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: rgba(85, 168, 116, 0.2);
+        border: 2px dashed #55a874;
+      }
+
+      .map-pin {
+        position: relative;
+        z-index: 2;
+        background: #ffffff;
+        padding: 6px 12px;
+        border-radius: var(--radius-full);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #27362e;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Activity Feed Items */
+      .activity-feed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .activity-item-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 16px;
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        transition: background var(--trans-fast);
+      }
+
+      .activity-item-row:hover {
+        background: var(--card-bg);
+      }
+
+      .activity-icon-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+
+      .activity-row-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .activity-row-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .activity-type-pill {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+
+      .pill-mood {
+        background: var(--peach-100);
+        color: #8f492d;
+      }
+      .pill-routine {
+        background: var(--sage-100);
+        color: #2d5441;
+      }
+      .pill-aac {
+        background: var(--blue-100);
+        color: #2b627d;
+      }
+
+      body.theme-twilight .pill-mood {
+        background: rgba(227, 151, 116, 0.2);
+        color: #f0bdbd;
+      }
+      body.theme-twilight .pill-routine {
+        background: rgba(85, 117, 100, 0.25);
+        color: #c7dec4;
+      }
+      body.theme-twilight .pill-aac {
+        background: rgba(91, 142, 166, 0.25);
+        color: #a2c4d9;
+      }
+
+      .activity-time {
+        font-size: 0.76rem;
+        color: var(--text-subtle);
+      }
+
+      .activity-val-text {
+        font-size: 0.96rem;
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      /* Routine Editor List */
+      .routine-edit-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        gap: 12px;
+      }
+
+      /* Contact Card */
+      .contacts-grid-layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+      }
+
+      .contact-entry-card {
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Journal Entry */
+      .journal-box {
+        border-left: 4px solid var(--accent-primary);
+        background: var(--app-bg);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.92rem;
+      }
+
+      .journal-box.high-severity {
+        border-left-color: var(--peach-400);
+      }
+
+      /* Form Fields */
+      .hub-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .hub-label {
+        font-family: "Lexend", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .hub-input,
+      .hub-select,
+      .hub-textarea {
+        width: 100%;
+        font-family: inherit;
+        font-size: 0.96rem;
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--card-border);
+        background: var(--app-bg);
+        color: var(--text-main);
+      }
+
+      .hub-input:focus,
+      .hub-select:focus,
+      .hub-textarea:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(85, 117, 100, 0.18);
+      }
+
+      /* 4-DIGIT PIN OVERLAY MODAL */
+      .pin-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(21, 28, 24, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .pin-modal-overlay.active {
+        display: flex;
+      }
+
+      .pin-modal-card {
+        width: 100%;
+        max-width: 400px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-xl);
+        padding: 32px 28px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 18px;
+      }
+
+      .pin-lock-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: var(--lavender-100);
+        color: var(--lavender-700);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+      }
+
+      body.theme-twilight .pin-lock-icon {
+        background: rgba(147, 120, 181, 0.25);
+        color: var(--lavender-300);
+      }
+
+      .pin-dots-display {
+        display: flex;
+        gap: 14px;
+        margin: 8px 0;
+      }
+
+      .pin-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid var(--card-border);
+        background: var(--app-bg);
+        transition: all var(--trans-fast);
+      }
+
+      .pin-dot.filled {
+        background: var(--accent-primary);
+        border-color: var(--accent-primary);
+        transform: scale(1.15);
+      }
+
+      .pin-keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .pin-key-btn {
+        aspect-ratio: 1.25;
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        font-family: "Lexend", sans-serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all var(--trans-fast);
+      }
+
+      .pin-key-btn:hover {
+        background: var(--accent-soft);
+        transform: translateY(-2px);
+      }
+
+      .pin-feedback {
+        font-size: 0.88rem;
+        color: #c95b67;
+        min-height: 22px;
+      }
+
+      @media (max-width: 600px) {
+        .hub-header-inner {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .hub-actions {
+          justify-content: space-between;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Accessible Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- ==========================================================================
        CAREGIVER HUB HEADER
        ========================================================================== -->
-  <header class="hub-header" role="banner">
-    <div class="hub-header-inner">
-      
-      <!-- Brand & Title -->
-      <div class="hub-brand">
-        <a href="index.html" style="display:flex; align-items:center; gap:8px; color:inherit;">
-          <span>🌿 AutiSense</span>
-        </a>
-        <span class="hub-tag">Caregiver Hub</span>
+    <header class="hub-header" role="banner">
+      <div class="hub-header-inner">
+        <!-- Brand & Title -->
+        <div class="hub-brand">
+          <a
+            href="index.html"
+            style="display: flex; align-items: center; gap: 8px; color: inherit"
+          >
+            <span>🌿 AutiSense</span>
+          </a>
+          <span class="hub-tag">Caregiver Hub</span>
+        </div>
+
+        <!-- Header Quick Actions -->
+        <div class="hub-actions">
+          <!-- Switch to Child View -->
+          <a
+            href="app.html"
+            class="btn-child-view-pill"
+            title="Return to Child sensory space"
+          >
+            <span>👶 Child View</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <!-- Lock Button -->
+          <button
+            type="button"
+            class="btn-lock-pill"
+            onclick="lockDashboard()"
+            title="Lock dashboard immediately"
+          >
+            <span>🔒 Lock</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            type="button"
+            class="btn-lock-pill"
+            id="theme-toggle"
+            onclick="toggleLocalTheme()"
+            title="Toggle sensory theme"
+            aria-label="Toggle sensory color theme"
+          >
+            🌙
+          </button>
+
+          <!-- Log Out Button -->
+          <button
+            type="button"
+            class="btn-logout-pill"
+            onclick="handleLogOut()"
+            title="Log out and return to landing page"
+          >
+            <span>Log out</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Header Quick Actions -->
-      <div class="hub-actions">
-        <!-- Switch to Child View -->
-        <a href="app.html" class="btn-child-view-pill" title="Return to Child sensory space">
-          <span>👶 Child View</span>
-          <span aria-hidden="true">&rarr;</span>
-        </a>
+      <!-- Navigation Sub-Strip -->
+      <nav class="hub-nav-strip" aria-label="Caregiver Hub Sections">
+        <div class="hub-nav-inner" role="tablist">
+          <button
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+            id="tab-overview"
+            onclick="switchTab('overview')"
+          >
+            <span>📊 Overview</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            id="tab-activity"
+            onclick="switchTab('activity')"
+          >
+            <span>🕒 Activity</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            id="tab-routine"
+            onclick="switchTab('routine')"
+          >
+            <span>📋 Routine Editor</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            id="tab-contacts"
+            onclick="switchTab('contacts')"
+          >
+            <span>👥 Contacts</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            id="tab-journal"
+            onclick="switchTab('journal')"
+          >
+            <span>📔 Journal &amp; Appts</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            id="tab-settings"
+            onclick="switchTab('settings')"
+          >
+            <span>⚙️ Settings</span>
+          </button>
+        </div>
+      </nav>
+    </header>
 
-        <!-- Lock Button -->
-        <button type="button" class="btn-lock-pill" onclick="lockDashboard()" title="Lock dashboard immediately">
-          <span>🔒 Lock</span>
-        </button>
-
-        <!-- Theme Toggle -->
-        <button type="button" class="btn-lock-pill" id="theme-toggle" onclick="toggleLocalTheme()" title="Toggle sensory theme" aria-label="Toggle sensory color theme">
-          🌙
-        </button>
-
-        <!-- Log Out Button -->
-        <button type="button" class="btn-logout-pill" onclick="handleLogOut()" title="Log out and return to landing page">
-          <span>Log out</span>
-        </button>
-      </div>
-
-    </div>
-
-    <!-- Navigation Sub-Strip -->
-    <nav class="hub-nav-strip" aria-label="Caregiver Hub Sections">
-      <div class="hub-nav-inner" role="tablist">
-        <button class="tab-btn active" role="tab" aria-selected="true" id="tab-overview" onclick="switchTab('overview')">
-          <span>📊 Overview</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" id="tab-activity" onclick="switchTab('activity')">
-          <span>🕒 Activity</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" id="tab-routine" onclick="switchTab('routine')">
-          <span>📋 Routine Editor</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" id="tab-contacts" onclick="switchTab('contacts')">
-          <span>👥 Contacts</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" id="tab-journal" onclick="switchTab('journal')">
-          <span>📔 Journal &amp; Appts</span>
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" id="tab-settings" onclick="switchTab('settings')">
-          <span>⚙️ Settings</span>
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- ==========================================================================
+    <!-- ==========================================================================
        MAIN DASHBOARD PANELS
        ========================================================================== -->
-  <main class="hub-main" id="main-content">
-
-    <!-- 1. OVERVIEW TAB -->
-    <section class="tab-panel active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
-      
-      <!-- Active Child Hero Banner -->
-      <div class="child-summary-hero">
-        <div class="child-hero-details">
-          <div class="child-hero-avatar" id="hero-child-avatar">🦁</div>
-          <div>
-            <h2 id="hero-child-name" style="font-size:1.45rem;">Leo's Status Overview</h2>
-            <p id="hero-child-meta" style="font-size:0.9rem; color:var(--text-muted);">Age 6–9 &bull; Profile Active</p>
-          </div>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <a href="app.html" class="btn-child-view-pill">Open Child View &rarr;</a>
-        </div>
-      </div>
-
-      <!-- Real-Time Hardware Telemetry (Simulated Demo Cards) -->
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div class="hub-card-title">
-            <span>Sensory Sensor Telemetry</span>
-            <span class="demo-pill">DEMO TELEMETRY</span>
-          </div>
-          <span style="font-size:0.8rem; color:var(--text-subtle);">Simulated Wearable Feed</span>
-        </div>
-
-        <div class="telemetry-grid">
-          <div class="telemetry-card">
-            <span class="telemetry-badge-tag">BLE</span>
-            <span style="font-size:0.85rem; font-weight:700;">❤️ Heart Rate</span>
-            <div class="telemetry-val" id="hr-val">82 <span style="font-size:0.85rem; font-weight:500;">BPM</span></div>
-            <span class="telemetry-sub" style="color:var(--accent-primary);">● Normal Baseline Range</span>
-          </div>
-
-          <div class="telemetry-card">
-            <span class="telemetry-badge-tag">MIC</span>
-            <span style="font-size:0.85rem; font-weight:700;">🎧 Ambient Noise</span>
-            <div class="telemetry-val" id="noise-val">38 <span style="font-size:0.85rem; font-weight:500;">dB</span></div>
-            <span class="telemetry-sub" style="color:var(--accent-primary);">● Calm Classroom Level</span>
-          </div>
-
-          <div class="telemetry-card">
-            <span class="telemetry-badge-tag">EDA</span>
-            <span style="font-size:0.85rem; font-weight:700;">🧠 Stress Index</span>
-            <div class="telemetry-val" id="stress-val">Low <span style="font-size:0.85rem; font-weight:500;">(18%)</span></div>
-            <span class="telemetry-sub" style="color:var(--accent-primary);">● Equilibrium Maintained</span>
-          </div>
-
-          <div class="telemetry-card">
-            <span class="telemetry-badge-tag">BATT</span>
-            <span style="font-size:0.85rem; font-weight:700;">🔋 Wearable</span>
-            <div class="telemetry-val">94%</div>
-            <span class="telemetry-sub">AutiBand v2 Paired</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Simulated GPS Geofence Panel -->
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div class="hub-card-title">
-            <span>GPS Geofence Perimeter</span>
-            <span class="demo-pill">SIMULATED GPS (DEMO)</span>
-          </div>
-          <span style="font-size:0.8rem; color:var(--accent-primary); font-weight:700;">● Inside Safe Zone</span>
-        </div>
-
-        <div class="map-preview-box">
-          <div class="map-grid"></div>
-          <div class="map-circle"></div>
-          <div class="map-pin">
-            <span>📍 Leo: Oakwood Elementary Safe Zone</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Recent Live Activity Stream -->
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div class="hub-card-title">
-            <span>Recent Activity Stream</span>
-            <span class="demo-pill">LIVE SYNC</span>
-          </div>
-          <button class="btn-lock-pill" onclick="switchTab('activity')" style="font-size:0.82rem;">View Full Log &rarr;</button>
-        </div>
-
-        <div class="activity-feed-list" id="overview-recent-activity">
-          <!-- Populated from autisense_activity -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- 2. ACTIVITY TAB -->
-    <section class="tab-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity">
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div>
-            <h2>Child Activity Log</h2>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Real activity recorded when your child interacts with the child dashboard.</p>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-lock-pill" onclick="filterActivityLog('all')">All</button>
-            <button class="btn-lock-pill" onclick="filterActivityLog('mood')">Moods</button>
-            <button class="btn-lock-pill" onclick="filterActivityLog('routine')">Routines</button>
-            <button class="btn-lock-pill" onclick="filterActivityLog('aac')">AAC Sentences</button>
-          </div>
-        </div>
-
-        <div class="activity-feed-list" id="full-activity-feed">
-          <!-- Populated from autisense_activity -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. ROUTINE EDITOR TAB -->
-    <section class="tab-panel" id="panel-routine" role="tabpanel" aria-labelledby="tab-routine">
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div>
-            <h2>Visual Schedule &amp; Routine Editor</h2>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Customize the daily first-then schedules and tasks displayed in the child view.</p>
-          </div>
-          <button class="btn-child-view-pill" onclick="showAddRoutineModal()">+ Add New Task</button>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:12px;" id="routine-editor-list">
-          <div class="routine-edit-item">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.4rem;">👕</span>
-              <div>
-                <strong>Put on Clothes</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Morning Routine &bull; First step</div>
-              </div>
+    <main class="hub-main" id="main-content">
+      <!-- 1. OVERVIEW TAB -->
+      <section
+        class="tab-panel active"
+        id="panel-overview"
+        role="tabpanel"
+        aria-labelledby="tab-overview"
+      >
+        <!-- Active Child Hero Banner -->
+        <div class="child-summary-hero">
+          <div class="child-hero-details">
+            <div class="child-hero-avatar" id="hero-child-avatar">🦁</div>
+            <div>
+              <h2 id="hero-child-name" style="font-size: 1.45rem">
+                Leo's Status Overview
+              </h2>
+              <p
+                id="hero-child-meta"
+                style="font-size: 0.9rem; color: var(--text-muted)"
+              >
+                Age 6–9 &bull; Profile Active
+              </p>
             </div>
-            <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active in child view</span>
           </div>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <a href="app.html" class="btn-child-view-pill"
+              >Open Child View &rarr;</a
+            >
+          </div>
+        </div>
 
-          <div class="routine-edit-item">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.4rem;">🥣</span>
-              <div>
-                <strong>Eat Breakfast</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Morning Routine &bull; Second step</div>
-              </div>
+        <!-- Real-Time Hardware Telemetry (Simulated Demo Cards) -->
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div class="hub-card-title">
+              <span>Sensory Sensor Telemetry</span>
+              <span class="demo-pill">DEMO TELEMETRY</span>
             </div>
-            <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active in child view</span>
+            <span style="font-size: 0.8rem; color: var(--text-subtle)"
+              >Simulated Wearable Feed</span
+            >
           </div>
 
-          <div class="routine-edit-item">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.4rem;">🎒</span>
-              <div>
-                <strong>Pack Sensory Backpack</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Morning Routine &bull; School prep</div>
+          <div class="telemetry-grid">
+            <div class="telemetry-card">
+              <span class="telemetry-badge-tag">BLE</span>
+              <span style="font-size: 0.85rem; font-weight: 700"
+                >❤️ Heart Rate</span
+              >
+              <div class="telemetry-val" id="hr-val">
+                82 <span style="font-size: 0.85rem; font-weight: 500">BPM</span>
               </div>
+              <span class="telemetry-sub" style="color: var(--accent-primary)"
+                >● Normal Baseline Range</span
+              >
             </div>
-            <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active in child view</span>
-          </div>
 
-          <div class="routine-edit-item">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.4rem;">🛋️</span>
-              <div>
-                <strong>Sensory Calm Break</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Midday &bull; Deep breathing &amp; quiet zone</div>
+            <div class="telemetry-card">
+              <span class="telemetry-badge-tag">MIC</span>
+              <span style="font-size: 0.85rem; font-weight: 700"
+                >🎧 Ambient Noise</span
+              >
+              <div class="telemetry-val" id="noise-val">
+                38 <span style="font-size: 0.85rem; font-weight: 500">dB</span>
               </div>
+              <span class="telemetry-sub" style="color: var(--accent-primary)"
+                >● Calm Classroom Level</span
+              >
             </div>
-            <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active in child view</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 4. CONTACTS TAB -->
-    <section class="tab-panel" id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts">
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div>
-            <h2>Care Team &amp; Emergency Contacts</h2>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Key guardians, teachers, and therapists linked to your family profile.</p>
-          </div>
-          <button class="btn-child-view-pill" onclick="showAddContactModal()">+ Add Contact</button>
-        </div>
+            <div class="telemetry-card">
+              <span class="telemetry-badge-tag">EDA</span>
+              <span style="font-size: 0.85rem; font-weight: 700"
+                >🧠 Stress Index</span
+              >
+              <div class="telemetry-val" id="stress-val">
+                Low
+                <span style="font-size: 0.85rem; font-weight: 500">(18%)</span>
+              </div>
+              <span class="telemetry-sub" style="color: var(--accent-primary)"
+                >● Equilibrium Maintained</span
+              >
+            </div>
 
-        <div class="contacts-grid-layout" id="contacts-container">
-          <!-- Populated from autisense_contacts -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. JOURNAL & APPOINTMENTS TAB -->
-    <section class="tab-panel" id="panel-journal" role="tabpanel" aria-labelledby="tab-journal">
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div>
-            <h2>Sensory Trigger Journal</h2>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Keep notes on sensory events to track what triggers overload and what calms best.</p>
-          </div>
-          <button class="btn-child-view-pill" onclick="showAddJournalModal()">+ Log Observation</button>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:14px;" id="journal-container">
-          <!-- Populated from autisense_wellbeing -->
-        </div>
-      </div>
-
-      <div class="hub-card">
-        <div class="hub-card-header">
-          <div>
-            <h2>Upcoming Therapy &amp; Appointments</h2>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Scheduled sensory gym, speech therapy, and clinical visits.</p>
+            <div class="telemetry-card">
+              <span class="telemetry-badge-tag">BATT</span>
+              <span style="font-size: 0.85rem; font-weight: 700"
+                >🔋 Wearable</span
+              >
+              <div class="telemetry-val">94%</div>
+              <span class="telemetry-sub">AutiBand v2 Paired</span>
+            </div>
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:12px;" id="appointments-container">
-          <!-- Populated from autisense_wellbeing -->
-        </div>
-      </div>
-    </section>
+        <!-- Simulated GPS Geofence Panel -->
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div class="hub-card-title">
+              <span>GPS Geofence Perimeter</span>
+              <span class="demo-pill">SIMULATED GPS (DEMO)</span>
+            </div>
+            <span
+              style="
+                font-size: 0.8rem;
+                color: var(--accent-primary);
+                font-weight: 700;
+              "
+              >● Inside Safe Zone</span
+            >
+          </div>
 
-    <!-- 6. SETTINGS TAB -->
-    <section class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
-      <div class="hub-card">
-        <h2>Caregiver &amp; Child Settings</h2>
-
-        <!-- Active Child Details -->
-        <div class="hub-form-group">
-          <label class="hub-label">Active Child Profile</label>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <select class="hub-select" id="settings-child-select" onchange="handleSettingsChildSwitch(this.value)">
-              <!-- Populated by JS -->
-            </select>
-            <a href="profile.html" class="btn-lock-pill">+ Add Child</a>
+          <div class="map-preview-box">
+            <div class="map-grid"></div>
+            <div class="map-circle"></div>
+            <div class="map-pin">
+              <span>📍 Leo: Oakwood Elementary Safe Zone</span>
+            </div>
           </div>
         </div>
 
-        <!-- Change 4-digit PIN -->
-        <div class="hub-form-group" style="padding-top:14px; border-top:1px solid var(--card-border);">
-          <label class="hub-label">Change Caregiver 4-Digit PIN</label>
-          <div style="display:flex; gap:10px; max-width:320px;">
-            <input type="password" maxlength="4" class="hub-input" id="new-pin-input" placeholder="New 4-digit PIN">
-            <button type="button" class="btn-child-view-pill" onclick="changePin()">Save</button>
-          </div>
-          <span style="font-size:0.8rem; color:var(--text-subtle);">Stored securely with salted SHA-256 Web Crypto hashing.</span>
-        </div>
-
-        <!-- Audio Preferences -->
-        <div class="hub-form-group" style="padding-top:14px; border-top:1px solid var(--card-border);">
-          <label class="hub-label">App Sound &amp; Voice Settings</label>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <button type="button" class="btn-lock-pill" id="settings-sound-toggle" onclick="toggleSettingsSound()">
-              🔊 Sound: ON
+        <!-- Recent Live Activity Stream -->
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div class="hub-card-title">
+              <span>Recent Activity Stream</span>
+              <span class="demo-pill">LIVE SYNC</span>
+            </div>
+            <button
+              class="btn-lock-pill"
+              onclick="switchTab('activity')"
+              style="font-size: 0.82rem"
+            >
+              View Full Log &rarr;
             </button>
-            <span style="font-size:0.85rem; color:var(--text-muted);">Adjusted across both Child and Caregiver views.</span>
+          </div>
+
+          <div class="activity-feed-list" id="overview-recent-activity">
+            <!-- Populated from autisense_activity -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ACTIVITY TAB -->
+      <section
+        class="tab-panel"
+        id="panel-activity"
+        role="tabpanel"
+        aria-labelledby="tab-activity"
+      >
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Child Activity Log</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Real activity recorded when your child interacts with the child
+                dashboard.
+              </p>
+            </div>
+            <div style="display: flex; gap: 6px">
+              <button class="btn-lock-pill" onclick="filterActivityLog('all')">
+                All
+              </button>
+              <button class="btn-lock-pill" onclick="filterActivityLog('mood')">
+                Moods
+              </button>
+              <button
+                class="btn-lock-pill"
+                onclick="filterActivityLog('routine')"
+              >
+                Routines
+              </button>
+              <button class="btn-lock-pill" onclick="filterActivityLog('aac')">
+                AAC Sentences
+              </button>
+            </div>
+          </div>
+
+          <div class="activity-feed-list" id="full-activity-feed">
+            <!-- Populated from autisense_activity -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROUTINE EDITOR TAB -->
+      <section
+        class="tab-panel"
+        id="panel-routine"
+        role="tabpanel"
+        aria-labelledby="tab-routine"
+      >
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Visual Schedule &amp; Routine Editor</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Customize the daily first-then schedules and tasks displayed in
+                the child view.
+              </p>
+            </div>
+            <button class="btn-child-view-pill" onclick="showAddRoutineModal()">
+              + Add New Task
+            </button>
+          </div>
+
+          <div
+            style="display: flex; flex-direction: column; gap: 12px"
+            id="routine-editor-list"
+          >
+            <div class="routine-edit-item">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 1.4rem">👕</span>
+                <div>
+                  <strong>Put on Clothes</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted)">
+                    Morning Routine &bull; First step
+                  </div>
+                </div>
+              </div>
+              <span
+                class="hub-tag"
+                style="background: var(--sage-100); color: var(--sage-800)"
+                >Active in child view</span
+              >
+            </div>
+
+            <div class="routine-edit-item">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 1.4rem">🥣</span>
+                <div>
+                  <strong>Eat Breakfast</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted)">
+                    Morning Routine &bull; Second step
+                  </div>
+                </div>
+              </div>
+              <span
+                class="hub-tag"
+                style="background: var(--sage-100); color: var(--sage-800)"
+                >Active in child view</span
+              >
+            </div>
+
+            <div class="routine-edit-item">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 1.4rem">🎒</span>
+                <div>
+                  <strong>Pack Sensory Backpack</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted)">
+                    Morning Routine &bull; School prep
+                  </div>
+                </div>
+              </div>
+              <span
+                class="hub-tag"
+                style="background: var(--sage-100); color: var(--sage-800)"
+                >Active in child view</span
+              >
+            </div>
+
+            <div class="routine-edit-item">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 1.4rem">🛋️</span>
+                <div>
+                  <strong>Sensory Calm Break</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted)">
+                    Midday &bull; Deep breathing &amp; quiet zone
+                  </div>
+                </div>
+              </div>
+              <span
+                class="hub-tag"
+                style="background: var(--sage-100); color: var(--sage-800)"
+                >Active in child view</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONTACTS TAB -->
+      <section
+        class="tab-panel"
+        id="panel-contacts"
+        role="tabpanel"
+        aria-labelledby="tab-contacts"
+      >
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Care Team &amp; Emergency Contacts</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Key guardians, teachers, and therapists linked to your family
+                profile.
+              </p>
+            </div>
+            <button class="btn-child-view-pill" onclick="showAddContactModal()">
+              + Add Contact
+            </button>
+          </div>
+
+          <div class="contacts-grid-layout" id="contacts-container">
+            <!-- Populated from autisense_contacts -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. JOURNAL & APPOINTMENTS TAB -->
+      <section
+        class="tab-panel"
+        id="panel-journal"
+        role="tabpanel"
+        aria-labelledby="tab-journal"
+      >
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Sensory Trigger Journal</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Keep notes on sensory events to track what triggers overload and
+                what calms best.
+              </p>
+            </div>
+            <button class="btn-child-view-pill" onclick="showAddJournalModal()">
+              + Log Observation
+            </button>
+          </div>
+
+          <div
+            style="display: flex; flex-direction: column; gap: 14px"
+            id="journal-container"
+          >
+            <!-- Populated from autisense_wellbeing -->
           </div>
         </div>
 
-        <!-- Data Reset & Logout -->
-        <div class="hub-form-group" style="padding-top:18px; border-top:1px solid var(--card-border);">
-          <label class="hub-label" style="color:#C95B67;">Caregiver Session Management</label>
-          <p style="font-size:0.88rem; color:var(--text-muted);">Log out of your caregiver session and return to the main landing page.</p>
-          <button type="button" class="btn-logout-pill" style="width:fit-content; margin-top:6px;" onclick="handleLogOut()">
-            Log Out &amp; Clear Demo Data
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Upcoming Therapy &amp; Appointments</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Scheduled sensory gym, speech therapy, and clinical visits.
+              </p>
+            </div>
+          </div>
+
+          <div
+            style="display: flex; flex-direction: column; gap: 12px"
+            id="appointments-container"
+          >
+            <!-- Populated from autisense_wellbeing -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS TAB -->
+      <section
+        class="tab-panel"
+        id="panel-settings"
+        role="tabpanel"
+        aria-labelledby="tab-settings"
+      >
+        <div class="hub-card">
+          <h2>Caregiver &amp; Child Settings</h2>
+
+          <!-- Active Child Details -->
+          <div class="hub-form-group">
+            <label class="hub-label">Active Child Profile</label>
+            <div style="display: flex; gap: 10px; align-items: center">
+              <select
+                class="hub-select"
+                id="settings-child-select"
+                onchange="handleSettingsChildSwitch(this.value)"
+              >
+                <!-- Populated by JS -->
+              </select>
+              <a href="profile.html" class="btn-lock-pill">+ Add Child</a>
+            </div>
+          </div>
+
+          <!-- Change 4-digit PIN -->
+          <div
+            class="hub-form-group"
+            style="padding-top: 14px; border-top: 1px solid var(--card-border)"
+          >
+            <label class="hub-label">Change Caregiver 4-Digit PIN</label>
+            <div style="display: flex; gap: 10px; max-width: 320px">
+              <input
+                type="password"
+                maxlength="4"
+                class="hub-input"
+                id="new-pin-input"
+                placeholder="New 4-digit PIN"
+              />
+              <button
+                type="button"
+                class="btn-child-view-pill"
+                onclick="changePin()"
+              >
+                Save
+              </button>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-subtle)"
+              >Stored securely with salted SHA-256 Web Crypto hashing.</span
+            >
+          </div>
+
+          <!-- Audio Preferences -->
+          <div
+            class="hub-form-group"
+            style="padding-top: 14px; border-top: 1px solid var(--card-border)"
+          >
+            <label class="hub-label">App Sound &amp; Voice Settings</label>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <button
+                type="button"
+                class="btn-lock-pill"
+                id="settings-sound-toggle"
+                onclick="toggleSettingsSound()"
+              >
+                🔊 Sound: ON
+              </button>
+              <span style="font-size: 0.85rem; color: var(--text-muted)"
+                >Adjusted across both Child and Caregiver views.</span
+              >
+            </div>
+          </div>
+
+          <!-- Data Reset & Logout -->
+          <div
+            class="hub-form-group"
+            style="padding-top: 18px; border-top: 1px solid var(--card-border)"
+          >
+            <label class="hub-label" style="color: #c95b67"
+              >Caregiver Session Management</label
+            >
+            <p style="font-size: 0.88rem; color: var(--text-muted)">
+              Log out of your caregiver session and return to the main landing
+              page.
+            </p>
+            <button
+              type="button"
+              class="btn-logout-pill"
+              style="width: fit-content; margin-top: 6px"
+              onclick="handleLogOut()"
+            >
+              Log Out &amp; Clear Demo Data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================================================
+       4-DIGIT PIN AUTHENTICATION OVERLAY MODAL
+       ========================================================================== -->
+    <div
+      class="pin-modal-overlay active"
+      id="pin-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pin-title"
+    >
+      <div class="pin-modal-card">
+        <div class="pin-lock-icon" aria-hidden="true">🔒</div>
+        <div>
+          <h2 id="pin-title" style="font-size: 1.35rem">
+            Caregiver PIN Required
+          </h2>
+          <p
+            id="pin-subtitle"
+            style="
+              font-size: 0.88rem;
+              color: var(--text-muted);
+              margin-top: 4px;
+            "
+          >
+            Enter your 4-digit PIN to access caregiver controls.
+          </p>
+        </div>
+
+        <div class="pin-dots-display" aria-hidden="true">
+          <div class="pin-dot" id="dot-0"></div>
+          <div class="pin-dot" id="dot-1"></div>
+          <div class="pin-dot" id="dot-2"></div>
+          <div class="pin-dot" id="dot-3"></div>
+        </div>
+
+        <div class="pin-feedback" id="pin-feedback" role="alert"></div>
+
+        <!-- Accessible keypad -->
+        <div class="pin-keypad">
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('1')"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('2')"
+          >
+            2
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('3')"
+          >
+            3
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('4')"
+          >
+            4
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('5')"
+          >
+            5
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('6')"
+          >
+            6
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('7')"
+          >
+            7
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('8')"
+          >
+            8
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('9')"
+          >
+            9
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            style="font-size: 0.95rem"
+            onclick="clearPin()"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            onclick="enterPinDigit('0')"
+          >
+            0
+          </button>
+          <button
+            type="button"
+            class="pin-key-btn"
+            style="font-size: 0.95rem"
+            onclick="backspacePin()"
+          >
+            ⌫
           </button>
         </div>
 
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==========================================================================
-       4-DIGIT PIN AUTHENTICATION OVERLAY MODAL
-       ========================================================================== -->
-  <div class="pin-modal-overlay active" id="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-title">
-    <div class="pin-modal-card">
-      <div class="pin-lock-icon" aria-hidden="true">🔒</div>
-      <div>
-        <h2 id="pin-title" style="font-size:1.35rem;">Caregiver PIN Required</h2>
-        <p id="pin-subtitle" style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">Enter your 4-digit PIN to access caregiver controls.</p>
-      </div>
-
-      <div class="pin-dots-display" aria-hidden="true">
-        <div class="pin-dot" id="dot-0"></div>
-        <div class="pin-dot" id="dot-1"></div>
-        <div class="pin-dot" id="dot-2"></div>
-        <div class="pin-dot" id="dot-3"></div>
-      </div>
-
-      <div class="pin-feedback" id="pin-feedback" role="alert"></div>
-
-      <!-- Accessible keypad -->
-      <div class="pin-keypad">
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('1')">1</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('2')">2</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('3')">3</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('4')">4</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('5')">5</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('6')">6</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('7')">7</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('8')">8</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('9')">9</button>
-        <button type="button" class="pin-key-btn" style="font-size:0.95rem;" onclick="clearPin()">Clear</button>
-        <button type="button" class="pin-key-btn" onclick="enterPinDigit('0')">0</button>
-        <button type="button" class="pin-key-btn" style="font-size:0.95rem;" onclick="backspacePin()">⌫</button>
-      </div>
-
-      <div style="display:flex; gap:16px; margin-top:4px;">
-        <a href="app.html" style="font-size:0.86rem; color:var(--accent-primary); text-decoration:underline;">&larr; Return to Child View</a>
+        <div style="display: flex; gap: 16px; margin-top: 4px">
+          <a
+            href="app.html"
+            style="
+              font-size: 0.86rem;
+              color: var(--accent-primary);
+              text-decoration: underline;
+            "
+            >&larr; Return to Child View</a
+          >
+        </div>
       </div>
     </div>
-  </div>
 
-  <script src="shared.js"></script>
-  <script>
-    // ========================================================================
-    // PIN SECURITY & 2-MINUTE INACTIVITY AUTO-LOCK
-    // ========================================================================
-    let currentPinInput = '';
-    let isCreatingNewPin = false;
-    let tempFirstPin = '';
-    let autoLockTimer = null;
-    const INACTIVITY_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
+    <script src="shared.js"></script>
+    <script>
+      // ========================================================================
+      // PIN SECURITY & 2-MINUTE INACTIVITY AUTO-LOCK
+      // ========================================================================
+      let currentPinInput = "";
+      let isCreatingNewPin = false;
+      let tempFirstPin = "";
+      let autoLockTimer = null;
+      const INACTIVITY_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
 
-    function resetInactivityTimer() {
-      clearTimeout(autoLockTimer);
-      autoLockTimer = setTimeout(() => {
-        lockDashboard();
-      }, INACTIVITY_TIMEOUT_MS);
-    }
-
-    // Listen for user events to reset 2-minute timer
-    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
-      document.addEventListener(evt, resetInactivityTimer, { passive: true });
-    });
-
-    function checkPinStatus() {
-      const pinData = getStorage(STORAGE_KEYS.PIN_HASH, null);
-      const titleEl = document.getElementById('pin-title');
-      const subEl = document.getElementById('pin-subtitle');
-
-      if (!pinData || !pinData.pinHash) {
-        // First entry: set a new PIN
-        isCreatingNewPin = true;
-        titleEl.textContent = 'Set 4-Digit Caregiver PIN';
-        subEl.textContent = 'Choose a 4-digit PIN to keep the Caregiver Hub secure.';
-      } else {
-        isCreatingNewPin = false;
-        titleEl.textContent = 'Caregiver PIN Required';
-        subEl.textContent = 'Enter your 4-digit PIN to access caregiver controls.';
+      function resetInactivityTimer() {
+        clearTimeout(autoLockTimer);
+        autoLockTimer = setTimeout(() => {
+          lockDashboard();
+        }, INACTIVITY_TIMEOUT_MS);
       }
 
-      currentPinInput = '';
-      updatePinDots();
-      document.getElementById('pin-modal').classList.add('active');
-    }
+      // Listen for user events to reset 2-minute timer
+      ["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach(
+        (evt) => {
+          document.addEventListener(evt, resetInactivityTimer, {
+            passive: true,
+          });
+        },
+      );
 
-    function lockDashboard() {
-      document.getElementById('pin-modal').classList.add('active');
-      currentPinInput = '';
-      updatePinDots();
-      document.getElementById('pin-feedback').textContent = '';
-      checkPinStatus();
-    }
+      function checkPinStatus() {
+        const pinData = getStorage(STORAGE_KEYS.PIN_HASH, null);
+        const titleEl = document.getElementById("pin-title");
+        const subEl = document.getElementById("pin-subtitle");
 
-    function unlockDashboard() {
-      document.getElementById('pin-modal').classList.remove('active');
-      resetInactivityTimer();
-      renderAllCaregiverViews();
-    }
+        if (!pinData || !pinData.pinHash) {
+          // First entry: set a new PIN
+          isCreatingNewPin = true;
+          titleEl.textContent = "Set 4-Digit Caregiver PIN";
+          subEl.textContent =
+            "Choose a 4-digit PIN to keep the Caregiver Hub secure.";
+        } else {
+          isCreatingNewPin = false;
+          titleEl.textContent = "Caregiver PIN Required";
+          subEl.textContent =
+            "Enter your 4-digit PIN to access caregiver controls.";
+        }
 
-    function updatePinDots() {
-      for (let i = 0; i < 4; i++) {
-        const dot = document.getElementById(`dot-${i}`);
-        if (dot) dot.classList.toggle('filled', i < currentPinInput.length);
-      }
-    }
-
-    function enterPinDigit(digit) {
-      if (currentPinInput.length < 4) {
-        currentPinInput += digit;
+        currentPinInput = "";
         updatePinDots();
-        if (currentPinInput.length === 4) {
-          setTimeout(processCompletePin, 150);
+        document.getElementById("pin-modal").classList.add("active");
+      }
+
+      function lockDashboard() {
+        document.getElementById("pin-modal").classList.add("active");
+        currentPinInput = "";
+        updatePinDots();
+        document.getElementById("pin-feedback").textContent = "";
+        checkPinStatus();
+      }
+
+      function unlockDashboard() {
+        document.getElementById("pin-modal").classList.remove("active");
+        resetInactivityTimer();
+        renderAllCaregiverViews();
+      }
+
+      function updatePinDots() {
+        for (let i = 0; i < 4; i++) {
+          const dot = document.getElementById(`dot-${i}`);
+          if (dot) dot.classList.toggle("filled", i < currentPinInput.length);
         }
       }
-    }
 
-    function clearPin() {
-      currentPinInput = '';
-      updatePinDots();
-      document.getElementById('pin-feedback').textContent = '';
-    }
-
-    function backspacePin() {
-      if (currentPinInput.length > 0) {
-        currentPinInput = currentPinInput.slice(0, -1);
-        updatePinDots();
-      }
-    }
-
-    async function processCompletePin() {
-      const feedback = document.getElementById('pin-feedback');
-      feedback.textContent = '';
-
-      if (isCreatingNewPin) {
-        if (!tempFirstPin) {
-          tempFirstPin = currentPinInput;
-          currentPinInput = '';
+      function enterPinDigit(digit) {
+        if (currentPinInput.length < 4) {
+          currentPinInput += digit;
           updatePinDots();
-          document.getElementById('pin-title').textContent = 'Confirm Your PIN';
-          document.getElementById('pin-subtitle').textContent = 'Please re-enter your 4-digit PIN to confirm.';
+          if (currentPinInput.length === 4) {
+            setTimeout(processCompletePin, 150);
+          }
+        }
+      }
+
+      function clearPin() {
+        currentPinInput = "";
+        updatePinDots();
+        document.getElementById("pin-feedback").textContent = "";
+      }
+
+      function backspacePin() {
+        if (currentPinInput.length > 0) {
+          currentPinInput = currentPinInput.slice(0, -1);
+          updatePinDots();
+        }
+      }
+
+      async function processCompletePin() {
+        const feedback = document.getElementById("pin-feedback");
+        feedback.textContent = "";
+
+        if (isCreatingNewPin) {
+          if (!tempFirstPin) {
+            tempFirstPin = currentPinInput;
+            currentPinInput = "";
+            updatePinDots();
+            document.getElementById("pin-title").textContent =
+              "Confirm Your PIN";
+            document.getElementById("pin-subtitle").textContent =
+              "Please re-enter your 4-digit PIN to confirm.";
+            return;
+          }
+
+          if (currentPinInput === tempFirstPin) {
+            // Store salted hash
+            const salt = generateRandomSalt(16);
+            const pinHash = await hashStringWithSalt(tempFirstPin, salt);
+            setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
+            feedback.style.color = "var(--accent-primary)";
+            feedback.textContent = "PIN successfully saved!";
+            setTimeout(unlockDashboard, 400);
+          } else {
+            feedback.style.color = "#C95B67";
+            feedback.textContent = "PINs did not match. Please try again.";
+            tempFirstPin = "";
+            currentPinInput = "";
+            updatePinDots();
+            document.getElementById("pin-title").textContent =
+              "Set 4-Digit Caregiver PIN";
+          }
           return;
         }
 
-        if (currentPinInput === tempFirstPin) {
-          // Store salted hash
-          const salt = generateRandomSalt(16);
-          const pinHash = await hashStringWithSalt(tempFirstPin, salt);
-          setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
-          feedback.style.color = 'var(--accent-primary)';
-          feedback.textContent = 'PIN successfully saved!';
-          setTimeout(unlockDashboard, 400);
+        // Verifying existing PIN
+        const stored = getStorage(STORAGE_KEYS.PIN_HASH, null);
+        if (stored && stored.pinHash && stored.salt) {
+          const computed = await hashStringWithSalt(
+            currentPinInput,
+            stored.salt,
+          );
+          if (computed === stored.pinHash) {
+            unlockDashboard();
+          } else {
+            feedback.style.color = "#C95B67";
+            feedback.textContent = "Incorrect PIN. Please try again.";
+            currentPinInput = "";
+            updatePinDots();
+          }
         } else {
-          feedback.style.color = '#C95B67';
-          feedback.textContent = 'PINs did not match. Please try again.';
-          tempFirstPin = '';
-          currentPinInput = '';
-          updatePinDots();
-          document.getElementById('pin-title').textContent = 'Set 4-Digit Caregiver PIN';
-        }
-        return;
-      }
-
-      // Verifying existing PIN
-      const stored = getStorage(STORAGE_KEYS.PIN_HASH, null);
-      if (stored && stored.pinHash && stored.salt) {
-        const computed = await hashStringWithSalt(currentPinInput, stored.salt);
-        if (computed === stored.pinHash) {
-          unlockDashboard();
-        } else {
-          feedback.style.color = '#C95B67';
-          feedback.textContent = 'Incorrect PIN. Please try again.';
-          currentPinInput = '';
-          updatePinDots();
-        }
-      } else {
-        // Fallback demo PIN: 1234
-        if (currentPinInput === '1234') {
-          unlockDashboard();
-        } else {
-          feedback.textContent = 'Incorrect PIN. Try 1234 for demo.';
-          currentPinInput = '';
-          updatePinDots();
+          // Fallback demo PIN: 1234
+          if (currentPinInput === "1234") {
+            unlockDashboard();
+          } else {
+            feedback.textContent = "Incorrect PIN. Try 1234 for demo.";
+            currentPinInput = "";
+            updatePinDots();
+          }
         }
       }
-    }
 
-    // ========================================================================
-    // TAB NAVIGATION
-    // ========================================================================
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.id === `tab-${tabName}`);
-        btn.setAttribute('aria-selected', btn.id === `tab-${tabName}` ? 'true' : 'false');
-      });
+      // ========================================================================
+      // TAB NAVIGATION
+      // ========================================================================
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.id === `tab-${tabName}`);
+          btn.setAttribute(
+            "aria-selected",
+            btn.id === `tab-${tabName}` ? "true" : "false",
+          );
+        });
 
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.id === `panel-${tabName}`);
-      });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
 
-      window.location.hash = tabName;
-    }
-
-    // ========================================================================
-    // DATA RENDERING (CONNECTING TO LIVE AUTISENSE_ACTIVITY)
-    // ========================================================================
-    function renderAllCaregiverViews() {
-      renderChildHero();
-      renderActivityFeeds();
-      renderContacts();
-      renderWellbeing();
-      renderSettingsTab();
-    }
-
-    function renderChildHero() {
-      const activeChild = getActiveChild();
-      if (!activeChild) return;
-
-      const avatarEl = document.getElementById('hero-child-avatar');
-      const nameEl = document.getElementById('hero-child-name');
-      const metaEl = document.getElementById('hero-child-meta');
-
-      if (avatarEl) avatarEl.textContent = activeChild.avatar || '🦁';
-      if (nameEl) nameEl.textContent = `${activeChild.name}'s Status Overview`;
-      if (metaEl) {
-        metaEl.textContent = `Age ${activeChild.ageRange || 'Child'} • ${activeChild.communication || 'Standard profile'} • Status Active`;
+        window.location.hash = tabName;
       }
-    }
 
-    function formatTimeAgo(timestamp) {
-      const now = Date.now();
-      const diffSec = Math.floor((now - timestamp) / 1000);
-      if (diffSec < 60) return 'Just now';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin}m ago`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `${diffHr}h ago`;
-      const d = new Date(timestamp);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
+      // ========================================================================
+      // DATA RENDERING (CONNECTING TO LIVE AUTISENSE_ACTIVITY)
+      // ========================================================================
+      function renderAllCaregiverViews() {
+        renderChildHero();
+        renderActivityFeeds();
+        renderContacts();
+        renderWellbeing();
+        renderSettingsTab();
+      }
 
-    function getActivityHTML(item) {
-      const timeStr = formatTimeAgo(item.timestamp);
-      if (item.type === 'mood') {
-        return `
+      function renderChildHero() {
+        const activeChild = getActiveChild();
+        if (!activeChild) return;
+
+        const avatarEl = document.getElementById("hero-child-avatar");
+        const nameEl = document.getElementById("hero-child-name");
+        const metaEl = document.getElementById("hero-child-meta");
+
+        if (avatarEl) avatarEl.textContent = activeChild.avatar || "🦁";
+        if (nameEl)
+          nameEl.textContent = `${activeChild.name}'s Status Overview`;
+        if (metaEl) {
+          metaEl.textContent = `Age ${activeChild.ageRange || "Child"} • ${activeChild.communication || "Standard profile"} • Status Active`;
+        }
+      }
+
+      function formatTimeAgo(timestamp) {
+        const now = Date.now();
+        const diffSec = Math.floor((now - timestamp) / 1000);
+        if (diffSec < 60) return "Just now";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        const d = new Date(timestamp);
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function getActivityHTML(item) {
+        const timeStr = formatTimeAgo(item.timestamp);
+        if (item.type === "mood") {
+          return `
           <div class="activity-item-row">
-            <div class="activity-icon-badge">${item.value.emoji || '😊'}</div>
+            <div class="activity-icon-badge">${item.value.emoji || "😊"}</div>
             <div class="activity-row-content">
               <div class="activity-row-header">
                 <span class="activity-type-pill pill-mood">Mood Check-in</span>
@@ -1298,8 +1729,8 @@
             </div>
           </div>
         `;
-      } else if (item.type === 'routine') {
-        return `
+        } else if (item.type === "routine") {
+          return `
           <div class="activity-item-row">
             <div class="activity-icon-badge" style="color:#2D5441;">✓</div>
             <div class="activity-row-content">
@@ -1311,8 +1742,8 @@
             </div>
           </div>
         `;
-      } else if (item.type === 'aac') {
-        return `
+        } else if (item.type === "aac") {
+          return `
           <div class="activity-item-row">
             <div class="activity-icon-badge" style="color:#2B627D;">🗣️</div>
             <div class="activity-row-content">
@@ -1324,66 +1755,71 @@
             </div>
           </div>
         `;
-      }
-      return '';
-    }
-
-    function renderActivityFeeds(filter = 'all') {
-      const overviewContainer = document.getElementById('overview-recent-activity');
-      const fullContainer = document.getElementById('full-activity-feed');
-
-      const all = getActivities();
-
-      let filtered = all;
-      if (filter !== 'all') {
-        filtered = all.filter(a => a.type === filter);
+        }
+        return "";
       }
 
-      if (overviewContainer) {
-        const top5 = all.slice(0, 5);
-        if (top5.length === 0) {
-          overviewContainer.innerHTML = `
+      function renderActivityFeeds(filter = "all") {
+        const overviewContainer = document.getElementById(
+          "overview-recent-activity",
+        );
+        const fullContainer = document.getElementById("full-activity-feed");
+
+        const all = getActivities();
+
+        let filtered = all;
+        if (filter !== "all") {
+          filtered = all.filter((a) => a.type === filter);
+        }
+
+        if (overviewContainer) {
+          const top5 = all.slice(0, 5);
+          if (top5.length === 0) {
+            overviewContainer.innerHTML = `
             <div style="font-size:0.9rem; color:var(--text-muted); padding:12px;">
               No activities recorded yet. When your child checks in mood, routines, or speaks AAC sentences, they will appear here live.
             </div>
           `;
-        } else {
-          overviewContainer.innerHTML = top5.map(getActivityHTML).join('');
+          } else {
+            overviewContainer.innerHTML = top5.map(getActivityHTML).join("");
+          }
         }
-      }
 
-      if (fullContainer) {
-        if (filtered.length === 0) {
-          fullContainer.innerHTML = `
+        if (fullContainer) {
+          if (filtered.length === 0) {
+            fullContainer.innerHTML = `
             <div style="font-size:0.9rem; color:var(--text-muted); padding:16px;">
-              No ${filter === 'all' ? '' : filter} activities found in this log.
+              No ${filter === "all" ? "" : filter} activities found in this log.
             </div>
           `;
-        } else {
-          fullContainer.innerHTML = filtered.map(getActivityHTML).join('');
+          } else {
+            fullContainer.innerHTML = filtered.map(getActivityHTML).join("");
+          }
         }
       }
-    }
 
-    function filterActivityLog(type) {
-      renderActivityFeeds(type);
-    }
-
-    function renderContacts() {
-      const container = document.getElementById('contacts-container');
-      if (!container) return;
-
-      const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
-      if (!contacts || contacts.length === 0) {
-        container.innerHTML = '<p style="color:var(--text-muted);">No contacts saved yet.</p>';
-        return;
+      function filterActivityLog(type) {
+        renderActivityFeeds(type);
       }
 
-      container.innerHTML = contacts.map(c => `
+      function renderContacts() {
+        const container = document.getElementById("contacts-container");
+        if (!container) return;
+
+        const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
+        if (!contacts || contacts.length === 0) {
+          container.innerHTML =
+            '<p style="color:var(--text-muted);">No contacts saved yet.</p>';
+          return;
+        }
+
+        container.innerHTML = contacts
+          .map(
+            (c) => `
         <div class="contact-entry-card">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:44px; height:44px; border-radius:50%; background:var(--sage-100); display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
-              ${c.avatar || '👤'}
+              ${c.avatar || "👤"}
             </div>
             <div>
               <strong>${c.name}</strong>
@@ -1392,34 +1828,47 @@
           </div>
           <button class="btn-lock-pill" onclick="simulateCall('${c.name}')">📞 Call</button>
         </div>
-      `).join('');
-    }
+      `,
+          )
+          .join("");
+      }
 
-    function simulateCall(name) {
-      alert(`[Demo Mode] Simulated voice call initiated to ${name}.`);
-    }
+      function simulateCall(name) {
+        alert(`[Demo Mode] Simulated voice call initiated to ${name}.`);
+      }
 
-    function renderWellbeing() {
-      const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, { journal: [], appointments: [] });
-      const journalContainer = document.getElementById('journal-container');
-      const apptsContainer = document.getElementById('appointments-container');
+      function renderWellbeing() {
+        const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, {
+          journal: [],
+          appointments: [],
+        });
+        const journalContainer = document.getElementById("journal-container");
+        const apptsContainer = document.getElementById(
+          "appointments-container",
+        );
 
-      if (journalContainer && wellbeing.journal) {
-        journalContainer.innerHTML = wellbeing.journal.map(j => `
-          <div class="journal-box ${j.severity === 'high' ? 'high-severity' : ''}">
+        if (journalContainer && wellbeing.journal) {
+          journalContainer.innerHTML = wellbeing.journal
+            .map(
+              (j) => `
+          <div class="journal-box ${j.severity === "high" ? "high-severity" : ""}">
             <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--text-muted);">
               <span>${j.date}</span>
-              <span style="color:${j.severity === 'high' ? '#C95B67' : 'var(--accent-primary)'};">${j.category}</span>
+              <span style="color:${j.severity === "high" ? "#C95B67" : "var(--accent-primary)"};">${j.category}</span>
             </div>
             <div><strong>Trigger:</strong> ${j.trigger}</div>
             <div><strong>Intervention:</strong> ${j.intervention}</div>
             <div><strong>Outcome:</strong> ${j.outcome}</div>
           </div>
-        `).join('');
-      }
+        `,
+            )
+            .join("");
+        }
 
-      if (apptsContainer && wellbeing.appointments) {
-        apptsContainer.innerHTML = wellbeing.appointments.map(a => `
+        if (apptsContainer && wellbeing.appointments) {
+          apptsContainer.innerHTML = wellbeing.appointments
+            .map(
+              (a) => `
           <div class="routine-edit-item">
             <div>
               <strong>${a.title}</strong>
@@ -1427,77 +1876,92 @@
             </div>
             <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">${a.status}</span>
           </div>
-        `).join('');
+        `,
+            )
+            .join("");
+        }
       }
-    }
 
-    function renderSettingsTab() {
-      const childSelect = document.getElementById('settings-child-select');
-      if (!childSelect) return;
+      function renderSettingsTab() {
+        const childSelect = document.getElementById("settings-child-select");
+        if (!childSelect) return;
 
-      const children = getChildren();
-      const activeChild = getActiveChild();
+        const children = getChildren();
+        const activeChild = getActiveChild();
 
-      childSelect.innerHTML = children.map(c => `
-        <option value="${c.id}" ${activeChild && activeChild.id === c.id ? 'selected' : ''}>
-          ${c.avatar || '🌟'} ${c.name} (${c.ageRange || 'Child'})
+        childSelect.innerHTML = children
+          .map(
+            (c) => `
+        <option value="${c.id}" ${activeChild && activeChild.id === c.id ? "selected" : ""}>
+          ${c.avatar || "🌟"} ${c.name} (${c.ageRange || "Child"})
         </option>
-      `).join('');
+      `,
+          )
+          .join("");
 
-      const soundBtn = document.getElementById('settings-sound-toggle');
-      if (soundBtn) {
-        soundBtn.textContent = soundState.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        const soundBtn = document.getElementById("settings-sound-toggle");
+        if (soundBtn) {
+          soundBtn.textContent = soundState.soundEnabled
+            ? "🔊 Sound: ON"
+            : "🔇 Sound: OFF";
+        }
       }
-    }
 
-    function handleSettingsChildSwitch(childId) {
-      setActiveChild(childId);
-      renderAllCaregiverViews();
-      playGentleSharedChime(520, 0.12);
-    }
-
-    function toggleSettingsSound() {
-      toggleSharedSound();
-      renderSettingsTab();
-    }
-
-    async function changePin() {
-      const input = document.getElementById('new-pin-input');
-      const val = input.value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        alert('Please enter a valid 4-digit numeric PIN.');
-        return;
+      function handleSettingsChildSwitch(childId) {
+        setActiveChild(childId);
+        renderAllCaregiverViews();
+        playGentleSharedChime(520, 0.12);
       }
-      const salt = generateRandomSalt(16);
-      const pinHash = await hashStringWithSalt(val, salt);
-      setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
-      input.value = '';
-      alert('Your new 4-digit Caregiver PIN has been securely saved.');
-    }
 
-    function handleLogOut() {
-      if (confirm('Log out of AutiSense? This will clear browser session data and return to the home page.')) {
-        clearAllAutiSenseData();
-        window.location.href = 'index.html';
+      function toggleSettingsSound() {
+        toggleSharedSound();
+        renderSettingsTab();
       }
-    }
 
-    function toggleLocalTheme() {
-      const isTwilight = document.body.classList.toggle('theme-twilight');
-      const themeBtn = document.getElementById('theme-toggle');
-      if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
-      try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
-      } catch (err) {}
-    }
+      async function changePin() {
+        const input = document.getElementById("new-pin-input");
+        const val = input.value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          alert("Please enter a valid 4-digit numeric PIN.");
+          return;
+        }
+        const salt = generateRandomSalt(16);
+        const pinHash = await hashStringWithSalt(val, salt);
+        setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
+        input.value = "";
+        alert("Your new 4-digit Caregiver PIN has been securely saved.");
+      }
 
-    function showAddRoutineModal() {
-      const name = prompt('Enter routine task name:');
-      if (!name) return;
-      const list = document.getElementById('routine-editor-list');
-      const item = document.createElement('div');
-      item.className = 'routine-edit-item';
-      item.innerHTML = `
+      function handleLogOut() {
+        if (
+          confirm(
+            "Log out of AutiSense? This will clear browser session data and return to the home page.",
+          )
+        ) {
+          clearAllAutiSenseData();
+          window.location.href = "index.html";
+        }
+      }
+
+      function toggleLocalTheme() {
+        const isTwilight = document.body.classList.toggle("theme-twilight");
+        const themeBtn = document.getElementById("theme-toggle");
+        if (themeBtn) themeBtn.textContent = isTwilight ? "☀️" : "🌙";
+        try {
+          localStorage.setItem(
+            "autisense_theme",
+            isTwilight ? "twilight" : "daylight",
+          );
+        } catch (err) {}
+      }
+
+      function showAddRoutineModal() {
+        const name = prompt("Enter routine task name:");
+        if (!name) return;
+        const list = document.getElementById("routine-editor-list");
+        const item = document.createElement("div");
+        item.className = "routine-edit-item";
+        item.innerHTML = `
         <div style="display:flex; align-items:center; gap:12px;">
           <span style="font-size:1.4rem;">⭐</span>
           <div>
@@ -1507,52 +1971,76 @@
         </div>
         <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active</span>
       `;
-      list.appendChild(item);
-    }
-
-    function showAddContactModal() {
-      const name = prompt('Contact Name:');
-      if (!name) return;
-      const role = prompt('Role or Relationship:') || 'Contact';
-      const phone = prompt('Phone number:') || '(555) 000-0000';
-
-      const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
-      contacts.push({ id: 'c_' + Date.now(), name, role, phone, avatar: '👤' });
-      setStorage(STORAGE_KEYS.CONTACTS, contacts);
-      renderContacts();
-    }
-
-    function showAddJournalModal() {
-      const trigger = prompt('What was the sensory trigger?');
-      if (!trigger) return;
-      const intervention = prompt('What calming intervention was used?') || 'Guided breathing';
-      const outcome = prompt('What was the outcome?') || 'Calm restored';
-
-      const wb = getStorage(STORAGE_KEYS.WELLBEING, { journal: [], appointments: [] });
-      wb.journal.unshift({
-        id: 'j_' + Date.now(),
-        date: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        category: 'Sensory Observation',
-        severity: 'normal',
-        trigger,
-        intervention,
-        outcome
-      });
-      setStorage(STORAGE_KEYS.WELLBEING, wb);
-      renderWellbeing();
-    }
-
-    // Initialize Page
-    window.addEventListener('DOMContentLoaded', () => {
-      // Check URL hash for initial tab
-      const hash = window.location.hash.replace('#', '');
-      if (['overview', 'activity', 'routine', 'contacts', 'journal', 'settings'].includes(hash)) {
-        switchTab(hash);
+        list.appendChild(item);
       }
 
-      checkPinStatus();
-      resetInactivityTimer();
-    });
-  </script>
-</body>
+      function showAddContactModal() {
+        const name = prompt("Contact Name:");
+        if (!name) return;
+        const role = prompt("Role or Relationship:") || "Contact";
+        const phone = prompt("Phone number:") || "(555) 000-0000";
+
+        const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
+        contacts.push({
+          id: "c_" + Date.now(),
+          name,
+          role,
+          phone,
+          avatar: "👤",
+        });
+        setStorage(STORAGE_KEYS.CONTACTS, contacts);
+        renderContacts();
+      }
+
+      function showAddJournalModal() {
+        const trigger = prompt("What was the sensory trigger?");
+        if (!trigger) return;
+        const intervention =
+          prompt("What calming intervention was used?") || "Guided breathing";
+        const outcome = prompt("What was the outcome?") || "Calm restored";
+
+        const wb = getStorage(STORAGE_KEYS.WELLBEING, {
+          journal: [],
+          appointments: [],
+        });
+        wb.journal.unshift({
+          id: "j_" + Date.now(),
+          date:
+            "Today, " +
+            new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          category: "Sensory Observation",
+          severity: "normal",
+          trigger,
+          intervention,
+          outcome,
+        });
+        setStorage(STORAGE_KEYS.WELLBEING, wb);
+        renderWellbeing();
+      }
+
+      // Initialize Page
+      window.addEventListener("DOMContentLoaded", () => {
+        // Check URL hash for initial tab
+        const hash = window.location.hash.replace("#", "");
+        if (
+          [
+            "overview",
+            "activity",
+            "routine",
+            "contacts",
+            "journal",
+            "settings",
+          ].includes(hash)
+        ) {
+          switchTab(hash);
+        }
+
+        checkPinStatus();
+        resetInactivityTimer();
+      });
+    </script>
+  </body>
 </html>

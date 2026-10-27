@@ -56,6 +56,7 @@ function clearAllAutiSenseData() {
   try {
     Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
     localStorage.removeItem('autisense_theme');
+    sessionStorage.removeItem('autisense_demo');
     return true;
   } catch (err) {
     console.warn('[AutiSense Storage] Error clearing data:', err);
@@ -89,8 +90,8 @@ function getActiveChild() {
   if (children.length === 0) {
     return {
       id: 'default_child',
-      name: 'Leo',
-      avatar: '🦁',
+      name: 'Friend',
+      avatar: '🙂',
       ageRange: '6-9',
       communication: 'a few words'
     };
@@ -288,13 +289,10 @@ function checkIsDemo() {
   try {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('demo') === '1') {
-      const settings = getStorage(STORAGE_KEYS.SETTINGS, {}) || {};
-      settings.isDemo = true;
-      setStorage(STORAGE_KEYS.SETTINGS, settings);
+      sessionStorage.setItem('autisense_demo', '1');
       return true;
     }
-    const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
-    return Boolean(settings && settings.isDemo);
+    return sessionStorage.getItem('autisense_demo') === '1';
   } catch (err) {
     return false;
   }
@@ -482,11 +480,11 @@ function enforceAuthGuard() {
 
   if (!isProtectedPage) return;
 
-  const isDemo = checkIsDemo();
-  const account = getAccount();
+  const hasDemo = checkIsDemo();
+  const hasAccount = !!localStorage.getItem('autisense_account');
 
-  if (!account && !isDemo) {
-    console.warn('[AutiSense Guard] No account or demo detected. Redirecting to index.html.');
+  if (!hasAccount && !hasDemo) {
+    console.warn('[AutiSense Guard] No autisense_account and no demo=1. Redirecting to index.html.');
     window.location.replace('index.html');
   }
 }
