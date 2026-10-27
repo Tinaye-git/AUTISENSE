@@ -1,0 +1,196 @@
+/* ==========================================================================
+   AUTISENSE SHARED DESIGN SYSTEM & VARIABLES
+   Consistent sensory-friendly palette, typography, and accessibility utilities.
+   ========================================================================== */
+
+:root {
+  /* Soft Pastel Color Palette */
+  --sage-50: #F4F8F5;
+  --sage-100: #E3EDE6;
+  --sage-200: #C7DEC4;
+  --sage-400: #8FA89B;
+  --sage-600: #557564;
+  --sage-800: #344B3F;
+
+  --blue-50: #F0F6FA;
+  --blue-100: #DCECF5;
+  --blue-300: #A2C4D9;
+  --blue-500: #5B8EA6;
+  --blue-700: #33596B;
+
+  --lavender-50: #F7F4FA;
+  --lavender-100: #EBE4F3;
+  --lavender-300: #C9B8DE;
+  --lavender-500: #9378B5;
+  --lavender-700: #583F75;
+
+  --cream-50: #FCFAF6;
+  --cream-100: #F6F1E7;
+  --cream-200: #EAE1D2;
+  --cream-warm: #FFFDF9;
+
+  --peach-100: #FBE6DC;
+  --peach-400: #E39774;
+  --amber-100: #FEF3D6;
+  --amber-600: #B27B17;
+  --rose-100: #FAD9DB;
+  --rose-500: #C95B67;
+
+  /* Core Surfaces & Text */
+  --bg-canvas: #F5F3EE;
+  --app-bg: var(--cream-50);
+  --card-bg: #FFFFFF;
+  --card-border: rgba(143, 168, 155, 0.28);
+  --text-main: #27362E;
+  --text-muted: #50645A;
+  --text-subtle: #758A7E;
+  --accent-primary: #557564;
+  --accent-primary-hover: #435E50;
+  --accent-soft: var(--sage-100);
+  --focus-ring: #3F6F59;
+
+  /* AAC Fitzgerald Key Border Colors (Pastel versions) */
+  --aac-action: #A8D5BA;     /* Gentle Green */
+  --aac-object: #FCE38A;     /* Gentle Yellow */
+  --aac-feeling: #B5EAEA;    /* Gentle Cyan/Blue */
+  --aac-social: #E8D7F1;     /* Gentle Violet */
+  --aac-urgent: #FFB7B2;     /* Gentle Rose/Coral */
+
+  /* Shadows & Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  --shadow-soft: 0 4px 18px rgba(39, 54, 46, 0.05);
+  --shadow-hover: 0 8px 26px rgba(39, 54, 46, 0.09);
+
+  /* Transitions */
+  --trans-normal: 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+  --trans-fast: 0.15s ease-out;
+}
+
+/* Calming Twilight (Gentle Dark Mode) */
+body.theme-twilight {
+  --bg-canvas: #151C18;
+  --app-bg: #1B231F;
+  --card-bg: #232E27;
+  --card-border: rgba(143, 168, 155, 0.24);
+  --text-main: #E7EFEA;
+  --text-muted: #B2C6BA;
+  --text-subtle: #89A293;
+  --accent-primary: #8FA89B;
+  --accent-primary-hover: #A8C2B3;
+  --accent-soft: #2B3A32;
+  --cream-warm: #1D2621;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Accessibility: High Visibility Focus Outlines */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Reduced Motion Mode */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Accessible Skip Link */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--text-main);
+  color: #FFFFFF;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.95rem;
+  z-index: 10000;
+  transition: top var(--trans-fast);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 3px solid #FEF3D6;
+  outline-offset: 2px;
+}
+
+/* Demo Mode Ribbon Banner */
+.demo-mode-ribbon {
+  background: var(--amber-100);
+  color: #5D3E08;
+  border-bottom: 1px solid rgba(178, 123, 23, 0.25);
+  padding: 8px 16px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 9999;
+  width: 100%;
+}
+
+body.theme-twilight .demo-mode-ribbon {
+  background: #2E2514;
+  color: #E8D3A7;
+  border-color: rgba(232, 211, 167, 0.25);
+}
+
+.demo-pill {
+  background: #E8A856;
+  color: #382402;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Grown-up Area Small Lock Button (in Child View) */
+.grown-up-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(45, 60, 52, 0.08);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all var(--trans-fast);
+}
+
+.grown-up-lock-btn:hover {
+  background: var(--accent-soft);
+  color: var(--text-main);
+}
+
+body.theme-twilight .grown-up-lock-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}

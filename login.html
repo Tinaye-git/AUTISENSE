@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caregiver Log In - AutiSense</title>
+  <meta name="description" content="Log in to your AutiSense caregiver account to access schedules, calm tools, and sensory telemetry.">
+
+  <!-- Sensory-friendly Typography: Lexend (headings) and Nunito (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+
+  <style>
+    /* ==========================================================================
+       1. SENSORY-FRIENDLY CSS VARIABLES (MATCHING INDEX.HTML & APP.HTML)
+       ========================================================================== */
+    :root {
+      --sage-50: #F4F8F5;
+      --sage-100: #E3EDE6;
+      --sage-200: #C7DEC4;
+      --sage-400: #8FA89B;
+      --sage-600: #557564;
+      --sage-800: #344B3F;
+
+      --blue-50: #F0F6FA;
+      --blue-100: #DCECF5;
+      --blue-300: #A2C4D9;
+      --blue-500: #5B8EA6;
+      --blue-700: #33596B;
+
+      --lavender-50: #F7F4FA;
+      --lavender-100: #EBE4F3;
+      --lavender-300: #C9B8DE;
+      --lavender-500: #9378B5;
+      --lavender-700: #583F75;
+
+      --cream-50: #FCFAF6;
+      --cream-100: #F6F1E7;
+      --cream-200: #EAE1D2;
+      --cream-warm: #FFFDF9;
+
+      --peach-100: #FBE6DC;
+      --peach-400: #E39774;
+      --amber-100: #FEF3D6;
+      --amber-600: #B27B17;
+      --rose-100: #FAD9DB;
+      --rose-500: #C95B67;
+
+      --bg-canvas: #F5F3EE;
+      --app-bg: var(--cream-50);
+      --card-bg: #FFFFFF;
+      --card-border: rgba(143, 168, 155, 0.28);
+      --text-main: #27362E;
+      --text-muted: #50645A;
+      --text-subtle: #758A7E;
+      --accent-primary: #557564;
+      --accent-primary-hover: #435E50;
+      --accent-soft: var(--sage-100);
+      --focus-ring: #3F6F59;
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-full: 9999px;
+      --shadow-soft: 0 4px 18px rgba(39, 54, 46, 0.05);
+      --shadow-hover: 0 8px 26px rgba(39, 54, 46, 0.09);
+
+      --max-form-width: 520px;
+      --trans-normal: 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+      --trans-fast: 0.15s ease-out;
+    }
+
+    /* Calming Twilight Mode */
+    body.theme-twilight {
+      --bg-canvas: #151C18;
+      --app-bg: #1B231F;
+      --card-bg: #232E27;
+      --card-border: rgba(143, 168, 155, 0.24);
+      --text-main: #E7EFEA;
+      --text-muted: #B2C6BA;
+      --text-subtle: #89A293;
+      --accent-primary: #8FA89B;
+      --accent-primary-hover: #A8C2B3;
+      --accent-soft: #2B3A32;
+      --cream-warm: #1D2621;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--trans-normal), color var(--trans-normal);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Lexend', sans-serif;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: inherit;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 10000;
+      transition: top var(--trans-fast);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+      outline: 3px solid #FEF3D6;
+      outline-offset: 2px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. HEADER & DEMO BANNER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(245, 243, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .site-header {
+      background: rgba(21, 28, 24, 0.92);
+    }
+
+    .header-inner {
+      max-width: var(--max-form-width);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      font-family: 'Lexend', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      text-decoration: none;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--sage-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .brand-logo-icon {
+      background: var(--accent-soft);
+    }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      transition: background var(--trans-fast);
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .demo-notice-banner {
+      background: var(--amber-100);
+      color: #5D3E08;
+      border-bottom: 1px solid rgba(178, 123, 23, 0.25);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    body.theme-twilight .demo-notice-banner {
+      background: #2E2514;
+      color: #E8D3A7;
+      border-color: rgba(232, 211, 167, 0.25);
+    }
+
+    .demo-pill {
+      background: #E8A856;
+      color: #382402;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==========================================================================
+       3. LOGIN FORM CONTAINER
+       ========================================================================== */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 44px 16px 60px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: var(--max-form-width);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 38px 32px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 18px;
+    }
+
+    .card-header h1 {
+      font-size: 1.85rem;
+    }
+
+    .card-header p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-main);
+      background: var(--app-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      transition: border-color var(--trans-fast), background-color var(--trans-fast);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: var(--card-bg);
+      box-shadow: 0 0 0 3px rgba(85, 117, 100, 0.18);
+    }
+
+    /* Feedback Banner (Calm & Non-jarring) */
+    .feedback-message {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .feedback-message.error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FDF3F3;
+      border: 1px solid #EAC0C0;
+      color: #7E2828;
+    }
+
+    body.theme-twilight .feedback-message.error {
+      background: #2E1B1B;
+      border-color: #5C3232;
+      color: #F0BDBD;
+    }
+
+    .feedback-message.success {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--sage-50);
+      border: 1px solid var(--sage-200);
+      color: var(--sage-800);
+    }
+
+    body.theme-twilight .feedback-message.success {
+      background: var(--accent-soft);
+      border-color: var(--card-border);
+      color: var(--sage-200);
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 14px 24px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 4px 14px rgba(85, 117, 100, 0.24);
+      transition: all var(--trans-fast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-primary-hover);
+      box-shadow: 0 6px 18px rgba(85, 117, 100, 0.32);
+      transform: translateY(-1px);
+    }
+
+    /* Quick Demo Helper Box */
+    .demo-quickfill-box {
+      background: var(--app-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .demo-quickfill-box strong {
+      color: var(--text-main);
+      font-family: 'Lexend', sans-serif;
+    }
+
+    .btn-demo-pill {
+      background: var(--blue-100);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-300);
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--trans-fast);
+      text-decoration: none;
+    }
+
+    .btn-demo-pill:hover {
+      background: var(--blue-300);
+      color: #173847;
+      text-decoration: none;
+    }
+
+    body.theme-twilight .btn-demo-pill {
+      background: rgba(91, 142, 166, 0.22);
+      color: var(--blue-300);
+      border-color: rgba(91, 142, 166, 0.4);
+    }
+
+    .auth-card-footer {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 26px 20px;
+        border-radius: var(--radius-lg);
+      }
+      .card-header h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Demo Status Banner -->
+  <aside class="demo-notice-banner" role="status" aria-label="Demo status banner">
+    <span class="demo-pill" aria-hidden="true">Demo</span>
+    <span>Demo: no real account is created. Information stays in your own browser.</span>
+  </aside>
+
+  <!-- Sticky Header -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="AutiSense Home">
+        <span class="brand-logo-icon" aria-hidden="true">🌿</span>
+        <span>AutiSense</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleSensoryTheme()" title="Toggle Soft Daylight / Calming Twilight Theme" aria-label="Toggle sensory color theme">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper" id="main-content">
+    <section class="auth-card" aria-labelledby="login-title">
+      
+      <div class="card-header">
+        <h1 id="login-title">Caregiver Log In</h1>
+        <p>Enter your caregiver email and password to access your dashboard, routines, and contacts.</p>
+      </div>
+
+      <!-- Feedback Area (Accessible Live Region) -->
+      <div id="login-feedback" class="feedback-message" role="alert" aria-live="polite"></div>
+
+      <!-- Form -->
+      <form class="auth-form" id="login-form" novalidate>
+        
+        <div class="form-group">
+          <label for="login-email" class="form-label">Email address</label>
+          <input type="email" id="login-email" class="form-input" autocomplete="email" placeholder="name@example.com" required aria-required="true">
+        </div>
+
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-input" autocomplete="current-password" placeholder="Enter your password" required aria-required="true">
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-login">
+          <span>Log in to AutiSense</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+
+      </form>
+
+      <!-- Demo Quick Help -->
+      <div class="demo-quickfill-box">
+        <strong>Exploring the student prototype?</strong>
+        <p>If you haven't created an account yet, you can create one in 60 seconds or jump straight into the demo views.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+          <a href="select.html?demo=1" class="btn-demo-pill">✨ Try the demo directly</a>
+          <button type="button" class="btn-demo-pill" style="cursor: pointer;" onclick="quickFillExistingDemo()">📝 Auto-fill saved account</button>
+        </div>
+      </div>
+
+      <!-- Footer navigation -->
+      <footer class="auth-card-footer">
+        <p>Don't have an account yet? <a href="signup.html">Create an account here</a></p>
+        <p><a href="index.html" style="font-size: 0.9rem; color: var(--text-subtle);">&larr; Return to AutiSense home</a></p>
+      </footer>
+
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       VANILLA JAVASCRIPT: AUTHENTICATION & WEBCRYPTO VERIFICATION
+       ========================================================================== -->
+  <script>
+    // Theme Switcher
+    function toggleSensoryTheme() {
+      const isTwilight = document.body.classList.toggle('theme-twilight');
+      const themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
+      try {
+        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+      } catch (err) {}
+    }
+
+    try {
+      if (localStorage.getItem('autisense_theme') === 'twilight') {
+        document.body.classList.add('theme-twilight');
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) themeBtn.textContent = '☀️';
+      }
+    } catch (err) {}
+
+    /* ==========================================================================
+       CLIENT-SIDE SALTED SHA-256 HASHING (WEB CRYPTO API)
+       NOTE: A Flask backend with secure server-side authentication will replace
+       this client-side demo verification in production.
+       ========================================================================== */
+    function hexToBytes(hex) {
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < hex.length; i += 2) {
+        bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+      }
+      return bytes;
+    }
+
+    async function hashPasswordWithSalt(password, saltHex) {
+      const enc = new TextEncoder();
+      const saltBytes = hexToBytes(saltHex);
+      const passBytes = enc.encode(password);
+      const combined = new Uint8Array(saltBytes.length + passBytes.length);
+      combined.set(saltBytes, 0);
+      combined.set(passBytes, saltBytes.length);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', combined);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const loginFeedback = document.getElementById('login-feedback');
+
+    function showFeedback(message, type = 'error') {
+      loginFeedback.className = `feedback-message ${type}`;
+      loginFeedback.innerHTML = `<span aria-hidden="true">${type === 'error' ? '⚠️' : '🌿'}</span> <span>${message}</span>`;
+      loginFeedback.style.display = 'flex';
+      loginFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearFeedback() {
+      loginFeedback.style.display = 'none';
+      loginFeedback.innerHTML = '';
+    }
+
+    // Helper: auto-fill stored account if present
+    function quickFillExistingDemo() {
+      clearFeedback();
+      const storedAccountStr = localStorage.getItem('autisense_account');
+      if (storedAccountStr) {
+        try {
+          const account = JSON.parse(storedAccountStr);
+          document.getElementById('login-email').value = account.email || '';
+          showFeedback(`Found saved caregiver account for "${account.name}". Please enter your password or create a new password on the sign up page.`, 'success');
+        } catch (e) {
+          showFeedback('No stored demo account found. Click "Create an account" to get started.');
+        }
+      } else {
+        showFeedback('No saved demo account found on this device yet. Click "Create an account" to begin.');
+      }
+    }
+
+    // Login Form Submission
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFeedback();
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email) {
+        showFeedback('Please enter your email address.');
+        document.getElementById('login-email').focus();
+        return;
+      }
+
+      if (!password) {
+        showFeedback('Please enter your password.');
+        document.getElementById('login-password').focus();
+        return;
+      }
+
+      // Check against stored demo account
+      const storedAccountStr = localStorage.getItem('autisense_account');
+
+      if (!storedAccountStr) {
+        showFeedback('We couldn\'t find a saved caregiver account in this browser. You can create one easily on the sign up page, or explore the prototype via "Try the demo directly".');
+        return;
+      }
+
+      try {
+        const storedAccount = JSON.parse(storedAccountStr);
+
+        // Verify email match (case-insensitive)
+        if (storedAccount.email.toLowerCase() !== email.toLowerCase()) {
+          showFeedback('We couldn\'t find an account matching that email and password. Please check your details and try again.');
+          return;
+        }
+
+        // Compute salted hash using stored salt
+        const computedHash = await hashPasswordWithSalt(password, storedAccount.salt);
+
+        if (computedHash === storedAccount.passwordHash) {
+          showFeedback(`Welcome back, ${storedAccount.name}! Loading your views...`, 'success');
+
+          setTimeout(() => {
+            // Check if children exist
+            const children = JSON.parse(localStorage.getItem('autisense_children') || '[]');
+            if (children.length === 0) {
+              window.location.href = 'profile.html';
+            } else {
+              window.location.href = 'select.html';
+            }
+          }, 500);
+
+        } else {
+          showFeedback('We couldn\'t find an account matching that email and password. Please check your details and try again.');
+        }
+
+      } catch (err) {
+        console.error('Authentication error:', err);
+        showFeedback('A problem occurred while verifying your details. Please try again.');
+      }
+    });
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutiSense - A Calmer Day, Together</title>
+  <meta name="description" content="AutiSense is a sensory-friendly app that gives autistic children and teens tools to communicate, calm down and follow routines, and gives their caregivers support too.">
+
+  <!-- Sensory-friendly Typography: Lexend (dyslexia-friendly) and Nunito (soft rounded) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & SENSORY-FRIENDLY CSS VARIABLES (MATCHING APP.HTML)
+       ========================================================================== */
+    :root {
+      /* Soft Pastel Color Palette */
+      --sage-50: #F4F8F5;
+      --sage-100: #E3EDE6;
+      --sage-200: #C7DEC4;
+      --sage-400: #8FA89B;
+      --sage-600: #557564;
+      --sage-800: #344B3F;
+
+      --blue-50: #F0F6FA;
+      --blue-100: #DCECF5;
+      --blue-300: #A2C4D9;
+      --blue-500: #5B8EA6;
+      --blue-700: #33596B;
+
+      --lavender-50: #F7F4FA;
+      --lavender-100: #EBE4F3;
+      --lavender-300: #C9B8DE;
+      --lavender-500: #9378B5;
+      --lavender-700: #583F75;
+
+      --cream-50: #FCFAF6;
+      --cream-100: #F6F1E7;
+      --cream-200: #EAE1D2;
+      --cream-warm: #FFFDF9;
+
+      --peach-100: #FBE6DC;
+      --peach-400: #E39774;
+      --amber-100: #FEF3D6;
+      --amber-600: #B27B17;
+      --rose-100: #FAD9DB;
+      --rose-500: #C95B67;
+
+      /* Core Surfaces & Text */
+      --bg-canvas: #F5F3EE;
+      --app-bg: var(--cream-50);
+      --card-bg: #FFFFFF;
+      --card-border: rgba(143, 168, 155, 0.28);
+      --text-main: #27362E;
+      --text-muted: #50645A;
+      --text-subtle: #758A7E;
+      --accent-primary: #557564;
+      --accent-primary-hover: #435E50;
+      --accent-soft: var(--sage-100);
+      --focus-ring: #3F6F59;
+
+      /* Shadows & Radii */
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-full: 9999px;
+      --shadow-soft: 0 4px 18px rgba(39, 54, 46, 0.05);
+      --shadow-hover: 0 8px 26px rgba(39, 54, 46, 0.09);
+
+      /* Layout */
+      --max-width: 1120px;
+      --header-height: 74px;
+      --trans-normal: 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+      --trans-fast: 0.15s ease-out;
+    }
+
+    /* Calming Twilight (Gentle Dark Mode) */
+    body.theme-twilight {
+      --bg-canvas: #151C18;
+      --app-bg: #1B231F;
+      --card-bg: #232E27;
+      --card-border: rgba(143, 168, 155, 0.24);
+      --text-main: #E7EFEA;
+      --text-muted: #B2C6BA;
+      --text-subtle: #89A293;
+      --accent-primary: #8FA89B;
+      --accent-primary-hover: #A8C2B3;
+      --accent-soft: #2B3A32;
+      --cream-warm: #1D2621;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & ACCESSIBILITY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--trans-normal), color var(--trans-normal);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Lexend', sans-serif;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      transition: color var(--trans-fast);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: inherit;
+    }
+
+    /* Skip-to-content accessible link */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 10000;
+      transition: top var(--trans-fast);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+      outline: 3px solid #FEF3D6;
+      outline-offset: 2px;
+    }
+
+    /* High Visibility Focus Outlines (WCAG AA Compliance) */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Respect Prefers Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Container Utility */
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & RESPONSIVE NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(245, 243, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      transition: background-color var(--trans-normal), border-color var(--trans-normal);
+    }
+
+    body.theme-twilight .site-header {
+      background: rgba(21, 28, 24, 0.92);
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--header-height);
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      font-family: 'Lexend', sans-serif;
+      font-weight: 700;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--sage-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 8px rgba(85, 117, 100, 0.15);
+      border: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+
+    body.theme-twilight .brand-logo-icon {
+      background: var(--accent-soft);
+    }
+
+    .proto-badge {
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: var(--cream-200);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .proto-badge {
+      background: var(--accent-soft);
+      color: var(--text-muted);
+    }
+
+    /* Desktop Navigation */
+    .nav-menu-desktop {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: color var(--trans-fast), background var(--trans-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background: var(--accent-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background var(--trans-fast), transform var(--trans-fast);
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--accent-soft);
+      transform: scale(1.05);
+    }
+
+    /* Primary and Secondary Button Styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      transition: all var(--trans-fast);
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(85, 117, 100, 0.24);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+      box-shadow: 0 6px 18px rgba(85, 117, 100, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--card-bg);
+      color: var(--text-main) !important;
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--cream-100);
+      border-color: var(--sage-400);
+      transform: translateY(-1px);
+    }
+
+    body.theme-twilight .btn-secondary:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .btn-demo {
+      background-color: var(--blue-100);
+      color: var(--blue-700) !important;
+      border: 1px solid var(--blue-300);
+    }
+
+    .btn-demo:hover {
+      background-color: var(--blue-300);
+      color: #173847 !important;
+      transform: translateY(-1px);
+    }
+
+    body.theme-twilight .btn-demo {
+      background-color: rgba(91, 142, 166, 0.22);
+      color: var(--blue-300) !important;
+      border-color: rgba(91, 142, 166, 0.4);
+    }
+
+    /* Mobile Menu Toggle Button */
+    .mobile-menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      font-size: 1.3rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile Drawer */
+    .mobile-nav-drawer {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 20px;
+      box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+      flex-direction: column;
+      gap: 14px;
+      z-index: 999;
+    }
+
+    .mobile-nav-drawer.open {
+      display: flex;
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-nav-links .nav-link {
+      padding: 10px 14px;
+      font-size: 1.05rem;
+    }
+
+    .mobile-nav-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION
+       ========================================================================== */
+    .hero-section {
+      padding: 70px 0 60px;
+      position: relative;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2.3rem, 4.2vw, 3.4rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.18;
+      margin-bottom: 18px;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-content .hero-sub {
+      font-size: clamp(1.08rem, 1.8vw, 1.25rem);
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    .hero-buttons .btn {
+      padding: 12px 24px;
+      font-size: 1.02rem;
+    }
+
+    .hero-note {
+      font-size: 0.86rem;
+      color: var(--text-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.4;
+      background: var(--cream-100);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .hero-note {
+      background: var(--accent-soft);
+    }
+
+    /* Hero Sensory Graphic (Emoji/SVG only, calm aesthetics) */
+    .hero-visual-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-visual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--card-border);
+    }
+
+    .hero-visual-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .hero-sensory-bubble {
+      background: linear-gradient(135deg, var(--sage-50) 0%, var(--blue-50) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    body.theme-twilight .hero-sensory-bubble {
+      background: linear-gradient(135deg, rgba(85, 117, 100, 0.15) 0%, rgba(91, 142, 166, 0.15) 100%);
+    }
+
+    .breathing-pulse-preview {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #A8C8BA 0%, #8EB6A5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(85, 117, 100, 0.25);
+      flex-shrink: 0;
+    }
+
+    .hero-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sensory-chip {
+      background: var(--app-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       5. SECTION COMMON STYLING
+       ========================================================================== */
+    .page-section {
+      padding: 70px 0;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       6. FEATURES SECTION (4 CARDS + 1 MUTED IN DEVELOPMENT)
+       ========================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+      position: relative;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .feature-card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .feature-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    /* Feature Card Variations matching app.html palette */
+    .card-calm .feature-icon-box {
+      background: var(--peach-100);
+      color: #8F492D;
+    }
+    .card-comm .feature-icon-box {
+      background: var(--blue-100);
+      color: #2B627D;
+    }
+    .card-routines .feature-icon-box {
+      background: var(--sage-100);
+      color: #2D5441;
+    }
+    .card-caregiver .feature-icon-box {
+      background: var(--lavender-100);
+      color: #583F75;
+    }
+
+    body.theme-twilight .card-calm .feature-icon-box { background: rgba(227, 151, 116, 0.2); }
+    body.theme-twilight .card-comm .feature-icon-box { background: rgba(91, 142, 166, 0.2); }
+    body.theme-twilight .card-routines .feature-icon-box { background: rgba(85, 117, 100, 0.2); }
+    body.theme-twilight .card-caregiver .feature-icon-box { background: rgba(147, 120, 181, 0.2); }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+
+    .feature-card p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Muted In Development Card */
+    .feature-card.muted-dev-card {
+      grid-column: 1 / -1;
+      background: var(--cream-50);
+      border: 1px dashed var(--card-border);
+      opacity: 0.9;
+    }
+
+    body.theme-twilight .feature-card.muted-dev-card {
+      background: var(--cream-warm);
+    }
+
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background: var(--cream-200);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      margin-left: auto;
+    }
+
+    body.theme-twilight .dev-badge {
+      background: var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       7. TWO VIEWS SECTION ("One app, two views.")
+       ========================================================================== */
+    .two-views-section {
+      background: var(--app-bg);
+      border-top: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .two-views-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .view-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .view-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      width: fit-content;
+    }
+
+    .badge-child {
+      background: var(--sage-100);
+      color: var(--sage-800);
+    }
+
+    .badge-caregiver {
+      background: var(--lavender-100);
+      color: var(--lavender-700);
+    }
+
+    body.theme-twilight .badge-child { background: var(--accent-soft); color: var(--sage-200); }
+    body.theme-twilight .badge-caregiver { background: rgba(147, 120, 181, 0.2); color: var(--lavender-300); }
+
+    .view-card h3 {
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-card p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       8. HOW IT WORKS (3 STEPS)
+       ========================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .step-number-bubble {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lexend', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      border: 1px solid var(--card-border);
+    }
+
+    .step-card h3 {
+      font-size: 1.18rem;
+    }
+
+    .step-card p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       9. PRIVACY AND SAFETY
+       ========================================================================== */
+    .privacy-card {
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--sage-50) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 38px 34px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    body.theme-twilight .privacy-card {
+      background: linear-gradient(135deg, var(--card-bg) 0%, rgba(85, 117, 100, 0.12) 100%);
+    }
+
+    .privacy-header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .privacy-icon-shield {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--sage-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    body.theme-twilight .privacy-icon-shield {
+      background: var(--accent-soft);
+    }
+
+    .privacy-body-text {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       10. FAQ SECTION (KEYBOARD-ACCESSIBLE ACCORDION)
+       ========================================================================== */
+    .faq-accordion {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      transition: border-color var(--trans-fast);
+    }
+
+    .faq-item:focus-within {
+      border-color: var(--accent-primary);
+    }
+
+    .faq-summary {
+      width: 100%;
+      text-align: left;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'Lexend', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--trans-fast);
+    }
+
+    .faq-summary:hover {
+      background: var(--cream-100);
+    }
+
+    body.theme-twilight .faq-summary:hover {
+      background: var(--accent-soft);
+    }
+
+    .faq-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--app-bg);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: transform var(--trans-fast);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-content {
+      padding: 0 22px 20px;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    /* Remove default disclosure triangle */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details summary {
+      list-style: none;
+    }
+
+    /* ==========================================================================
+       11. FOOTER
+       ========================================================================== */
+    .site-footer {
+      background: var(--app-bg);
+      border-top: 1px solid var(--card-border);
+      padding: 50px 0 30px;
+      margin-top: auto;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    .footer-brand .brand-link {
+      font-size: 1.25rem;
+    }
+
+    .footer-details {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .footer-details a {
+      color: var(--text-main);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-links-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .footer-links-group strong {
+      font-family: 'Lexend', sans-serif;
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+
+    .draft-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: var(--amber-100);
+      color: var(--amber-600);
+      border: 1px solid rgba(178, 123, 23, 0.3);
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-subtle);
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVE MEDIA QUERIES (WORKS DOWN TO 360PX)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .hero-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-menu-desktop {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .features-grid,
+      .two-views-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-buttons .btn {
+        width: 100%;
+      }
+
+      .page-section {
+        padding: 50px 0;
+      }
+
+      .privacy-card {
+        padding: 26px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .hero-section {
+        padding: 44px 0 40px;
+      }
+
+      .brand-link {
+        font-size: 1.15rem;
+      }
+
+      .brand-logo-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .feature-card,
+      .view-card,
+      .step-card {
+        padding: 22px 18px;
+      }
+
+      .faq-summary {
+        padding: 16px 16px;
+        font-size: 1rem;
+      }
+
+      .faq-content {
+        padding: 0 16px 16px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessible Skip-to-Content Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ==========================================================================
+       STICKY HEADER WITH SIMPLE MOBILE MENU
+       ========================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container nav-container">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="AutiSense Home">
+        <span class="brand-logo-icon" aria-hidden="true">🌿</span>
+        <span>AutiSense</span>
+        <span class="proto-badge">Prototype</span>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu-desktop" aria-label="Main Navigation">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#two-views" class="nav-link">Two Views</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#privacy" class="nav-link">Privacy &amp; Safety</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <!-- Header Actions: Theme Toggle + Auth Buttons -->
+      <div class="header-actions">
+        <!-- Calming Twilight Theme Switcher -->
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleSensoryTheme()" title="Toggle Soft Daylight / Calming Twilight Theme" aria-label="Toggle sensory color theme">
+          🌙
+        </button>
+
+        <a href="login.html" class="btn btn-secondary" style="display: none;" id="desktop-login-link">Log in</a>
+        <a href="select.html?demo=1" class="btn btn-demo" style="display: none;" id="desktop-demo-link">Try the demo</a>
+        <a href="signup.html" class="btn btn-primary" style="display: none;" id="desktop-signup-link">Create account</a>
+
+        <!-- Hamburger / Menu Toggle for Mobile -->
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">
+          ☰
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav-drawer" id="mobile-nav" aria-label="Mobile Navigation">
+      <div class="mobile-nav-links">
+        <a href="#features" class="nav-link" onclick="closeMobileMenu()">Features</a>
+        <a href="#two-views" class="nav-link" onclick="closeMobileMenu()">Two Views</a>
+        <a href="#how-it-works" class="nav-link" onclick="closeMobileMenu()">How It Works</a>
+        <a href="#privacy" class="nav-link" onclick="closeMobileMenu()">Privacy &amp; Safety</a>
+        <a href="#faq" class="nav-link" onclick="closeMobileMenu()">FAQ</a>
+      </div>
+      <div class="mobile-nav-actions">
+        <a href="signup.html" class="btn btn-primary">Create account</a>
+        <a href="login.html" class="btn btn-secondary">Log in</a>
+        <a href="select.html?demo=1" class="btn btn-demo">Try the demo</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN CONTENT
+       ========================================================================== -->
+  <main id="main-content">
+
+    <!-- ========================================================================
+         HERO SECTION
+         ======================================================================== -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-layout">
+        
+        <!-- Hero Text & Actions -->
+        <div class="hero-content">
+          <h1 id="hero-heading">A calmer day, together.</h1>
+          <p class="hero-sub">
+            AutiSense is a sensory-friendly app that gives autistic children and teens tools to communicate, calm down and follow routines, and gives their caregivers support too.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="signup.html" class="btn btn-primary">Create account</a>
+            <a href="login.html" class="btn btn-secondary">Log in</a>
+            <a href="select.html?demo=1" class="btn btn-demo">Try the demo</a>
+          </div>
+
+          <div class="hero-note" role="note">
+            <span aria-hidden="true">🌱</span>
+            <span>Student prototype. Not a medical device and not a diagnosis.</span>
+          </div>
+        </div>
+
+        <!-- Sensory Visual Preview (Non-flashing, gentle SVG / Emoji) -->
+        <div class="hero-visual-card" aria-hidden="true">
+          <div class="hero-visual-header">
+            <span class="hero-visual-tag">🌿 Calm Sensory Space</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">AutiSense Preview</span>
+          </div>
+
+          <div class="hero-sensory-bubble">
+            <div class="breathing-pulse-preview">
+              🫧
+            </div>
+            <div>
+              <strong style="font-size: 1.05rem; display: block; color: var(--text-main); font-family: 'Lexend', sans-serif;">Paced Breathing &amp; Calm</strong>
+              <span style="font-size: 0.88rem; color: var(--text-muted);">Quiet, rhythmic guidance to gently reset</span>
+            </div>
+          </div>
+
+          <div class="hero-chips-row">
+            <span class="sensory-chip">🗣️ Picture AAC</span>
+            <span class="sensory-chip">📋 First-Then Schedules</span>
+            <span class="sensory-chip">🛡️ Caregiver PIN Hub</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         FEATURES SECTION
+         ======================================================================== -->
+    <section class="page-section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-eyebrow">Key Features</span>
+          <h2 id="features-heading">Tools for calm and communication</h2>
+        </div>
+
+        <div class="features-grid">
+          
+          <!-- Feature 1: Calm space -->
+          <article class="feature-card card-calm">
+            <div class="feature-card-header">
+              <div class="feature-icon-box" aria-hidden="true">🛋️</div>
+              <h3>Calm space</h3>
+            </div>
+            <p>breathing guide, bubble popping and quiet tones for when things feel like too much.</p>
+          </article>
+
+          <!-- Feature 2: Communication board -->
+          <article class="feature-card card-comm">
+            <div class="feature-card-header">
+              <div class="feature-icon-box" aria-hidden="true">🗣️</div>
+              <h3>Communication board</h3>
+            </div>
+            <p>tap pictures to build a sentence and have it spoken aloud.</p>
+          </article>
+
+          <!-- Feature 3: Visual routines -->
+          <article class="feature-card card-routines">
+            <div class="feature-card-header">
+              <div class="feature-icon-box" aria-hidden="true">📋</div>
+              <h3>Visual routines</h3>
+            </div>
+            <p>clear first-then schedules and a checklist for the day.</p>
+          </article>
+
+          <!-- Feature 4: Caregiver hub -->
+          <article class="feature-card card-caregiver">
+            <div class="feature-card-header">
+              <div class="feature-icon-box" aria-hidden="true">🛡️</div>
+              <h3>Caregiver hub</h3>
+            </div>
+            <p>contacts, notes and a space to look after yourself too.</p>
+          </article>
+
+          <!-- Muted Card: In development -->
+          <article class="feature-card muted-dev-card">
+            <div class="feature-card-header">
+              <div class="feature-icon-box" style="background: var(--cream-200); color: var(--text-muted);" aria-hidden="true">📷</div>
+              <h3>Feelings practice</h3>
+              <span class="dev-badge">In development</span>
+            </div>
+            <p>a camera-based tool to practise recognising and showing emotions.</p>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TWO VIEWS SECTION ("One app, two views.")
+         ======================================================================== -->
+    <section class="page-section two-views-section" id="two-views" aria-labelledby="two-views-heading">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-eyebrow">Designed For Everyone</span>
+          <h2 id="two-views-heading">One app, two views.</h2>
+        </div>
+
+        <div class="two-views-grid">
+          
+          <!-- Child view -->
+          <article class="view-card">
+            <span class="view-card-badge badge-child">Child Experience</span>
+            <h3>
+              <span aria-hidden="true">🌟</span>
+              <span>Child view</span>
+            </h3>
+            <p>simple, calm and picture-based.</p>
+          </article>
+
+          <!-- Caregiver view -->
+          <article class="view-card">
+            <span class="view-card-badge badge-caregiver">Caregiver Security</span>
+            <h3>
+              <span aria-hidden="true">🔒</span>
+              <span>Caregiver view</span>
+            </h3>
+            <p>protected by a PIN, with routines, contacts, activity and wellbeing support.</p>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HOW IT WORKS SECTION (3 STEPS)
+         ======================================================================== -->
+    <section class="page-section" id="how-it-works" aria-labelledby="how-heading">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-eyebrow">Simple Setup</span>
+          <h2 id="how-heading">How it works</h2>
+        </div>
+
+        <div class="steps-grid">
+          
+          <!-- Step 1 -->
+          <div class="step-card">
+            <div class="step-number-bubble" aria-hidden="true">1</div>
+            <h3>Step 1</h3>
+            <p>Create a caregiver account.</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card">
+            <div class="step-number-bubble" aria-hidden="true">2</div>
+            <h3>Step 2</h3>
+            <p>Add your child's profile.</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card">
+            <div class="step-number-bubble" aria-hidden="true">3</div>
+            <h3>Step 3</h3>
+            <p>Set up routines and contacts, then hand over the child's view.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         PRIVACY AND SAFETY SECTION
+         ======================================================================== -->
+    <section class="page-section" id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        
+        <div class="privacy-card">
+          <div class="privacy-header-row">
+            <div class="privacy-icon-shield" aria-hidden="true">🛡️</div>
+            <h2 id="privacy-heading">Privacy and Safety</h2>
+          </div>
+          <p class="privacy-body-text">
+            We ask for as little as possible. Sharing a diagnosis or support level is always optional. In this demo, information stays in your own browser. Camera features will always ask permission first. AutiSense supports daily life and is not a replacement for professional care.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         FAQ SECTION (KEYBOARD-ACCESSIBLE ACCORDION)
+         ======================================================================== -->
+    <section class="page-section" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-eyebrow">Common Questions</span>
+          <h2 id="faq-heading">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-accordion" role="region" aria-label="Frequently Asked Questions Accordion">
+          
+          <!-- FAQ Item 1 -->
+          <details class="faq-item" id="faq-item-1">
+            <summary class="faq-summary" id="faq-summary-1" aria-controls="faq-answer-1">
+              <span>Is AutiSense a medical tool?</span>
+              <span class="faq-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="faq-content" id="faq-answer-1" role="region" aria-labelledby="faq-summary-1">
+              <p>No. It is a support tool and a student project.</p>
+            </div>
+          </details>
+
+          <!-- FAQ Item 2 -->
+          <details class="faq-item" id="faq-item-2">
+            <summary class="faq-summary" id="faq-summary-2" aria-controls="faq-answer-2">
+              <span>Who is it for?</span>
+              <span class="faq-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="faq-content" id="faq-answer-2" role="region" aria-labelledby="faq-summary-2">
+              <p>Autistic children and teens, about 3-17, and their caregivers.</p>
+            </div>
+          </details>
+
+          <!-- FAQ Item 3 -->
+          <details class="faq-item" id="faq-item-3">
+            <summary class="faq-summary" id="faq-summary-3" aria-controls="faq-answer-3">
+              <span>Where is my information stored?</span>
+              <span class="faq-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="faq-content" id="faq-answer-3" role="region" aria-labelledby="faq-summary-3">
+              <p>In this demo, only in your browser on your device.</p>
+            </div>
+          </details>
+
+          <!-- FAQ Item 4 -->
+          <details class="faq-item" id="faq-item-4">
+            <summary class="faq-summary" id="faq-summary-4" aria-controls="faq-answer-4">
+              <span>Do I have to share my child's diagnosis?</span>
+              <span class="faq-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="faq-content" id="faq-answer-4" role="region" aria-labelledby="faq-summary-4">
+              <p>No. Every question about diagnosis or support needs is optional.</p>
+            </div>
+          </details>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      
+      <div class="footer-top">
+        
+        <!-- Project & Institution Info -->
+        <div class="footer-brand">
+          <a href="index.html" class="brand-link" aria-label="AutiSense Home">
+            <span class="brand-logo-icon" aria-hidden="true">🌿</span>
+            <span>AutiSense</span>
+          </a>
+          <div class="footer-details">
+            <p>[University / course name]</p>
+            <p><a href="mailto:[contact email]">[contact email]</a></p>
+          </div>
+        </div>
+
+        <!-- Draft Legal & Section Links -->
+        <div class="footer-links-group">
+          <strong>Legal &amp; Policy</strong>
+          <div>
+            <a href="#privacy">Privacy</a>
+            <span class="draft-tag">DRAFT</span>
+          </div>
+          <div>
+            <a href="#privacy">Terms</a>
+            <span class="draft-tag">DRAFT</span>
+          </div>
+        </div>
+
+        <div class="footer-links-group">
+          <strong>Navigation</strong>
+          <a href="#features">Features</a>
+          <a href="#two-views">Two Views</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 AutiSense. Student prototype. Not a medical device.</p>
+        <p>Built with sensory-friendly design principles.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       VANILLA JAVASCRIPT: ACCESSIBLE MOBILE MENU & THEME SWITCHER
+       ========================================================================== -->
+  <script>
+    // Responsive Mobile Menu Accessible Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-toggle');
+    const mobileNavDrawer = document.getElementById('mobile-nav');
+
+    function toggleMobileMenu() {
+      const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+      mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+      mobileNavDrawer.classList.toggle('open');
+      mobileMenuBtn.textContent = isExpanded ? '☰' : '✕';
+    }
+
+    function closeMobileMenu() {
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      mobileNavDrawer.classList.remove('open');
+      mobileMenuBtn.textContent = '☰';
+    }
+
+    if (mobileMenuBtn && mobileNavDrawer) {
+      mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+      // Close mobile menu on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileNavDrawer.classList.contains('open')) {
+          closeMobileMenu();
+          mobileMenuBtn.focus();
+        }
+      });
+    }
+
+    // Sensory Theme Toggle: Daylight vs Calming Twilight
+    function toggleSensoryTheme() {
+      const isTwilight = document.body.classList.toggle('theme-twilight');
+      const themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.textContent = isTwilight ? '☀️' : '🌙';
+        themeBtn.setAttribute('title', isTwilight ? 'Switch to Daylight Theme' : 'Switch to Calming Twilight Theme');
+      }
+      try {
+        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+      } catch (err) {
+        // localStorage may be disabled in some sandboxed environments
+      }
+    }
+
+    // Initialize saved theme if available
+    try {
+      const savedTheme = localStorage.getItem('autisense_theme');
+      if (savedTheme === 'twilight') {
+        document.body.classList.add('theme-twilight');
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) themeBtn.textContent = '☀️';
+      }
+    } catch (err) {}
+
+    // Accordion keyboard accessibility enhancement: Only 1 open at a time (calm sensory experience)
+    const faqItems = document.querySelectorAll('.faq-accordion details');
+    faqItems.forEach((targetDetail) => {
+      targetDetail.addEventListener('toggle', () => {
+        if (targetDetail.open) {
+          faqItems.forEach((detail) => {
+            if (detail !== targetDetail && detail.open) {
+              detail.open = false;
+            }
+          });
+        }
+      });
+    });
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

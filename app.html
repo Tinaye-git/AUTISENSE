@@ -1,0 +1,3481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutiSense - Sensory-Friendly Autism Support App Prototype</title>
+  <meta name="description" content="Interactive prototype of AutiSense, an accessible, sensory-friendly autism support application featuring AAC communication, calming toolkit, visual routines, and caregiver telemetry.">
+  
+  <!-- Sensory-friendly Typography: Lexend (dyslexia-friendly) and Nunito (soft rounded) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & SENSORY-FRIENDLY CSS VARIABLES
+       ========================================================================== */
+    :root {
+      /* Soft Pastel Color Palette */
+      --sage-50: #F4F8F5;
+      --sage-100: #E3EDE6;
+      --sage-200: #C7DEC4;
+      --sage-400: #8FA89B;
+      --sage-600: #557564;
+      --sage-800: #344B3F;
+
+      --blue-50: #F0F6FA;
+      --blue-100: #DCECF5;
+      --blue-300: #A2C4D9;
+      --blue-500: #5B8EA6;
+      --blue-700: #33596B;
+
+      --lavender-50: #F7F4FA;
+      --lavender-100: #EBE4F3;
+      --lavender-300: #C9B8DE;
+      --lavender-500: #9378B5;
+      --lavender-700: #583F75;
+
+      --cream-50: #FCFAF6;
+      --cream-100: #F6F1E7;
+      --cream-200: #EAE1D2;
+      --cream-warm: #FFFDF9;
+
+      --peach-100: #FBE6DC;
+      --peach-400: #E39774;
+      --amber-100: #FEF3D6;
+      --amber-600: #B27B17;
+      --rose-100: #FAD9DB;
+      --rose-500: #C95B67;
+
+      /* Core Surface & Text */
+      --bg-canvas: #EDE8DF;
+      --app-bg: var(--cream-50);
+      --card-bg: #FFFFFF;
+      --card-border: rgba(143, 168, 155, 0.22);
+      --text-main: #27362E;
+      --text-muted: #5A6D63;
+      --text-subtle: #84968C;
+      --accent-primary: #557564;
+      --accent-soft: var(--sage-100);
+      --focus-ring: #4A8C74;
+
+      /* AAC Fitzgerald Key Border Colors (Pastel versions) */
+      --aac-action: #A8D5BA;     /* Gentle Green */
+      --aac-object: #FCE38A;     /* Gentle Yellow */
+      --aac-feeling: #B5EAEA;    /* Gentle Cyan/Blue */
+      --aac-social: #E8D7F1;     /* Gentle Violet */
+      --aac-urgent: #FFB7B2;     /* Gentle Rose/Coral */
+
+      /* Shadows & Radii */
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --shadow-soft: 0 4px 16px rgba(45, 60, 52, 0.06);
+      --shadow-hover: 0 8px 24px rgba(45, 60, 52, 0.1);
+
+      /* Transitions */
+      --trans-normal: 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+      --trans-fast: 0.15s ease-out;
+    }
+
+    /* Calming Twilight (Gentle Dark Mode) */
+    body.theme-twilight {
+      --bg-canvas: #121714;
+      --app-bg: #1B231F;
+      --card-bg: #242E29;
+      --card-border: rgba(143, 168, 155, 0.18);
+      --text-main: #E3EDE6;
+      --text-muted: #A8BDB2;
+      --text-subtle: #7A9184;
+      --accent-primary: #8FA89B;
+      --accent-soft: #2B3A33;
+      --cream-warm: #1F2823;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --aac-action: #426B54;
+      --aac-object: #73673B;
+      --aac-feeling: #36606B;
+      --aac-social: #5B476D;
+      --aac-urgent: #754448;
+    }
+
+    /* Reduced Motion Mode */
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* High Contrast Mode for Visual Clarity */
+    body.high-contrast {
+      --card-border: #27362E;
+      --text-main: #0C1410;
+      --text-muted: #27362E;
+    }
+    body.theme-twilight.high-contrast {
+      --card-border: #A8C3B1;
+      --text-main: #FFFFFF;
+      --text-muted: #D1DFD7;
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & PRESENTATION WRAPPER
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px 8px;
+      transition: background-color var(--trans-normal);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, .heading-font {
+      font-family: 'Lexend', sans-serif;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      background: none;
+      user-select: none;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. TOP PRESENTER TOOLBAR (ACADEMIC DEMO BAR)
+       ========================================================================== */
+    .presenter-bar {
+      width: 100%;
+      max-width: 900px;
+      background: #25332A;
+      color: #E6EFEA;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      z-index: 100;
+    }
+
+    .presenter-bar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .demo-pill {
+      background: #E8A856;
+      color: #382402;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .presenter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pres-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #F0F6F2;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background var(--trans-fast);
+    }
+
+    .pres-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .pres-btn.alert-trigger {
+      background: #B84A54;
+      color: #FFF;
+    }
+    .pres-btn.alert-trigger:hover {
+      background: #CE5762;
+    }
+
+    .pres-btn.active {
+      background: #4E876B;
+      color: #FFF;
+    }
+
+    .pres-sound-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      color: #E6EFEA;
+    }
+
+    /* Sensory-friendly Soft Range Slider */
+    .soft-range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--sage-200);
+      border-radius: var(--radius-full);
+      outline: none;
+      transition: background var(--trans-fast);
+      cursor: pointer;
+    }
+
+    body.theme-twilight .soft-range-slider {
+      background: var(--accent-soft);
+    }
+
+    .soft-range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: transform var(--trans-fast);
+    }
+
+    .soft-range-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      cursor: pointer;
+    }
+
+    .soft-range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .pres-slider {
+      width: 65px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .pres-slider::-webkit-slider-thumb {
+      background: #A8D5BA;
+      border-color: #25332A;
+    }
+
+    /* ==========================================================================
+       4. MOBILE FRAME CONTAINER (APP CONTAINER)
+       ========================================================================== */
+    .app-frame-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-bottom: 24px;
+    }
+
+    /* Device Mockup Shell */
+    .device-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 880px;
+      max-height: 94vh;
+      background: var(--app-bg);
+      border-radius: 44px;
+      box-shadow: 0 20px 60px rgba(28, 43, 35, 0.25), 0 0 0 10px #2D3933, 0 0 0 12px rgba(255,255,255,0.4);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: max-width var(--trans-normal), border-radius var(--trans-normal), box-shadow var(--trans-normal);
+    }
+
+    /* Expanded View Mode for Big Screen Presentation */
+    .device-shell.view-expanded {
+      max-width: 900px;
+      height: 90vh;
+      border-radius: 28px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.18), 0 0 0 2px var(--card-border);
+    }
+
+    /* Top Device Status Bar */
+    .device-status-bar {
+      height: 38px;
+      padding: 6px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      z-index: 40;
+      user-select: none;
+      background: var(--app-bg);
+    }
+
+    .status-notch {
+      width: 110px;
+      height: 18px;
+      background: #2D3933;
+      border-radius: 0 0 12px 12px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .status-notch-cam {
+      width: 7px;
+      height: 7px;
+      background: #111A15;
+      border-radius: 50%;
+    }
+    .status-notch-mic {
+      width: 4px;
+      height: 4px;
+      background: #1C3829;
+      border-radius: 50%;
+    }
+
+    /* Simulated Telemetry Live Pill */
+    .telemetry-banner {
+      background: var(--cream-warm);
+      border-bottom: 1px solid var(--card-border);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      z-index: 35;
+    }
+
+    .telemetry-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #55A874;
+      display: inline-block;
+      animation: gentle-pulse 2s infinite ease-in-out;
+    }
+
+    .pulse-dot.elevated {
+      background: #D9534F;
+      animation: alert-pulse 0.8s infinite ease-in-out;
+    }
+
+    @keyframes gentle-pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+    @keyframes alert-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.4); opacity: 1; }
+    }
+
+    /* Main Viewport Content */
+    .app-screen-viewport {
+      flex: 1;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 18px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sage-400) transparent;
+    }
+
+    .app-screen-viewport::-webkit-scrollbar {
+      width: 6px;
+    }
+    .app-screen-viewport::-webkit-scrollbar-thumb {
+      background-color: var(--sage-200);
+      border-radius: 8px;
+    }
+
+    /* Screen Views */
+    .screen-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity var(--trans-normal), transform var(--trans-normal);
+    }
+
+    .screen-view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       5. BOTTOM APP NAVIGATION BAR
+       ========================================================================== */
+    .app-bottom-nav {
+      background: var(--card-bg);
+      border-top: 1px solid var(--card-border);
+      padding: 8px 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.03);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      transition: all var(--trans-fast);
+      position: relative;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.3rem;
+      transition: transform var(--trans-fast);
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: var(--accent-soft);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+    }
+    .nav-btn.active .nav-icon {
+      transform: scale(1.12);
+    }
+
+    .nav-btn.nav-break-highlight {
+      color: #9C5A41;
+      background: var(--peach-100);
+    }
+    .nav-btn.nav-break-highlight:hover {
+      background: #F8D9CC;
+    }
+
+    /* Device Home Indicator Bar (iPhone style) */
+    .device-home-bar {
+      width: 130px;
+      height: 4px;
+      background: var(--text-muted);
+      opacity: 0.4;
+      border-radius: 10px;
+      margin: 4px auto 6px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       6. SCREEN: HOME (CHILD-FRIENDLY DASHBOARD)
+       ========================================================================== */
+    .home-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .home-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .home-header-sound-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .home-sound-btn {
+      background: var(--cream-100);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-full);
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all var(--trans-fast);
+      user-select: none;
+    }
+
+    .home-sound-btn:hover {
+      background: var(--cream-200);
+    }
+
+    .home-sound-btn.active {
+      background: #4E876B;
+      color: #FFFFFF;
+      border-color: #3B6A53;
+    }
+
+    .home-sound-btn.active:hover {
+      background: #43765D;
+    }
+
+    body.theme-twilight .home-sound-btn {
+      background: var(--accent-soft);
+      color: var(--text-muted);
+      border-color: var(--card-border);
+    }
+
+    body.theme-twilight .home-sound-btn.active {
+      background: #3B6A53;
+      color: #FFFFFF;
+    }
+
+    .home-volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .home-slider {
+      flex: 1;
+      max-width: 140px;
+    }
+
+    .volume-val-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .home-greeting h2 {
+      font-size: 1.45rem;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .home-greeting p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .avatar-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--sage-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #FFF;
+    }
+
+    /* Mood Selector Strip */
+    .mood-checkin-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mood-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mood-options-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mood-btn {
+      background: var(--app-bg);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all var(--trans-fast);
+    }
+
+    .mood-btn .mood-emoji {
+      font-size: 1.5rem;
+      transition: transform var(--trans-fast);
+    }
+
+    .mood-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .mood-btn.selected {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+    .mood-btn.selected .mood-emoji {
+      transform: scale(1.2);
+    }
+
+    /* 4 Primary Big Navigation Cards */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .hero-action-card {
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+    }
+
+    .hero-action-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .hero-action-card:active {
+      transform: translateY(0);
+    }
+
+    .hero-action-card .card-icon-box {
+      width: 62px;
+      height: 62px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .hero-action-card .card-text h3 {
+      font-size: 1.15rem;
+      margin-bottom: 3px;
+    }
+
+    .hero-action-card .card-text p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Specific Pastel Card Color Variations */
+    .card-break {
+      background: linear-gradient(135deg, #FBEFE9 0%, #F8E5DC 100%);
+      border-color: #EAC9BC;
+    }
+    .card-break .card-icon-box {
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(227, 151, 116, 0.2);
+    }
+    .card-break h3 { color: #8F492D; }
+
+    .card-aac {
+      background: linear-gradient(135deg, #EAF3F8 0%, #DCECF5 100%);
+      border-color: #BBD9E9;
+    }
+    .card-aac .card-icon-box {
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(91, 142, 166, 0.2);
+    }
+    .card-aac h3 { color: #2B627D; }
+
+    .card-activities {
+      background: linear-gradient(135deg, #F5EFF9 0%, #ECE0F5 100%);
+      border-color: #D6C2E8;
+    }
+    .card-activities .card-icon-box {
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(147, 120, 181, 0.2);
+    }
+    .card-activities h3 { color: #583F75; }
+
+    .card-routine {
+      background: linear-gradient(135deg, #EBF5EE 0%, #DCEEE2 100%);
+      border-color: #BFDFCA;
+    }
+    .card-routine .card-icon-box {
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(85, 117, 100, 0.2);
+    }
+    .card-routine h3 { color: #2D5441; }
+
+    /* Home Quick Schedule Pill */
+    .quick-status-pill {
+      margin-top: 18px;
+      background: var(--cream-warm);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .quick-status-pill strong {
+      color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       7. SCREEN: CALMING TOOLKIT & SENSORY SAFE SPACE
+       ========================================================================== */
+    .calming-view-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .calming-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--lavender-100);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: var(--lavender-700);
+    }
+    .calming-header-strip h2 {
+      font-size: 1.15rem;
+      color: var(--lavender-700);
+    }
+
+    .calming-tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+    }
+
+    .calming-subtab-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--trans-fast);
+    }
+
+    .calming-subtab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .calming-panel {
+      display: none;
+      animation: gentle-fade 0.3s ease-out;
+    }
+    .calming-panel.active {
+      display: block;
+    }
+
+    @keyframes gentle-fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Calming Subtab 1: Guided Breathing Circle */
+    .breathing-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .breathing-display-stage {
+      width: 230px;
+      height: 230px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 16px 0 20px;
+    }
+
+    .breathing-ring-outer {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(162, 196, 217, 0.25) 0%, rgba(143, 168, 155, 0.08) 70%, transparent 100%);
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .breathing-circle-main {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #A8C8BA 0%, #8EB6A5 100%);
+      box-shadow: 0 10px 30px rgba(107, 154, 134, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background 3s ease;
+      z-index: 2;
+    }
+
+    /* Dynamic breathing animation states */
+    .breathing-stage.inhale .breathing-circle-main {
+      transform: scale(1.42);
+      background: linear-gradient(135deg, #9DC2D8 0%, #76A5C0 100%);
+    }
+    .breathing-stage.inhale .breathing-ring-outer {
+      transform: scale(1.15);
+    }
+
+    .breathing-stage.hold .breathing-circle-main {
+      transform: scale(1.42);
+      background: linear-gradient(135deg, #B5A4D0 0%, #957FB8 100%);
+    }
+
+    .breathing-stage.exhale .breathing-circle-main {
+      transform: scale(0.92);
+      background: linear-gradient(135deg, #A8C8BA 0%, #8EB6A5 100%);
+    }
+    .breathing-stage.exhale .breathing-ring-outer {
+      transform: scale(0.95);
+    }
+
+    .breath-instruction-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFF;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .breath-timer-count {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .breathing-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .breath-mode-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--app-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      transition: all var(--trans-fast);
+    }
+
+    .breath-mode-btn.active {
+      background: var(--accent-primary);
+      color: #FFF;
+      border-color: var(--accent-primary);
+    }
+
+    /* Calming Subtab 2: Interactive Bubble Popping Activity */
+    .bubble-playground-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .bubble-stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .bubble-count-badge {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .bubble-canvas-container {
+      width: 100%;
+      height: 330px;
+      background: radial-gradient(circle at 50% 20%, #F5FBF8 0%, #E7F1EB 100%);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      border: 2px dashed rgba(143, 168, 155, 0.35);
+      cursor: pointer;
+    }
+
+    /* Interactive floating bubbles */
+    .sensory-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(162, 214, 230, 0.5) 40%, rgba(197, 180, 227, 0.5) 75%, rgba(168, 200, 186, 0.6) 100%);
+      box-shadow: inset -4px -4px 10px rgba(120, 150, 140, 0.25), 0 6px 14px rgba(100, 130, 120, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      animation: float-upwards 6s linear infinite;
+      transition: transform 0.15s ease-out;
+    }
+
+    .sensory-bubble:hover {
+      transform: scale(1.08);
+    }
+
+    .sensory-bubble::after {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 25%;
+      height: 25%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    @keyframes float-upwards {
+      0% {
+        transform: translateY(0px) translateX(0px);
+        opacity: 0.9;
+      }
+      50% {
+        transform: translateY(-160px) translateX(12px);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-340px) translateX(-10px);
+        opacity: 0.3;
+      }
+    }
+
+    .bubble-pop-sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: pop-dissolve 0.35s ease-out forwards;
+      font-size: 1.4rem;
+    }
+
+    @keyframes pop-dissolve {
+      0% { transform: scale(0.6); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .bubble-controls-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Calming Subtab 3: Soothing Soundscape Generator */
+    .soundscape-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .soundscape-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sound-tile-btn {
+      background: var(--app-bg);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all var(--trans-fast);
+    }
+
+    .sound-tile-btn .sound-icon {
+      font-size: 2rem;
+    }
+
+    .sound-tile-btn.playing {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .return-home-big-btn {
+      width: 100%;
+      background: var(--sage-100);
+      color: var(--sage-800);
+      border: 1px solid var(--sage-400);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--trans-fast);
+      margin-top: 6px;
+    }
+
+    .return-home-big-btn:hover {
+      background: var(--sage-200);
+    }
+
+    /* ==========================================================================
+       8. SCREEN: VISUAL COMMUNICATION BOARD (AAC)
+       ========================================================================== */
+    .aac-screen-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Sentence Strip Output Bar */
+    .sentence-strip {
+      background: var(--card-bg);
+      border: 2px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .sentence-display-area {
+      min-height: 52px;
+      background: var(--app-bg);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 1px dashed var(--card-border);
+    }
+
+    .sentence-placeholder {
+      color: var(--text-subtle);
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    .sentence-token {
+      background: var(--card-bg);
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      animation: gentle-fade 0.2s ease-out;
+    }
+
+    .sentence-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .speak-now-btn {
+      flex: 2;
+      background: #557564;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background var(--trans-fast);
+      box-shadow: 0 3px 10px rgba(85, 117, 100, 0.25);
+    }
+
+    .speak-now-btn:hover {
+      background: #446051;
+    }
+
+    .clear-strip-btn, .backspace-strip-btn {
+      flex: 1;
+      background: var(--cream-100);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .clear-strip-btn:hover, .backspace-strip-btn:hover {
+      background: var(--cream-200);
+    }
+
+    /* Dedicated AAC Speech Voice Volume Bar */
+    .aac-voice-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: rgba(85, 117, 100, 0.08);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .aac-voice-ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .aac-voice-ctrl-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 170px;
+      justify-content: flex-end;
+    }
+
+    /* Category Filter Pills */
+    .aac-category-filter {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+    .aac-category-filter::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      transition: all var(--trans-fast);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-primary);
+      color: #FFF;
+      border-color: var(--accent-primary);
+    }
+
+    /* AAC Picture Card Grid */
+    .aac-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 400px) {
+      .aac-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .device-shell.view-expanded .aac-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .aac-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--card-border);
+      min-height: 104px;
+      cursor: pointer;
+      transition: transform var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+    }
+
+    .aac-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .aac-card:active {
+      transform: scale(0.97);
+    }
+
+    .aac-card .card-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .aac-card .card-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    /* Fitzgerald Key Category Borders */
+    .aac-card.cat-action { border-color: var(--aac-action); background: rgba(168, 213, 186, 0.08); }
+    .aac-card.cat-object { border-color: var(--aac-object); background: rgba(252, 227, 138, 0.08); }
+    .aac-card.cat-feeling { border-color: var(--aac-feeling); background: rgba(181, 234, 234, 0.08); }
+    .aac-card.cat-social { border-color: var(--aac-social); background: rgba(232, 215, 241, 0.08); }
+    .aac-card.cat-urgent { border-color: var(--aac-urgent); background: rgba(255, 183, 178, 0.08); }
+
+    /* ==========================================================================
+       9. SCREEN: DAILY ROUTINE (VISUAL SCHEDULE)
+       ========================================================================== */
+    .routine-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* First / Then Pedagogical Card */
+    .first-then-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .first-then-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .first-then-block {
+      background: var(--app-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--card-border);
+    }
+
+    .first-then-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-primary);
+      margin-bottom: 4px;
+    }
+
+    .first-then-content {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Overall Progress Bar */
+    .routine-progress-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .routine-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--cream-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8FA89B, #557564);
+      width: 50%;
+      border-radius: var(--radius-full);
+      transition: width var(--trans-normal);
+    }
+
+    /* Routine Task Checklist */
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .routine-task-card {
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: all var(--trans-fast);
+    }
+
+    .routine-task-card:hover {
+      border-color: var(--sage-400);
+      transform: translateX(2px);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .task-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--app-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .task-info h4 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .task-info p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .task-checkbox {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #FFF;
+      transition: all var(--trans-fast);
+    }
+
+    .routine-task-card.completed {
+      opacity: 0.75;
+      background: var(--sage-50);
+    }
+    .routine-task-card.completed .task-checkbox {
+      background: #557564;
+      border-color: #557564;
+    }
+    .routine-task-card.completed .task-info h4 {
+      text-decoration: line-through;
+    }
+
+    /* ==========================================================================
+       10. SCREEN: PARENT & CAREGIVER DASHBOARD
+       ========================================================================== */
+    .parent-dashboard-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .caregiver-hero-banner {
+      background: linear-gradient(135deg, #344B3F 0%, #25362E 100%);
+      color: #E6EFEA;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .caregiver-hero-banner h3 {
+      color: #FFF;
+      font-size: 1.1rem;
+      margin-bottom: 2px;
+    }
+    .caregiver-hero-banner p {
+      font-size: 0.78rem;
+      color: #B2C7BC;
+    }
+
+    .switch-mode-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Simulated Telemetry Cards Grid */
+    .dashboard-section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .telemetry-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .device-shell.view-expanded .telemetry-cards-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .telemetry-stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 4px 0 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.68rem;
+      color: var(--text-subtle);
+    }
+
+    .stat-badge-demo {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--cream-100);
+      color: var(--text-muted);
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Simulated Map & GPS Panel */
+    .gps-map-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .simulated-map-display {
+      width: 100%;
+      height: 140px;
+      background: #DEE7E2;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--card-border);
+    }
+
+    .map-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .map-geofence-circle {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 2px dashed #557564;
+      background: rgba(85, 117, 100, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-pin {
+      position: absolute;
+      background: #D9534F;
+      color: #FFF;
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      animation: gentle-bounce 2s infinite ease-in-out;
+    }
+
+    @keyframes gentle-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Emotional Check-in History Timeline */
+    .history-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .timeline-time {
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 60px;
+      font-size: 0.74rem;
+    }
+
+    .timeline-badge {
+      background: var(--app-bg);
+      border: 1px solid var(--card-border);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    /* Trigger Journal */
+    .journal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .journal-entry {
+      background: var(--cream-50);
+      border-left: 3px solid #8FA89B;
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: 8px;
+      font-size: 0.8rem;
+    }
+    .journal-entry.high-sensory {
+      border-left-color: #E39774;
+    }
+
+    .journal-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* Care Team & Emergency Contacts */
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .contact-details {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .contact-name h4 {
+      font-size: 0.88rem;
+    }
+
+    .contact-name p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .contact-action-btn {
+      background: var(--sage-100);
+      color: var(--sage-800);
+      border: 1px solid var(--sage-400);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Appointments */
+    .appointment-item {
+      background: var(--cream-50);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      border: 1px solid var(--card-border);
+    }
+
+    /* ==========================================================================
+       11. MODALS & CAREGIVER ALERT POPUPS (SIMULATED SENSORY OVERLOAD)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 25, 21, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: gentle-fade 0.2s ease-out;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+      border: 1px solid var(--card-border);
+      position: relative;
+    }
+
+    .modal-header-alert {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .alert-icon-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FCE8E6;
+      color: #D9534F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-btn-primary {
+      flex: 1;
+      background: #557564;
+      color: #FFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .modal-btn-secondary {
+      background: var(--cream-100);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Presentation Walkthrough Script Drawer */
+    .pres-guide-box {
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .pres-step-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.84rem;
+    }
+    .pres-step-item strong {
+      color: var(--accent-primary);
+    }
+
+    /* Spoken Message Banner Toast */
+    .toast-speech-banner {
+      position: absolute;
+      top: 50px;
+      left: 18px;
+      right: 18px;
+      background: #25332A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 90;
+      animation: gentle-fade 0.25s ease-out;
+    }
+
+    .toast-speech-banner.active {
+      display: flex;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 4px;
+      }
+      .device-shell {
+        border-radius: 0;
+        box-shadow: none;
+        height: 100vh;
+        max-height: 100vh;
+      }
+      .presenter-bar {
+        border-radius: 0;
+        margin-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       PRESENTER TOOLBAR (ACADEMIC DEMONSTRATION CONTROLS)
+       ========================================================================== -->
+  <header class="presenter-bar" role="region" aria-label="Presentation Demonstration Controls">
+    <div class="presenter-bar-brand">
+      <span>🌿 AutiSense</span>
+      <span class="demo-pill">DEMO PROTOTYPE</span>
+    </div>
+    
+    <div class="presenter-actions">
+      <!-- Quick Presentation Tour Guide -->
+      <button class="pres-btn" onclick="openPresentationGuide()" title="View 3-Minute Presentation Walkthrough">
+        📋 Presentation Script
+      </button>
+
+      <!-- Simulated Caregiver Alert Trigger -->
+      <button class="pres-btn alert-trigger" onclick="simulateThresholdAlert()" title="Demonstrate Caregiver Telemetry Alert">
+        🚨 Test Sensory Alert
+      </button>
+
+      <!-- Viewport Toggle: Mobile Phone Frame vs Expanded Web View -->
+      <button class="pres-btn" id="btn-toggle-view" onclick="toggleViewportMode()" title="Toggle Mobile Phone Mockup vs Wide Presentation View">
+        🖥️ Expand View
+      </button>
+
+      <!-- Sensory Theme Switcher: Daylight vs Twilight Dark Mode -->
+      <button class="pres-btn" id="btn-toggle-theme" onclick="toggleSensoryTheme()" title="Toggle Soft Daylight / Calming Twilight Theme">
+        🌙 Twilight Mode
+      </button>
+
+      <!-- Reduced Motion Toggle -->
+      <button class="pres-btn" id="btn-toggle-motion" onclick="toggleReducedMotion()" title="Sensory Reduced Motion Mode">
+        🕊️ Reduced Motion
+      </button>
+
+      <!-- Sound On/Off Toggle (Defaults to OFF) -->
+      <button class="pres-btn" id="pres-sound-toggle" onclick="toggleSoundEnabled()" title="Toggle Web Audio Sound (Default: OFF)" aria-label="Toggle App Audio">
+        🔇 Sound: OFF
+      </button>
+
+      <!-- Web Audio Sound Volume Slider -->
+      <div class="pres-sound-group" title="Adjust Web Audio Tones and Chimes Volume">
+        <span style="font-size:0.75rem; opacity:0.85;">🔊 Vol:</span>
+        <input type="range" class="soft-range-slider pres-slider" id="pres-sound-volume" min="0" max="1" step="0.05" value="0.7" oninput="setSoundVolume(this.value)" aria-label="Web Audio Sound Volume">
+        <span id="pres-sound-volume-val" style="font-size:0.72rem; opacity:0.85; min-width:28px;">70%</span>
+      </div>
+
+      <!-- AAC Speech Voice Volume Slider (Separate from Sound Toggle) -->
+      <div class="pres-sound-group" title="AAC Voice Volume (Speech Synthesis - Always Active)">
+        <span style="font-size:0.75rem; opacity:0.85;">🗣️ Voice:</span>
+        <input type="range" class="soft-range-slider pres-slider" id="pres-voice-volume" min="0" max="1" step="0.05" value="1" oninput="setAACVoiceVolume(this.value)" aria-label="AAC Speech Synthesis Voice Volume">
+        <span id="pres-voice-volume-val" style="font-size:0.72rem; opacity:0.85; min-width:28px;">100%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN APP CONTAINER (MOCKUP DEVICE SHELL)
+       ========================================================================== -->
+  <main class="app-frame-wrapper">
+    <div class="device-shell" id="app-device-shell">
+      
+      <!-- Device Top Bezel & Camera Notch -->
+      <div class="device-status-bar">
+        <span id="live-clock">09:30 AM</span>
+        <div class="status-notch">
+          <div class="status-notch-cam"></div>
+          <div class="status-notch-mic"></div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span>5G</span>
+          <span>100% 🔋</span>
+        </div>
+      </div>
+
+      <!-- Simulated Hardware Status Bar (DEMO DATA) -->
+      <div class="telemetry-banner" id="telemetry-banner">
+        <div class="telemetry-item" title="Simulated Heart Rate Telemetry">
+          <span class="pulse-dot" id="pulse-dot-indicator"></span>
+          <span>HR: <strong id="telemetry-hr-val">82 BPM</strong></span>
+        </div>
+        <div class="telemetry-item" title="Simulated Ambient Noise Level">
+          <span>🎧 Noise: <strong id="telemetry-noise-val">38 dB (Calm)</strong></span>
+        </div>
+        <div class="telemetry-item" title="Simulated Geofence Status">
+          <span>📍 <strong id="telemetry-gps-val">School Safe Zone</strong></span>
+        </div>
+      </div>
+
+      <!-- Spoken Message Banner (TTS Visual Feedback) -->
+      <div class="toast-speech-banner" id="speech-toast">
+        <span style="font-size:1.3rem;">🗣️</span>
+        <span id="speech-toast-text">Speaking aloud...</span>
+      </div>
+
+      <!-- ======================================================================
+           SCREENS VIEWPORT
+           ====================================================================== -->
+      <div class="app-screen-viewport">
+
+        <!-- ====================================================================
+             SCREEN 1: CHILD-FRIENDLY HOME SCREEN
+             ==================================================================== -->
+        <section class="screen-view active" id="screen-home" aria-label="Home Screen">
+          <div class="home-header">
+            <div class="home-header-row">
+              <div class="home-greeting">
+                <h2 id="child-greeting-name">Hi, Leo! 🌟</h2>
+                <p>Welcome to your safe space today.</p>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                <div class="avatar-badge" id="child-greeting-avatar" title="Child Profile">🦁</div>
+                <a href="caregiver.html" class="grown-up-lock-btn" title="Grown-up Area - Caregiver Hub">🔒 Grown-up area</a>
+              </div>
+            </div>
+
+            <!-- Home Screen Header Audio Controls (Sensory Soft Design) -->
+            <div class="home-header-sound-bar" aria-label="Audio Controls">
+              <button class="home-sound-btn muted" id="home-sound-toggle" onclick="toggleSoundEnabled()" title="Toggle Web Audio Sound (Default: OFF)" aria-label="Toggle App Audio">
+                <span id="home-sound-icon">🔇</span>
+                <span id="home-sound-label">Sound: OFF</span>
+              </button>
+              <div class="home-volume-box" title="App Sound Effects & Tones Volume">
+                <span class="vol-icon" aria-hidden="true" style="font-size:0.78rem;">🔊</span>
+                <input type="range" class="soft-range-slider home-slider" id="home-sound-volume" min="0" max="1" step="0.05" value="0.7" oninput="setSoundVolume(this.value)" aria-label="App Sound Volume">
+                <span id="home-sound-volume-val" class="volume-val-text">70%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emotional Check-in Quick Bar -->
+          <div class="mood-checkin-card">
+            <div class="mood-title">
+              <span>How are you feeling right now?</span>
+              <span style="font-size:0.75rem; color:var(--text-subtle);">Tap an icon</span>
+            </div>
+            <div class="mood-options-row">
+              <button class="mood-btn selected" onclick="selectMood('Happy', '😊', this)">
+                <span class="mood-emoji">😊</span>
+                <span>Happy</span>
+              </button>
+              <button class="mood-btn" onclick="selectMood('Calm', '😌', this)">
+                <span class="mood-emoji">😌</span>
+                <span>Calm</span>
+              </button>
+              <button class="mood-btn" onclick="selectMood('Overwhelmed', '😣', this)">
+                <span class="mood-emoji">😣</span>
+                <span>Overwhelmed</span>
+              </button>
+              <button class="mood-btn" onclick="selectMood('Need Help', '🙋', this)">
+                <span class="mood-emoji">🙋</span>
+                <span>Need Help</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Prominent Options for Child -->
+          <div class="home-grid">
+            
+            <!-- 1. I Need a Break (Opens Calming Screen) -->
+            <button class="hero-action-card card-break" onclick="navigateToScreen('calming')" aria-label="I Need a Break - Opens calming screen">
+              <div class="card-icon-box">🛋️</div>
+              <div class="card-text">
+                <h3>I Need a Break</h3>
+                <p>Gentle breathing circle, bubble popping, and quiet relaxation.</p>
+              </div>
+            </button>
+
+            <!-- 2. Communication Board (Opens AAC Grid) -->
+            <button class="hero-action-card card-aac" onclick="navigateToScreen('aac')" aria-label="Communication Board - Visual AAC board">
+              <div class="card-icon-box">🗣️</div>
+              <div class="card-text">
+                <h3>Communication Board</h3>
+                <p>Tap pictures to speak your thoughts, needs, and feelings.</p>
+              </div>
+            </button>
+
+            <!-- 3. Calming Activities -->
+            <button class="hero-action-card card-activities" onclick="navigateToCalmingTab('bubbles')" aria-label="Calming Activities - Pop bubbles and play">
+              <div class="card-icon-box">🎈</div>
+              <div class="card-text">
+                <h3>Calming Activities</h3>
+                <p>Interactive sensory bubble popping & gentle soundscapes.</p>
+              </div>
+            </button>
+
+            <!-- 4. My Daily Routine -->
+            <button class="hero-action-card card-routine" onclick="navigateToScreen('routine')" aria-label="My Daily Routine - View schedule">
+              <div class="card-icon-box">📅</div>
+              <div class="card-text">
+                <h3>My Daily Routine</h3>
+                <p>Check what is happening now and what comes next.</p>
+              </div>
+            </button>
+
+          </div>
+
+          <!-- Quick Routine Status Pill -->
+          <div class="quick-status-pill">
+            <span>Current Activity: <strong>Bus Ride to School 🚌</strong></span>
+            <button onclick="navigateToScreen('routine')" style="color:var(--accent-primary); font-weight:700;">View All →</button>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             SCREEN 2: CALMING TOOLKIT & SENSORY SAFE SPACE
+             ==================================================================== -->
+        <section class="screen-view" id="screen-calming" aria-label="Calming Room">
+          <div class="calming-view-container">
+            
+            <div class="calming-header-strip">
+              <div>
+                <h2>🌸 Calming Safe Space</h2>
+                <span style="font-size:0.75rem;">Take all the time you need.</span>
+              </div>
+              <button onclick="navigateToScreen('home')" style="font-size:0.8rem; font-weight:700; color:var(--lavender-700);">✕ Close</button>
+            </div>
+
+            <!-- Subtabs for Calming Activities -->
+            <div class="calming-tab-bar" role="tablist">
+              <button class="calming-subtab-btn active" id="tabbtn-breath" onclick="switchCalmingTab('breath')">
+                <span style="font-size:1.1rem;">🫁</span>
+                <span>Breathing</span>
+              </button>
+              <button class="calming-subtab-btn" id="tabbtn-bubbles" onclick="switchCalmingTab('bubbles')">
+                <span style="font-size:1.1rem;">🫧</span>
+                <span>Pop Bubbles</span>
+              </button>
+              <button class="calming-subtab-btn" id="tabbtn-sound" onclick="switchCalmingTab('sound')">
+                <span style="font-size:1.1rem;">🎵</span>
+                <span>Soundscapes</span>
+              </button>
+            </div>
+
+            <!-- Calming Panel 1: Animated Breathing Circle -->
+            <div class="calming-panel active" id="calming-panel-breath">
+              <div class="breathing-card">
+                <h3 style="font-size:1.1rem; color:var(--text-main);">Gentle Breathing Guide</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Follow the smooth circle to relax your body.</p>
+
+                <div class="breathing-display-stage breathing-stage inhale" id="breathing-stage">
+                  <div class="breathing-ring-outer"></div>
+                  <div class="breathing-circle-main">
+                    <span class="breath-instruction-text" id="breath-text">Breathe In</span>
+                    <span class="breath-timer-count" id="breath-count">4s</span>
+                  </div>
+                </div>
+
+                <div class="breathing-controls">
+                  <button class="breath-mode-btn active" id="btn-pace-gentle" onclick="setPacing('gentle')">Gentle 4-4</button>
+                  <button class="breath-mode-btn" id="btn-pace-deep" onclick="setPacing('deep')">Deep 4-7-8</button>
+                  <button class="breath-mode-btn" id="btn-breath-toggle" onclick="toggleBreathing()">⏸️ Pause</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calming Panel 2: Interactive Bubble Popping Activity -->
+            <div class="calming-panel" id="calming-panel-bubbles">
+              <div class="bubble-playground-card">
+                <div class="bubble-stats-bar">
+                  <span>Pop the floating bubbles gently:</span>
+                  <span class="bubble-count-badge" id="bubble-count-text">0 popped 🌟</span>
+                </div>
+
+                <div class="bubble-canvas-container" id="bubble-container" onclick="handleContainerTap(event)">
+                  <!-- Bubbles injected dynamically via JS -->
+                </div>
+
+                <div class="bubble-controls-row">
+                  <button class="pres-btn" style="background:var(--sage-100); color:var(--sage-800);" onclick="spawnFreshBubbles(8)">
+                    🫧 Spawn More Bubbles
+                  </button>
+                  <button class="pres-btn" style="background:var(--cream-100); color:var(--text-muted);" onclick="resetBubbleCount()">
+                    Reset Count
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calming Panel 3: Soothing Soundscape Generator -->
+            <div class="calming-panel" id="calming-panel-sound">
+              <div class="soundscape-card">
+                <h3 style="font-size:1.05rem;">Soothing White Noise & Tones</h3>
+                <p style="font-size:0.78rem; color:var(--text-muted);">Calming synthesized frequencies to filter out sudden background noises.</p>
+
+                <div class="soundscape-grid">
+                  <!-- Real licensed audio files (e.g. ambient nature recordings or high-fidelity audio streams) can be linked here to replace synthesized tones -->
+                  <button class="sound-tile-btn" id="snd-waves" onclick="toggleAmbientSound('waves')">
+                    <span class="sound-icon">🎵</span>
+                    <span>Calm Tone 1</span>
+                    <span style="font-size:0.68rem; color:var(--text-subtle);">Low Frequency</span>
+                  </button>
+                  <button class="sound-tile-btn" id="snd-rain" onclick="toggleAmbientSound('rain')">
+                    <span class="sound-icon">🎶</span>
+                    <span>Calm Tone 2</span>
+                    <span style="font-size:0.68rem; color:var(--text-subtle);">Mid Frequency</span>
+                  </button>
+                  <button class="sound-tile-btn" id="snd-chime" onclick="toggleAmbientSound('chimes')">
+                    <span class="sound-icon">🔔</span>
+                    <span>Calm Tone 3</span>
+                    <span style="font-size:0.68rem; color:var(--text-subtle);">Harmonic Pitch</span>
+                  </button>
+                  <button class="sound-tile-btn" id="snd-stream" onclick="toggleAmbientSound('forest')">
+                    <span class="sound-icon">🔉</span>
+                    <span>Calm Tone 4</span>
+                    <span style="font-size:0.68rem; color:var(--text-subtle);">Mellow Pitch</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prominent Return Home Button -->
+            <button class="return-home-big-btn" onclick="navigateToScreen('home')">
+              🏠 Return to Safe Home Screen
+            </button>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             SCREEN 3: VISUAL COMMUNICATION BOARD (AAC)
+             ==================================================================== -->
+        <section class="screen-view" id="screen-aac" aria-label="Visual AAC Board">
+          <div class="aac-screen-container">
+            
+            <!-- Spoken Sentence Construction Strip -->
+            <div class="sentence-strip">
+              <div class="sentence-display-area" id="sentence-strip-area">
+                <span class="sentence-placeholder" id="sentence-placeholder">Tap cards below to build your message...</span>
+              </div>
+              <div class="sentence-actions-row">
+                <button class="speak-now-btn" id="btn-aac-speak" onclick="speakCurrentSentence()">
+                  <span>🔊</span>
+                  <span>Speak Sentence</span>
+                </button>
+                <button class="backspace-strip-btn" onclick="backspaceAAC()" title="Remove last card">
+                  <span>⌫</span>
+                  <span>Back</span>
+                </button>
+                <button class="clear-strip-btn" onclick="clearAAC()" title="Clear all">
+                  <span>🧹</span>
+                  <span>Clear</span>
+                </button>
+              </div>
+
+              <!-- Dedicated AAC Voice Volume Control (Always active for communication) -->
+              <div class="aac-voice-control-bar" title="Dedicated voice volume for AAC communication (Always active)">
+                <div class="aac-voice-ctrl-left">
+                  <span>🗣️</span>
+                  <span>Voice Volume</span>
+                  <span style="font-size:0.68rem; color:var(--text-subtle); font-weight:normal;">(Always Active)</span>
+                </div>
+                <div class="aac-voice-ctrl-right">
+                  <input type="range" class="soft-range-slider" id="aac-voice-volume" min="0" max="1" step="0.05" value="1" oninput="setAACVoiceVolume(this.value)" aria-label="AAC Voice Volume">
+                  <span id="aac-voice-volume-val" class="volume-val-text">100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="aac-category-filter">
+              <button class="cat-pill active" onclick="filterAAC('all', this)">All Cards (16)</button>
+              <button class="cat-pill" onclick="filterAAC('needs', this)">Needs (5)</button>
+              <button class="cat-pill" onclick="filterAAC('sensory', this)">Sensory (4)</button>
+              <button class="cat-pill" onclick="filterAAC('feelings', this)">Feelings (3)</button>
+              <button class="cat-pill" onclick="filterAAC('social', this)">Social (4)</button>
+            </div>
+
+            <!-- AAC Picture Cards Grid -->
+            <div class="aac-grid" id="aac-cards-grid">
+              <!-- Requirement Card 1: I want water -->
+              <button class="aac-card cat-needs cat-action" onclick="handleAACCardClick('I want water.', '💧')">
+                <span class="card-emoji">💧</span>
+                <span class="card-label">I want water</span>
+              </button>
+
+              <!-- Requirement Card 2: I am hungry -->
+              <button class="aac-card cat-needs cat-action" onclick="handleAACCardClick('I am hungry.', '🍎')">
+                <span class="card-emoji">🍎</span>
+                <span class="card-label">I am hungry</span>
+              </button>
+
+              <!-- Requirement Card 3: I need help -->
+              <button class="aac-card cat-needs cat-urgent" onclick="handleAACCardClick('I need help.', '🙋')">
+                <span class="card-emoji">🙋</span>
+                <span class="card-label">I need help</span>
+              </button>
+
+              <!-- Requirement Card 4: I need a break -->
+              <button class="aac-card cat-sensory cat-urgent" onclick="handleAACCardClick('I need a break.', '🛋️')">
+                <span class="card-emoji">🛋️</span>
+                <span class="card-label">I need a break</span>
+              </button>
+
+              <!-- Requirement Card 5: Too loud -->
+              <button class="aac-card cat-sensory cat-feeling" onclick="handleAACCardClick('Too loud.', '🎧')">
+                <span class="card-emoji">🎧</span>
+                <span class="card-label">Too loud</span>
+              </button>
+
+              <!-- Requirement Card 6: I feel happy -->
+              <button class="aac-card cat-feelings cat-feeling" onclick="handleAACCardClick('I feel happy.', '😊')">
+                <span class="card-emoji">😊</span>
+                <span class="card-label">I feel happy</span>
+              </button>
+
+              <!-- Requirement Card 7: I feel sad -->
+              <button class="aac-card cat-feelings cat-feeling" onclick="handleAACCardClick('I feel sad.', '😢')">
+                <span class="card-emoji">😢</span>
+                <span class="card-label">I feel sad</span>
+              </button>
+
+              <!-- Requirement Card 8: I want to go home -->
+              <button class="aac-card cat-needs cat-social" onclick="handleAACCardClick('I want to go home.', '🏡')">
+                <span class="card-emoji">🏡</span>
+                <span class="card-label">I want to go home</span>
+              </button>
+
+              <!-- Additional Helpful Sensory Cards -->
+              <button class="aac-card cat-sensory cat-feeling" onclick="handleAACCardClick('Too bright.', '🕶️')">
+                <span class="card-emoji">🕶️</span>
+                <span class="card-label">Too bright</span>
+              </button>
+
+              <button class="aac-card cat-needs cat-action" onclick="handleAACCardClick('Bathroom please.', '🚻')">
+                <span class="card-emoji">🚻</span>
+                <span class="card-label">Bathroom</span>
+              </button>
+
+              <button class="aac-card cat-feelings cat-urgent" onclick="handleAACCardClick('I feel overwhelmed.', '😣')">
+                <span class="card-emoji">😣</span>
+                <span class="card-label">Overwhelmed</span>
+              </button>
+
+              <button class="aac-card cat-social cat-action" onclick="handleAACCardClick('I want a hug.', '🤗')">
+                <span class="card-emoji">🤗</span>
+                <span class="card-label">I want a hug</span>
+              </button>
+
+              <button class="aac-card cat-social cat-action" onclick="handleAACCardClick('Please stop.', '✋')">
+                <span class="card-emoji">✋</span>
+                <span class="card-label">Please stop</span>
+              </button>
+
+              <button class="aac-card cat-social cat-action" onclick="handleAACCardClick('Yes.', '👍')">
+                <span class="card-emoji">👍</span>
+                <span class="card-label">Yes</span>
+              </button>
+
+              <button class="aac-card cat-social cat-action" onclick="handleAACCardClick('No thank you.', '👎')">
+                <span class="card-emoji">👎</span>
+                <span class="card-label">No</span>
+              </button>
+
+              <button class="aac-card cat-sensory cat-action" onclick="handleAACCardClick('Comfort toy please.', '🧸')">
+                <span class="card-emoji">🧸</span>
+                <span class="card-label">Comfort toy</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             SCREEN 4: MY DAILY ROUTINE (VISUAL SCHEDULE)
+             ==================================================================== -->
+        <section class="screen-view" id="screen-routine" aria-label="Visual Daily Routine">
+          <div class="routine-container">
+            
+            <!-- First / Then Structured Visual Support -->
+            <div class="first-then-card">
+              <div class="dashboard-section-title">
+                <span>First & Then Schedule</span>
+                <span class="demo-pill" style="font-size:0.6rem;">STRUCTURE</span>
+              </div>
+              <div class="first-then-grid">
+                <div class="first-then-block">
+                  <div class="first-then-tag">1. First</div>
+                  <div class="first-then-content">
+                    <span style="font-size:1.6rem;">🚌</span>
+                    <span>Bus Ride</span>
+                  </div>
+                </div>
+                <div style="font-size:1.4rem; color:var(--text-muted);">➔</div>
+                <div class="first-then-block">
+                  <div class="first-then-tag">2. Then</div>
+                  <div class="first-then-content">
+                    <span style="font-size:1.6rem;">🎨</span>
+                    <span>Art Class</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress tracker -->
+            <div class="routine-progress-card">
+              <div class="routine-progress-header">
+                <span>Today's Progress</span>
+                <span id="routine-progress-text">3 of 6 Completed (50%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="routine-progress-fill"></div>
+              </div>
+            </div>
+
+            <!-- Visual Task List -->
+            <div class="routine-list">
+              <!-- Item 1 -->
+              <div class="routine-task-card completed" onclick="toggleTaskCompletion(this)">
+                <div class="task-left">
+                  <div class="task-icon-box">🌅</div>
+                  <div class="task-info">
+                    <h4>Morning Stretch & Clothes</h4>
+                    <p>07:30 AM • Bedroom</p>
+                  </div>
+                </div>
+                <div class="task-checkbox">✓</div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="routine-task-card completed" onclick="toggleTaskCompletion(this)">
+                <div class="task-left">
+                  <div class="task-icon-box">🥣</div>
+                  <div class="task-info">
+                    <h4>Oatmeal & Fruit Breakfast</h4>
+                    <p>08:00 AM • Kitchen</p>
+                  </div>
+                </div>
+                <div class="task-checkbox">✓</div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="routine-task-card completed" onclick="toggleTaskCompletion(this)">
+                <div class="task-left">
+                  <div class="task-icon-box">🎒</div>
+                  <div class="task-info">
+                    <h4>Pack Sensory Backpack</h4>
+                    <p>Headphones & Fidgets ready</p>
+                  </div>
+                </div>
+                <div class="task-checkbox">✓</div>
+              </div>
+
+              <!-- Item 4 (Current) -->
+              <div class="routine-task-card" onclick="toggleTaskCompletion(this)" style="border-color:var(--sage-400);">
+                <div class="task-left">
+                  <div class="task-icon-box" style="background:var(--sage-100);">🚌</div>
+                  <div class="task-info">
+                    <h4>Bus Ride to School <span style="font-size:0.7rem; color:var(--accent-primary); font-weight:800;">(NOW)</span></h4>
+                    <p>08:45 AM • With Aide Sarah</p>
+                  </div>
+                </div>
+                <div class="task-checkbox"></div>
+              </div>
+
+              <!-- Item 5 -->
+              <div class="routine-task-card" onclick="toggleTaskCompletion(this)">
+                <div class="task-left">
+                  <div class="task-icon-box">🎨</div>
+                  <div class="task-info">
+                    <h4>Art & Quiet Reading</h4>
+                    <p>09:30 AM • Classroom 4B</p>
+                  </div>
+                </div>
+                <div class="task-checkbox"></div>
+              </div>
+
+              <!-- Item 6 -->
+              <div class="routine-task-card" onclick="toggleTaskCompletion(this)">
+                <div class="task-left">
+                  <div class="task-icon-box">🥪</div>
+                  <div class="task-info">
+                    <h4>Lunch in Low-Sensory Room</h4>
+                    <p>12:00 PM • Quiet Annex</p>
+                  </div>
+                </div>
+                <div class="task-checkbox"></div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ======================================================================
+           BOTTOM MOBILE NAVIGATION BAR (CHILD FRIENDLY: 4 SECTIONS)
+           ====================================================================== -->
+      <nav class="app-bottom-nav" aria-label="Main Navigation">
+        <!-- 1. Home -->
+        <button class="nav-btn active" id="nav-btn-home" onclick="navigateToScreen('home')">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </button>
+
+        <!-- 2. AAC Board -->
+        <button class="nav-btn" id="nav-btn-aac" onclick="navigateToScreen('aac')">
+          <span class="nav-icon">🗣️</span>
+          <span>AAC</span>
+        </button>
+
+        <!-- 3. Break Highlight Button -->
+        <button class="nav-btn nav-break-highlight" id="nav-btn-calming" onclick="navigateToScreen('calming')">
+          <span class="nav-icon">🌸</span>
+          <span>Break</span>
+        </button>
+
+        <!-- 4. Routine -->
+        <button class="nav-btn" id="nav-btn-routine" onclick="navigateToScreen('routine')">
+          <span class="nav-icon">📅</span>
+          <span>Routine</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Phone Indicator Bar -->
+      <div class="device-home-bar" onclick="navigateToScreen('home')" title="Tap to return Home"></div>
+
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MODAL 1: SIMULATED SENSORY OVERLOAD CAREGIVER ALERT
+       ========================================================================== -->
+  <div class="modal-overlay" id="alert-modal">
+    <div class="modal-box">
+      <div class="modal-header-alert">
+        <div class="alert-icon-ring">🚨</div>
+        <div>
+          <h3 style="color:#C95B67; font-size:1.15rem;">Caregiver Telemetry Alert</h3>
+          <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">DEMONSTRATION SIMULATION</span>
+        </div>
+      </div>
+
+      <div style="background:var(--app-bg); border-radius:var(--radius-sm); padding:12px; font-size:0.84rem; line-height:1.45; border:1px solid var(--card-border);">
+        <p><strong>Trigger Condition:</strong> Elevated Heart Rate (<strong>118 BPM</strong>) detected simultaneously with High Ambient Cafeteria Noise (<strong>86 dB</strong>).</p>
+        <p style="margin-top:6px; color:var(--text-muted);">
+          📍 Location: <em>Oakwood Cafeteria Corridor</em><br>
+          Recommended Protocol: Initiate sensory calming prompt on child's device or alert school aide.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn-primary" onclick="acceptCalmingPromptForChild()">
+          🌸 Send Calming Mode to Leo
+        </button>
+        <button class="modal-btn-secondary" onclick="closeAlertModal()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: 3-MINUTE PRESENTATION WALKTHROUGH GUIDE
+       ========================================================================== -->
+  <div class="modal-overlay" id="pres-guide-modal">
+    <div class="modal-box pres-guide-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.15rem; color:var(--accent-primary);">🎤 3-Minute Presentation Walkthrough</h3>
+        <button onclick="closePresentationGuide()" style="font-size:1.2rem; color:var(--text-muted);">✕</button>
+      </div>
+
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+        Follow this simple step-by-step roadmap during your demo:
+      </p>
+
+      <div class="pres-step-item">
+        <strong>Minute 1: Introduction & Sensory-Friendly UI</strong>
+        <p>Show the Child Home Screen. Highlight the soft pastel colors (sage, lavender, cream) and large friendly cards. Demonstrate the <em>Twilight Dark Mode</em> and <em>Reduced Motion</em> toggles in the top bar.</p>
+      </div>
+
+      <div class="pres-step-item">
+        <strong>Minute 2: AAC Communication & Calming Room</strong>
+        <p>1. Tap <strong>"Communication Board"</strong>: Tap cards like <em>"I want water"</em>, <em>"Too loud"</em>, and press <strong>"Speak Sentence"</strong> to demonstrate browser speech synthesis.<br>
+        2. Tap <strong>"I Need a Break"</strong>: Demonstrate the <strong>Guided Breathing Circle</strong> and the interactive <strong>Bubble Popping</strong> activity.</p>
+      </div>
+
+      <div class="pres-step-item">
+        <strong>Minute 3: Daily Routine & Caregiver Safety Hub</strong>
+        <p>1. Tap <strong>"My Daily Routine"</strong> to showcase First/Then visual schedule support and interactive task completion.<br>
+        2. Switch to <strong>"Caregiver Mode"</strong>: Show simulated wearable telemetry (82 BPM, dB monitoring, Geofence map).<br>
+        3. Click <strong>"Test Sensory Alert"</strong> in the top toolbar to demonstrate proactive threshold detection and remote calming intervention!</p>
+      </div>
+
+      <div style="margin-top:14px; text-align:right;">
+        <button class="modal-btn-primary" style="width:100%;" onclick="closePresentationGuide()">Got it! Let's present 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       12. JAVASCRIPT: APPLICATION LOGIC & SENSORY INTERACTIONS
+       ========================================================================== -->
+  <script>
+    // --- State Management ---
+    let speechLang = 'en-IN'; // Language variable for AAC speech synthesis (default "en-IN")
+
+    const state = {
+      soundEnabled: false, // Default to OFF
+      soundVolume: 0.7,    // Default 70% Web Audio volume
+      speechVolume: 1.0,   // Independent AAC communication voice volume
+      speechLang: 'en-IN',
+      currentScreen: 'home',
+      currentCalmingTab: 'breath',
+      selectedAACCards: [],
+      poppedBubblesCount: 0,
+      breathingPace: 'gentle', // 'gentle' (4s-4s) or 'deep' (4s-7s-8s)
+      breathingActive: true,
+      breathingInterval: null,
+      ambientPlaying: null,
+      audioCtx: null,
+      oscillatorNode: null,
+      noiseNode: null,
+      heartRate: 82,
+      noiseDb: 38,
+      stressState: 'normal',
+      isTwilight: false,
+      isReducedMotion: false,
+      isExpandedView: false
+    };
+
+    // --- Web Audio Synthesizer (Gentle Chimes & Ambient Noise) ---
+    function getAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    // Play a gentle harmonic bell/pop sound using pure sine wave synthesis
+    function playGentleChime(freq = 520, duration = 0.22) {
+      // All Web Audio chimes check sound setting first
+      if (!state.soundEnabled || state.soundVolume <= 0) return;
+
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine'; // pure non-jarring tone
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, ctx.currentTime + duration);
+
+        const peakGain = 0.08 * state.soundVolume;
+        gain.gain.setValueAtTime(peakGain, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (err) {
+        console.warn('Audio synthesis note:', err);
+      }
+    }
+
+    // Gentle Ambient Pink Noise / Sine Generator for Calming Soundscapes
+    // NOTE: Real licensed audio files (e.g. HTML5 Audio / Howler.js using MP3 or OGG audio files) can be integrated here instead of synthesized oscillator tones.
+    function toggleAmbientSound(type) {
+      const btn = document.getElementById(`snd-${type === 'waves' ? 'waves' : type === 'rain' ? 'rain' : type === 'chimes' ? 'chime' : 'stream'}`);
+      
+      // Stop existing if clicked again
+      if (state.ambientPlaying === type) {
+        stopAmbientSound();
+        return;
+      }
+
+      // Check sound setting first
+      if (!state.soundEnabled || state.soundVolume <= 0) {
+        showToastSpeech('App sound is currently OFF. Turn sound ON in the header to listen.');
+        return;
+      }
+
+      stopAmbientSound();
+      state.ambientPlaying = type;
+      if (btn) btn.classList.add('playing');
+
+      try {
+        const ctx = getAudioContext();
+        // Create soft calming drone using dual gentle oscillators
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        let baseFreq = 174; // Solfeggio soothing frequency
+        if (type === 'rain') baseFreq = 216;
+        if (type === 'waves') baseFreq = 144;
+        if (type === 'forest') baseFreq = 192;
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, ctx.currentTime);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, ctx.currentTime);
+
+        const targetGain = 0.06 * state.soundVolume;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + 1.2);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start();
+        osc2.start();
+
+        state.oscillatorNode = { osc1, osc2, gain };
+      } catch (e) {
+        console.warn('Ambient sound note:', e);
+      }
+    }
+
+    function stopAmbientSound() {
+      document.querySelectorAll('.sound-tile-btn').forEach(btn => btn.classList.remove('playing'));
+      if (state.oscillatorNode) {
+        try {
+          const { osc1, osc2, gain } = state.oscillatorNode;
+          const ctx = getAudioContext();
+          gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+          setTimeout(() => {
+            osc1.stop();
+            osc2.stop();
+          }, 450);
+        } catch (e) {}
+        state.oscillatorNode = null;
+      }
+      state.ambientPlaying = null;
+    }
+
+    // --- Navigation System ---
+    function navigateToScreen(screenId) {
+      // Hide all screens
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      // Show targeted screen
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) {
+        target.classList.add('active');
+        state.currentScreen = screenId;
+        const navBtn = document.getElementById(`nav-btn-${screenId}`);
+        if (navBtn) navBtn.classList.add('active');
+      }
+
+      // Special screen triggers
+      if (screenId === 'calming') {
+        if (state.currentCalmingTab === 'breath') {
+          startBreathingCycle();
+        } else if (state.currentCalmingTab === 'bubbles') {
+          initBubbleGame();
+        }
+      } else {
+        stopBreathingCycle();
+        stopAmbientSound();
+      }
+
+      // Scroll viewport back to top smoothly
+      const vp = document.querySelector('.app-screen-viewport');
+      if (vp) vp.scrollTop = 0;
+    }
+
+    function navigateToCalmingTab(tabName) {
+      navigateToScreen('calming');
+      switchCalmingTab(tabName);
+    }
+
+    function switchCalmingTab(tabName) {
+      state.currentCalmingTab = tabName;
+      document.querySelectorAll('.calming-subtab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.calming-panel').forEach(p => p.classList.remove('active'));
+
+      const btn = document.getElementById(`tabbtn-${tabName}`);
+      const panel = document.getElementById(`calming-panel-${tabName}`);
+      if (btn) btn.classList.add('active');
+      if (panel) panel.classList.add('active');
+
+      if (tabName === 'bubbles') {
+        initBubbleGame();
+      } else if (tabName === 'breath') {
+        startBreathingCycle();
+      } else {
+        stopBreathingCycle();
+      }
+    }
+
+    // --- Calming Guided Breathing Logic ---
+    let breathPhaseTimeout = null;
+    function startBreathingCycle() {
+      state.breathingActive = true;
+      runBreathStep();
+    }
+
+    function stopBreathingCycle() {
+      state.breathingActive = false;
+      if (breathPhaseTimeout) clearTimeout(breathPhaseTimeout);
+    }
+
+    function toggleBreathing() {
+      const btn = document.getElementById('btn-breath-toggle');
+      if (state.breathingActive) {
+        stopBreathingCycle();
+        btn.textContent = '▶️ Resume';
+      } else {
+        startBreathingCycle();
+        btn.textContent = '⏸️ Pause';
+      }
+    }
+
+    function setPacing(pace) {
+      state.breathingPace = pace;
+      document.getElementById('btn-pace-gentle').classList.toggle('active', pace === 'gentle');
+      document.getElementById('btn-pace-deep').classList.toggle('active', pace === 'deep');
+      stopBreathingCycle();
+      startBreathingCycle();
+    }
+
+    function runBreathStep() {
+      if (!state.breathingActive) return;
+
+      const stage = document.getElementById('breathing-stage');
+      const text = document.getElementById('breath-text');
+      const count = document.getElementById('breath-count');
+      if (!stage || !text || !count) return;
+
+      // Gentle Inhale
+      stage.className = 'breathing-display-stage breathing-stage inhale';
+      text.textContent = 'Breathe In...';
+      count.textContent = '4 seconds';
+      playGentleChime(392, 0.4); // G note
+
+      breathPhaseTimeout = setTimeout(() => {
+        if (!state.breathingActive) return;
+
+        // Hold
+        stage.className = 'breathing-display-stage breathing-stage hold';
+        text.textContent = 'Hold gently...';
+        const holdTime = state.breathingPace === 'deep' ? 7000 : 4000;
+        count.textContent = state.breathingPace === 'deep' ? '7 seconds' : '4 seconds';
+
+        breathPhaseTimeout = setTimeout(() => {
+          if (!state.breathingActive) return;
+
+          // Exhale
+          stage.className = 'breathing-display-stage breathing-stage exhale';
+          text.textContent = 'Breathe Out...';
+          const exhaleTime = state.breathingPace === 'deep' ? 8000 : 4000;
+          count.textContent = state.breathingPace === 'deep' ? '8 seconds' : '4 seconds';
+          playGentleChime(329.63, 0.4); // E note
+
+          breathPhaseTimeout = setTimeout(() => {
+            if (state.breathingActive) {
+              runBreathStep();
+            }
+          }, exhaleTime);
+        }, holdTime);
+      }, 4000);
+    }
+
+    // --- Interactive Bubble Popping Playground ---
+    let bubbleSpawnInterval = null;
+    function initBubbleGame() {
+      const container = document.getElementById('bubble-container');
+      if (!container) return;
+      container.innerHTML = '';
+      spawnFreshBubbles(8);
+
+      if (bubbleSpawnInterval) clearInterval(bubbleSpawnInterval);
+      bubbleSpawnInterval = setInterval(() => {
+        if (state.currentScreen === 'calming' && state.currentCalmingTab === 'bubbles') {
+          if (container.children.length < 12) {
+            createSingleBubble(container);
+          }
+        }
+      }, 1600);
+    }
+
+    function spawnFreshBubbles(num = 8) {
+      const container = document.getElementById('bubble-container');
+      if (!container) return;
+      for (let i = 0; i < num; i++) {
+        createSingleBubble(container, true);
+      }
+    }
+
+    function createSingleBubble(container, isInitial = false) {
+      const bubble = document.createElement('div');
+      bubble.className = 'sensory-bubble';
+      
+      const size = Math.floor(Math.random() * 28) + 48; // 48px to 76px
+      const containerWidth = container.clientWidth || 340;
+      const left = Math.floor(Math.random() * (containerWidth - size - 16)) + 8;
+      const duration = (Math.random() * 3 + 4.5).toFixed(1); // 4.5s to 7.5s
+
+      bubble.style.width = `${size}px`;
+      bubble.style.height = `${size}px`;
+      bubble.style.left = `${left}px`;
+      
+      if (isInitial) {
+        // Distribute initial bubbles throughout the container height
+        const initialBottom = Math.floor(Math.random() * 220) + 10;
+        bubble.style.bottom = `${initialBottom}px`;
+        bubble.style.animationDuration = `${duration}s`;
+      } else {
+        bubble.style.bottom = `-20px`;
+        bubble.style.animationDuration = `${duration}s`;
+      }
+
+      bubble.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popBubble(bubble, container);
+      });
+
+      container.appendChild(bubble);
+
+      // Clean up after animation cycle
+      setTimeout(() => {
+        if (bubble.parentNode === container) {
+          bubble.remove();
+        }
+      }, (parseFloat(duration) + 1) * 1000);
+    }
+
+    function popBubble(bubbleElement, container) {
+      const rect = bubbleElement.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const x = rect.left - containerRect.left + rect.width / 2;
+      const y = rect.top - containerRect.top + rect.height / 2;
+
+      // Audio feedback: soft pleasant pentatonic note
+      const notes = [440, 493.88, 554.37, 659.25, 739.99];
+      const randomNote = notes[Math.floor(Math.random() * notes.length)];
+      playGentleChime(randomNote, 0.18);
+
+      // Visual Sparkle Pop
+      const sparkle = document.createElement('div');
+      sparkle.className = 'bubble-pop-sparkle';
+      sparkle.textContent = '✨';
+      sparkle.style.left = `${x - 12}px`;
+      sparkle.style.top = `${y - 12}px`;
+      container.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 400);
+
+      bubbleElement.remove();
+
+      state.poppedBubblesCount++;
+      const countEl = document.getElementById('bubble-count-text');
+      if (countEl) countEl.textContent = `${state.poppedBubblesCount} popped 🌟`;
+    }
+
+    function handleContainerTap(e) {
+      // Tap empty area creates a bubble right at the touch point
+      const container = document.getElementById('bubble-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left - 30;
+      const yFromBottom = rect.bottom - e.clientY - 30;
+      
+      const bubble = document.createElement('div');
+      bubble.className = 'sensory-bubble';
+      bubble.style.width = '60px';
+      bubble.style.height = '60px';
+      bubble.style.left = `${Math.max(8, Math.min(container.clientWidth - 68, x))}px`;
+      bubble.style.bottom = `${Math.max(10, Math.min(container.clientHeight - 70, yFromBottom))}px`;
+      bubble.style.animationDuration = '5.5s';
+
+      bubble.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        popBubble(bubble, container);
+      });
+
+      container.appendChild(bubble);
+      playGentleChime(520, 0.15);
+    }
+
+    function resetBubbleCount() {
+      state.poppedBubblesCount = 0;
+      const countEl = document.getElementById('bubble-count-text');
+      if (countEl) countEl.textContent = `0 popped 🌟`;
+    }
+
+    // --- Visual Communication Board (AAC) Logic ---
+    function handleAACCardClick(text, emoji) {
+      state.selectedAACCards.push({ text, emoji });
+      renderSentenceStrip();
+      playGentleChime(587.33, 0.14); // gentle D note feedback
+    }
+
+    function renderSentenceStrip() {
+      const area = document.getElementById('sentence-strip-area');
+      if (!area) return;
+
+      if (state.selectedAACCards.length === 0) {
+        area.innerHTML = '<span class="sentence-placeholder">Tap cards below to build your message...</span>';
+        return;
+      }
+
+      area.innerHTML = '';
+      state.selectedAACCards.forEach(item => {
+        const token = document.createElement('div');
+        token.className = 'sentence-token';
+        token.innerHTML = `<span>${item.emoji}</span> <span>${item.text}</span>`;
+        area.appendChild(token);
+      });
+    }
+
+    function clearAAC() {
+      state.selectedAACCards = [];
+      renderSentenceStrip();
+      playGentleChime(350, 0.12);
+    }
+
+    function backspaceAAC() {
+      state.selectedAACCards.pop();
+      renderSentenceStrip();
+      playGentleChime(370, 0.12);
+    }
+
+    function speakCurrentSentence() {
+      if (state.selectedAACCards.length === 0) {
+        showToastSpeech('Sentence strip is empty. Tap a card first!');
+        return;
+      }
+
+      const fullMessage = state.selectedAACCards.map(item => item.text).join(' ');
+      showToastSpeech(`"${fullMessage}"`);
+
+      // Log AAC Activity for Caregiver Dashboard
+      if (typeof logActivity === 'function') {
+        logActivity('aac', fullMessage);
+      }
+
+      // Web Speech API text-to-speech (Child's communication voice - always works regardless of sound toggle)
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); // Stop any pending speech
+        const utterance = new SpeechSynthesisUtterance(fullMessage);
+        utterance.lang = speechLang;
+        utterance.rate = 0.9;  // Slightly relaxed rate for accessibility
+        utterance.pitch = 1.05; // Friendly gentle tone
+        // Dedicated AAC voice volume setting (independent of app sound toggle)
+        utterance.volume = typeof state.speechVolume === 'number' ? state.speechVolume : 1.0;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function showToastSpeech(message) {
+      const toast = document.getElementById('speech-toast');
+      const text = document.getElementById('speech-toast-text');
+      if (toast && text) {
+        text.textContent = message;
+        toast.classList.add('active');
+        setTimeout(() => {
+          toast.classList.remove('active');
+        }, 3200);
+      }
+    }
+
+    function filterAAC(category, btnElement) {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      const cards = document.querySelectorAll('.aac-card');
+      cards.forEach(card => {
+        if (category === 'all') {
+          card.style.display = 'flex';
+        } else {
+          if (card.classList.contains(`cat-${category}`)) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    function updateAACCategoryCounts() {
+      const allCards = document.querySelectorAll('.aac-card');
+      const pills = document.querySelectorAll('.cat-pill');
+      pills.forEach(pill => {
+        const onclickAttr = pill.getAttribute('onclick') || '';
+        const match = onclickAttr.match(/filterAAC\(['"]([^'"]+)['"]/);
+        if (!match) return;
+        const category = match[1];
+        let count = 0;
+        if (category === 'all') {
+          count = allCards.length;
+        } else {
+          count = document.querySelectorAll(`.aac-card.cat-${category}`).length;
+        }
+        const labelText = pill.textContent.replace(/\s*\(\d+\)$/, '').trim();
+        pill.textContent = `${labelText} (${count})`;
+      });
+    }
+
+    // --- Routine Visual Schedule Checklist Logic ---
+    function toggleTaskCompletion(card) {
+      card.classList.toggle('completed');
+      const checkbox = card.querySelector('.task-checkbox');
+      const isDone = card.classList.contains('completed');
+      if (checkbox) {
+        checkbox.textContent = isDone ? '✓' : '';
+      }
+      playGentleChime(isDone ? 659.25 : 440, 0.2);
+      updateRoutineProgress();
+
+      // Log Routine Activity for Caregiver Dashboard
+      if (isDone && typeof logActivity === 'function') {
+        const titleEl = card.querySelector('.task-info h4') || card.querySelector('h4');
+        const taskTitle = titleEl ? titleEl.textContent.trim() : 'Daily Routine Item';
+        logActivity('routine', { taskTitle, completed: true });
+      }
+    }
+
+    function updateRoutineProgress() {
+      const allTasks = document.querySelectorAll('.routine-task-card');
+      const completed = document.querySelectorAll('.routine-task-card.completed');
+      const total = allTasks.length;
+      const done = completed.length;
+      const pct = Math.round((done / total) * 100);
+
+      const text = document.getElementById('routine-progress-text');
+      const fill = document.getElementById('routine-progress-fill');
+      if (text) text.textContent = `${done} of ${total} Completed (${pct}%)`;
+      if (fill) fill.style.width = `${pct}%`;
+    }
+
+    // --- Mood Selector ---
+    function selectMood(moodName, emoji, btn) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      const childName = (typeof getActiveChild === 'function' && getActiveChild()) ? getActiveChild().name : 'Leo';
+      showToastSpeech(`${childName} checked in: Feeling ${moodName} ${emoji}`);
+      playGentleChime(523.25, 0.16);
+
+      // Log Mood Check-in Activity for Caregiver Dashboard
+      if (typeof logActivity === 'function') {
+        logActivity('mood', { moodName, emoji });
+      }
+    }
+
+    // --- Presentation Controls & Demonstrations ---
+    function toggleViewportMode() {
+      state.isExpandedView = !state.isExpandedView;
+      const shell = document.getElementById('app-device-shell');
+      const btn = document.getElementById('btn-toggle-view');
+      if (shell) shell.classList.toggle('view-expanded', state.isExpandedView);
+      if (btn) btn.textContent = state.isExpandedView ? '📱 Phone View' : '🖥️ Expand View';
+    }
+
+    function toggleSensoryTheme() {
+      state.isTwilight = !state.isTwilight;
+      document.body.classList.toggle('theme-twilight', state.isTwilight);
+      const btn = document.getElementById('btn-toggle-theme');
+      if (btn) btn.textContent = state.isTwilight ? '☀️ Daylight Mode' : '🌙 Twilight Mode';
+    }
+
+    function toggleReducedMotion() {
+      state.isReducedMotion = !state.isReducedMotion;
+      document.body.classList.toggle('reduced-motion', state.isReducedMotion);
+      const btn = document.getElementById('btn-toggle-motion');
+      if (btn) {
+        btn.classList.toggle('active', state.isReducedMotion);
+        btn.textContent = state.isReducedMotion ? '🕊️ Motion OFF' : '🕊️ Reduced Motion';
+      }
+    }
+
+    // Simulated Caregiver Threshold Alert
+    function simulateThresholdAlert() {
+      // Simulate elevated heart rate and alert modal
+      state.heartRate = 118;
+      state.noiseDb = 86;
+      state.stressState = 'elevated';
+
+      const hrEl = document.getElementById('telemetry-hr-val');
+      const cardHr = document.getElementById('card-hr-val');
+      const cardHrSub = document.getElementById('card-hr-sub');
+      const pulseDot = document.getElementById('pulse-dot-indicator');
+      const alertModal = document.getElementById('alert-modal');
+
+      if (hrEl) hrEl.textContent = '118 BPM (Elevated)';
+      if (cardHr) cardHr.innerHTML = '118 <span style="font-size:0.8rem; font-weight:500;">BPM</span>';
+      if (cardHrSub) {
+        cardHrSub.textContent = '▲ Elevated Stress Pattern';
+        cardHrSub.style.color = '#D9534F';
+      }
+      if (pulseDot) pulseDot.classList.add('elevated');
+
+      if (alertModal) alertModal.classList.add('active');
+      playGentleChime(440, 0.4);
+    }
+
+    function closeAlertModal() {
+      const alertModal = document.getElementById('alert-modal');
+      if (alertModal) alertModal.classList.remove('active');
+    }
+
+    function acceptCalmingPromptForChild() {
+      closeAlertModal();
+      navigateToScreen('calming');
+      showToastSpeech('Caregiver protocol active: Guided Calming Mode displayed for Leo.');
+
+      // Gradually restore telemetry to simulate calming effect
+      setTimeout(() => {
+        state.heartRate = 82;
+        state.noiseDb = 38;
+        const hrEl = document.getElementById('telemetry-hr-val');
+        const cardHr = document.getElementById('card-hr-val');
+        const cardHrSub = document.getElementById('card-hr-sub');
+        const pulseDot = document.getElementById('pulse-dot-indicator');
+
+        if (hrEl) hrEl.textContent = '82 BPM';
+        if (cardHr) cardHr.innerHTML = '82 <span style="font-size:0.8rem; font-weight:500;">BPM</span>';
+        if (cardHrSub) {
+          cardHrSub.textContent = '● Normal Baseline Restored';
+          cardHrSub.style.color = '#557564';
+        }
+        if (pulseDot) pulseDot.classList.remove('elevated');
+      }, 5000);
+    }
+
+    function openPresentationGuide() {
+      const modal = document.getElementById('pres-guide-modal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closePresentationGuide() {
+      const modal = document.getElementById('pres-guide-modal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function demoCallContact(name) {
+      showToastSpeech(`Demo Call: Initiating secure call to ${name}...`);
+    }
+
+    // --- Live Simulated Device Clock ---
+    function updateClock() {
+      const clockEl = document.getElementById('live-clock');
+      if (!clockEl) return;
+      const now = new Date();
+      let hours = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      clockEl.textContent = `${hours}:${mins} ${ampm}`;
+    }
+
+    // --- Audio Control & Persistence (localStorage with try/catch) ---
+    const AUDIO_STORAGE_KEYS = {
+      SOUND_ENABLED: 'autisense_sound_enabled',
+      SOUND_VOLUME: 'autisense_sound_volume',
+      SPEECH_VOLUME: 'autisense_speech_volume'
+    };
+
+    function loadAudioSettings() {
+      // Sound defaults to OFF
+      state.soundEnabled = false;
+      state.soundVolume = 0.7;
+      state.speechVolume = 1.0;
+
+      try {
+        const savedEnabled = localStorage.getItem(AUDIO_STORAGE_KEYS.SOUND_ENABLED);
+        if (savedEnabled !== null) {
+          state.soundEnabled = savedEnabled === 'true';
+        }
+        const savedSoundVol = localStorage.getItem(AUDIO_STORAGE_KEYS.SOUND_VOLUME);
+        if (savedSoundVol !== null) {
+          const sv = parseFloat(savedSoundVol);
+          if (!isNaN(sv) && sv >= 0 && sv <= 1) {
+            state.soundVolume = sv;
+          }
+        }
+        const savedSpeechVol = localStorage.getItem(AUDIO_STORAGE_KEYS.SPEECH_VOLUME);
+        if (savedSpeechVol !== null) {
+          const spv = parseFloat(savedSpeechVol);
+          if (!isNaN(spv) && spv >= 0 && spv <= 1) {
+            state.speechVolume = spv;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read audio settings from localStorage:', e);
+      }
+
+      updateAudioUI();
+    }
+
+    function saveAudioSettings() {
+      try {
+        localStorage.setItem(AUDIO_STORAGE_KEYS.SOUND_ENABLED, String(state.soundEnabled));
+        localStorage.setItem(AUDIO_STORAGE_KEYS.SOUND_VOLUME, String(state.soundVolume));
+        localStorage.setItem(AUDIO_STORAGE_KEYS.SPEECH_VOLUME, String(state.speechVolume));
+      } catch (e) {
+        console.warn('Could not save audio settings to localStorage:', e);
+      }
+    }
+
+    function updateAudioUI() {
+      const soundPct = `${Math.round(state.soundVolume * 100)}%`;
+      const voicePct = `${Math.round(state.speechVolume * 100)}%`;
+
+      // 1. Presenter Bar Controls
+      const presToggle = document.getElementById('pres-sound-toggle');
+      if (presToggle) {
+        presToggle.textContent = state.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        presToggle.classList.toggle('active', state.soundEnabled);
+      }
+      const presSoundSlider = document.getElementById('pres-sound-volume');
+      if (presSoundSlider) presSoundSlider.value = state.soundVolume;
+      const presSoundVal = document.getElementById('pres-sound-volume-val');
+      if (presSoundVal) presSoundVal.textContent = soundPct;
+
+      const presVoiceSlider = document.getElementById('pres-voice-volume');
+      if (presVoiceSlider) presVoiceSlider.value = state.speechVolume;
+      const presVoiceVal = document.getElementById('pres-voice-volume-val');
+      if (presVoiceVal) presVoiceVal.textContent = voicePct;
+
+      // 2. Home Screen Header Controls
+      const homeToggle = document.getElementById('home-sound-toggle');
+      if (homeToggle) {
+        homeToggle.classList.toggle('active', state.soundEnabled);
+        homeToggle.classList.toggle('muted', !state.soundEnabled);
+      }
+      const homeIcon = document.getElementById('home-sound-icon');
+      if (homeIcon) homeIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      const homeLabel = document.getElementById('home-sound-label');
+      if (homeLabel) homeLabel.textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+
+      const homeSoundSlider = document.getElementById('home-sound-volume');
+      if (homeSoundSlider) homeSoundSlider.value = state.soundVolume;
+      const homeSoundVal = document.getElementById('home-sound-volume-val');
+      if (homeSoundVal) homeSoundVal.textContent = soundPct;
+
+      // 3. AAC Screen Voice Volume Control
+      const aacVoiceSlider = document.getElementById('aac-voice-volume');
+      if (aacVoiceSlider) aacVoiceSlider.value = state.speechVolume;
+      const aacVoiceVal = document.getElementById('aac-voice-volume-val');
+      if (aacVoiceVal) aacVoiceVal.textContent = voicePct;
+    }
+
+    function toggleSoundEnabled() {
+      state.soundEnabled = !state.soundEnabled;
+      if (!state.soundEnabled && state.ambientPlaying) {
+        stopAmbientSound();
+      }
+      saveAudioSettings();
+      updateAudioUI();
+      if (state.soundEnabled) {
+        playGentleChime(520, 0.15);
+        showToastSpeech('App sound turned ON');
+      } else {
+        showToastSpeech('App sound muted (TTS voice remains active)');
+      }
+    }
+
+    function setSoundVolume(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      state.soundVolume = num;
+      if (state.soundEnabled && state.oscillatorNode && state.audioCtx) {
+        try {
+          state.oscillatorNode.gain.gain.setValueAtTime(0.06 * state.soundVolume, state.audioCtx.currentTime);
+        } catch (e) {}
+      }
+      saveAudioSettings();
+      updateAudioUI();
+    }
+
+    function setAACVoiceVolume(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      state.speechVolume = num;
+      saveAudioSettings();
+      updateAudioUI();
+    }
+
+    function updateActiveChildDisplay() {
+      if (typeof getActiveChild === 'function') {
+        const active = getActiveChild();
+        if (active) {
+          const nameEl = document.getElementById('child-greeting-name');
+          const avatarEl = document.getElementById('child-greeting-avatar');
+          if (nameEl) nameEl.textContent = `Hi, ${active.name || 'there'}! 🌟`;
+          if (avatarEl) avatarEl.textContent = active.avatar || '🦁';
+        }
+      }
+    }
+
+    // --- Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAudioSettings();
+      updateClock();
+      setInterval(updateClock, 10000);
+      updateRoutineProgress();
+      updateAACCategoryCounts();
+      updateActiveChildDisplay();
+    });
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

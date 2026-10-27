@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Child Profile Setup (Step 2 of 2) - AutiSense</title>
+  <meta name="description" content="Set up your child's sensory-friendly profile on AutiSense. Tailor communication boards, calming tools, and routine preferences.">
+
+  <!-- Sensory-friendly Typography: Lexend (headings) and Nunito (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+
+  <style>
+    /* ==========================================================================
+       1. SENSORY-FRIENDLY CSS VARIABLES (MATCHING INDEX.HTML & APP.HTML)
+       ========================================================================== */
+    :root {
+      --sage-50: #F4F8F5;
+      --sage-100: #E3EDE6;
+      --sage-200: #C7DEC4;
+      --sage-400: #8FA89B;
+      --sage-600: #557564;
+      --sage-800: #344B3F;
+
+      --blue-50: #F0F6FA;
+      --blue-100: #DCECF5;
+      --blue-300: #A2C4D9;
+      --blue-500: #5B8EA6;
+      --blue-700: #33596B;
+
+      --lavender-50: #F7F4FA;
+      --lavender-100: #EBE4F3;
+      --lavender-300: #C9B8DE;
+      --lavender-500: #9378B5;
+      --lavender-700: #583F75;
+
+      --cream-50: #FCFAF6;
+      --cream-100: #F6F1E7;
+      --cream-200: #EAE1D2;
+      --cream-warm: #FFFDF9;
+
+      --peach-100: #FBE6DC;
+      --peach-400: #E39774;
+      --amber-100: #FEF3D6;
+      --amber-600: #B27B17;
+      --rose-100: #FAD9DB;
+      --rose-500: #C95B67;
+
+      --bg-canvas: #F5F3EE;
+      --app-bg: var(--cream-50);
+      --card-bg: #FFFFFF;
+      --card-border: rgba(143, 168, 155, 0.28);
+      --text-main: #27362E;
+      --text-muted: #50645A;
+      --text-subtle: #758A7E;
+      --accent-primary: #557564;
+      --accent-primary-hover: #435E50;
+      --accent-soft: var(--sage-100);
+      --focus-ring: #3F6F59;
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-full: 9999px;
+      --shadow-soft: 0 4px 18px rgba(39, 54, 46, 0.05);
+      --shadow-hover: 0 8px 26px rgba(39, 54, 46, 0.09);
+
+      --max-form-width: 680px;
+      --trans-normal: 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+      --trans-fast: 0.15s ease-out;
+    }
+
+    /* Calming Twilight Mode */
+    body.theme-twilight {
+      --bg-canvas: #151C18;
+      --app-bg: #1B231F;
+      --card-bg: #232E27;
+      --card-border: rgba(143, 168, 155, 0.24);
+      --text-main: #E7EFEA;
+      --text-muted: #B2C6BA;
+      --text-subtle: #89A293;
+      --accent-primary: #8FA89B;
+      --accent-primary-hover: #A8C2B3;
+      --accent-soft: #2B3A32;
+      --cream-warm: #1D2621;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 1.05rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--trans-normal), color var(--trans-normal);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Lexend', sans-serif;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: inherit;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 10000;
+      transition: top var(--trans-fast);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+      outline: 3px solid #FEF3D6;
+      outline-offset: 2px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. HEADER & DEMO BANNER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(245, 243, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .site-header {
+      background: rgba(21, 28, 24, 0.92);
+    }
+
+    .header-inner {
+      max-width: var(--max-form-width);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      font-family: 'Lexend', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      text-decoration: none;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--sage-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .brand-logo-icon {
+      background: var(--accent-soft);
+    }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      transition: background var(--trans-fast);
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .demo-notice-banner {
+      background: var(--amber-100);
+      color: #5D3E08;
+      border-bottom: 1px solid rgba(178, 123, 23, 0.25);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    body.theme-twilight .demo-notice-banner {
+      background: #2E2514;
+      color: #E8D3A7;
+      border-color: rgba(232, 211, 167, 0.25);
+    }
+
+    .demo-pill {
+      background: #E8A856;
+      color: #382402;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==========================================================================
+       3. FORM CARD & LAYOUT
+       ========================================================================== */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 36px 16px 60px;
+    }
+
+    .profile-card {
+      width: 100%;
+      max-width: var(--max-form-width);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .step-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 20px;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      background: var(--lavender-100);
+      color: var(--lavender-700);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .step-pill {
+      background: rgba(147, 120, 181, 0.2);
+      color: var(--lavender-300);
+    }
+
+    .step-track {
+      width: 100%;
+      height: 8px;
+      background: var(--cream-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 4px;
+      border: 1px solid var(--card-border);
+    }
+
+    .step-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-primary);
+      border-radius: var(--radius-full);
+    }
+
+    .step-header h1 {
+      font-size: 1.85rem;
+      margin-top: 6px;
+    }
+
+    .step-header p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    /* Added Children Counter Strip */
+    .children-saved-strip {
+      display: none;
+      background: var(--sage-50);
+      border: 1px solid var(--sage-200);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      color: var(--sage-800);
+    }
+
+    body.theme-twilight .children-saved-strip {
+      background: var(--accent-soft);
+      border-color: var(--card-border);
+      color: var(--sage-200);
+    }
+
+    .saved-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .child-chip {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Section Divisions */
+    .form-section-divider {
+      background: var(--app-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-section-divider h3 {
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-optional {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--cream-200);
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--card-border);
+    }
+
+    body.theme-twilight .badge-optional {
+      background: var(--accent-soft);
+    }
+
+    .section-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Form Elements */
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .required-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .optional-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-main);
+      background: var(--app-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      transition: border-color var(--trans-fast), background-color var(--trans-fast);
+    }
+
+    .form-textarea {
+      min-height: 84px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: var(--card-bg);
+      box-shadow: 0 0 0 3px rgba(85, 117, 100, 0.18);
+    }
+
+    /* Avatar Emoji Selector */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .avatar-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    .avatar-btn {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius-md);
+      background: var(--app-bg);
+      border: 2px solid var(--card-border);
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--trans-fast);
+    }
+
+    .avatar-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .avatar-btn.selected {
+      border-color: var(--accent-primary);
+      background: var(--sage-100);
+      box-shadow: 0 4px 12px rgba(85, 117, 100, 0.25);
+      transform: scale(1.08);
+    }
+
+    body.theme-twilight .avatar-btn.selected {
+      background: var(--accent-soft);
+    }
+
+    /* Sensory Sensitivities Checkbox Grid */
+    .checkbox-tag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .checkbox-tag-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--app-bg);
+      border: 1px solid var(--card-border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--trans-fast), border-color var(--trans-fast);
+    }
+
+    .checkbox-tag-item:hover {
+      background: var(--cream-100);
+    }
+
+    body.theme-twilight .checkbox-tag-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .checkbox-tag-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .checkbox-tag-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Explanation Note */
+    .field-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: var(--cream-100);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    body.theme-twilight .field-note {
+      background: var(--accent-soft);
+    }
+
+    /* Feedback Message */
+    .feedback-message {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .feedback-message.error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FDF3F3;
+      border: 1px solid #EAC0C0;
+      color: #7E2828;
+    }
+
+    body.theme-twilight .feedback-message.error {
+      background: #2E1B1B;
+      border-color: #5C3232;
+      color: #F0BDBD;
+    }
+
+    .feedback-message.success {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--sage-50);
+      border: 1px solid var(--sage-200);
+      color: var(--sage-800);
+    }
+
+    body.theme-twilight .feedback-message.success {
+      background: var(--accent-soft);
+      border-color: var(--card-border);
+      color: var(--sage-200);
+    }
+
+    /* Action Buttons Row */
+    .action-buttons-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-primary-finish {
+      width: 100%;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 14px 24px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 4px 14px rgba(85, 117, 100, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--trans-fast);
+      cursor: pointer;
+    }
+
+    .btn-primary-finish:hover {
+      background: var(--accent-primary-hover);
+      box-shadow: 0 6px 18px rgba(85, 117, 100, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-action {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      color: var(--text-main);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--trans-fast);
+      cursor: pointer;
+    }
+
+    .btn-secondary-action:hover {
+      background: var(--cream-100);
+      border-color: var(--sage-400);
+      transform: translateY(-1px);
+    }
+
+    body.theme-twilight .btn-secondary-action:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-skip-subtle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+
+    .btn-skip-subtle:hover {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 480px) {
+      .profile-card {
+        padding: 24px 18px;
+        border-radius: var(--radius-lg);
+      }
+      .step-header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Demo Banner -->
+  <aside class="demo-notice-banner" role="status" aria-label="Demo status banner">
+    <span class="demo-pill" aria-hidden="true">Demo</span>
+    <span>Demo: no real account is created. Information stays in your own browser.</span>
+  </aside>
+
+  <!-- Sticky Header -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="AutiSense Home">
+        <span class="brand-logo-icon" aria-hidden="true">🌿</span>
+        <span>AutiSense</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleSensoryTheme()" title="Toggle Soft Daylight / Calming Twilight Theme" aria-label="Toggle sensory color theme">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper" id="main-content">
+    <section class="profile-card" aria-labelledby="profile-title">
+      
+      <!-- Step 2 Header -->
+      <div class="step-header">
+        <div class="step-meta">
+          <span class="step-pill">Child Profile &bull; Step 2 of 2</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">Final Step</span>
+        </div>
+        <div class="step-track" aria-hidden="true">
+          <div class="step-fill"></div>
+        </div>
+        <h1 id="profile-title">Add your child's profile</h1>
+        <p>Tell us what helps your child feel comfortable and calm. You can always change or update this later.</p>
+      </div>
+
+      <!-- Previously added children strip (if adding multiple) -->
+      <div class="children-saved-strip" id="saved-children-banner" role="region" aria-label="Saved Children">
+        <div>
+          <strong id="saved-count-label">Saved Children:</strong>
+          <div class="saved-chips-list" id="saved-chips-container"></div>
+        </div>
+      </div>
+
+      <!-- Feedback Area -->
+      <div id="form-feedback" class="feedback-message" role="alert" aria-live="polite"></div>
+
+      <!-- Child Profile Form -->
+      <form class="profile-form" id="child-profile-form" novalidate>
+        
+        <!-- REQUIRED SECTION -->
+        <!-- 1. First name or nickname -->
+        <div class="form-group">
+          <label for="child-name" class="form-label">
+            <span>First name or nickname</span>
+            <span class="required-tag">Required</span>
+          </label>
+          <input type="text" id="child-name" class="form-input" placeholder="e.g. Leo or Sam" required aria-required="true">
+        </div>
+
+        <!-- 2. Age Range -->
+        <div class="form-group">
+          <label for="child-age-range" class="form-label">
+            <span>Age range</span>
+            <span class="required-tag">Required</span>
+          </label>
+          <select id="child-age-range" class="form-select" required aria-required="true">
+            <option value="" disabled selected>Select age range...</option>
+            <option value="3-5">3–5 years</option>
+            <option value="6-9">6–9 years</option>
+            <option value="10-13">10–13 years</option>
+            <option value="14-17">14–17 years</option>
+          </select>
+        </div>
+
+        <!-- OPTIONAL SECTION -->
+        <div class="form-section-divider">
+          <h3>
+            <span>Sensory &amp; Communication Preferences</span>
+            <span class="badge-optional">Optional &bull; Skippable</span>
+          </h3>
+          <p class="section-desc">Fill in as much or as little as you like. You can skip directly to finish at any time.</p>
+        </div>
+
+        <!-- 3. Avatar (6-8 Emoji Selector) -->
+        <div class="form-group">
+          <span class="form-label">
+            <span>Choose a friendly avatar icon</span>
+            <span class="optional-tag">Optional</span>
+          </span>
+          <div class="avatar-grid" role="radiogroup" aria-label="Avatar Emoji Options">
+            <button type="button" class="avatar-btn selected" data-avatar="🦁" aria-label="Lion Avatar" aria-checked="true" role="radio">🦁</button>
+            <button type="button" class="avatar-btn" data-avatar="🐬" aria-label="Dolphin Avatar" aria-checked="false" role="radio">🐬</button>
+            <button type="button" class="avatar-btn" data-avatar="🐼" aria-label="Panda Avatar" aria-checked="false" role="radio">🐼</button>
+            <button type="button" class="avatar-btn" data-avatar="🦊" aria-label="Fox Avatar" aria-checked="false" role="radio">🦊</button>
+            <button type="button" class="avatar-btn" data-avatar="🦉" aria-label="Owl Avatar" aria-checked="false" role="radio">🦉</button>
+            <button type="button" class="avatar-btn" data-avatar="🐨" aria-label="Koala Avatar" aria-checked="false" role="radio">🐨</button>
+            <button type="button" class="avatar-btn" data-avatar="🐱" aria-label="Cat Avatar" aria-checked="false" role="radio">🐱</button>
+            <button type="button" class="avatar-btn" data-avatar="🚀" aria-label="Rocket Avatar" aria-checked="false" role="radio">🚀</button>
+          </div>
+        </div>
+
+        <!-- 4. How they usually communicate -->
+        <div class="form-group">
+          <label for="child-communication" class="form-label">
+            <span>How they usually communicate</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <select id="child-communication" class="form-select">
+            <option value="" selected>Select communication style (optional)...</option>
+            <option value="speaks in sentences">Speaks in sentences</option>
+            <option value="a few words">A few words</option>
+            <option value="mostly non-speaking">Mostly non-speaking</option>
+            <option value="uses pictures or a device">Uses pictures or a device</option>
+          </select>
+        </div>
+
+        <!-- 5. Interests -->
+        <div class="form-group">
+          <label for="child-interests" class="form-label">
+            <span>Interests</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <input type="text" id="child-interests" class="form-input" placeholder="e.g. Trains, animals, space, music, drawing">
+        </div>
+
+        <!-- 6. Sensory Sensitivities Checkboxes -->
+        <fieldset class="form-group" style="border: none;">
+          <legend class="form-label" style="margin-bottom: 6px;">
+            <span>Sensory sensitivities</span>
+            <span class="optional-tag">Optional</span>
+          </legend>
+          <div class="checkbox-tag-grid">
+            <label class="checkbox-tag-item">
+              <input type="checkbox" name="sensory" value="sound">
+              <span class="checkbox-tag-label">Sound</span>
+            </label>
+            <label class="checkbox-tag-item">
+              <input type="checkbox" name="sensory" value="bright light">
+              <span class="checkbox-tag-label">Bright light</span>
+            </label>
+            <label class="checkbox-tag-item">
+              <input type="checkbox" name="sensory" value="touch">
+              <span class="checkbox-tag-label">Touch</span>
+            </label>
+            <label class="checkbox-tag-item">
+              <input type="checkbox" name="sensory" value="crowds">
+              <span class="checkbox-tag-label">Crowds</span>
+            </label>
+            <label class="checkbox-tag-item">
+              <input type="checkbox" name="sensory" value="smells">
+              <span class="checkbox-tag-label">Smells</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 7. What helps them calm -->
+        <div class="form-group">
+          <label for="child-calmers" class="form-label">
+            <span>What helps them calm</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <textarea id="child-calmers" class="form-textarea" placeholder="e.g. Deep breathing, rocking, soft music, quiet space, weighted blanket"></textarea>
+        </div>
+
+        <!-- 8. What tends to overwhelm them -->
+        <div class="form-group">
+          <label for="child-overwhelmers" class="form-label">
+            <span>What tends to overwhelm them</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <textarea id="child-overwhelmers" class="form-textarea" placeholder="e.g. Sudden loud noises, sudden changes of routine, bright fluorescents"></textarea>
+        </div>
+
+        <!-- 9. Support needs -->
+        <div class="form-group">
+          <label for="child-support-needs" class="form-label">
+            <span>Support needs</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <select id="child-support-needs" class="form-select" aria-describedby="support-needs-note">
+            <option value="" selected>Select support needs (optional)...</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+            <option value="Not sure or no formal assessment yet">Not sure or no formal assessment yet</option>
+            <option value="Needs some support (often called Level 1)">Needs some support (often called Level 1)</option>
+            <option value="Needs substantial support (Level 2)">Needs substantial support (Level 2)</option>
+            <option value="Needs very substantial support (Level 3)">Needs very substantial support (Level 3)</option>
+          </select>
+          <p class="field-note" id="support-needs-note">
+            <span aria-hidden="true">💡</span>
+            <span>Why we ask: only to suggest starting settings. It is never shown to your child and you can change it any time.</span>
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons-group">
+          <!-- Save & Finish Primary Button -->
+          <button type="submit" class="btn-primary-finish" id="btn-save-finish">
+            <span>Save profile and finish</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <!-- Add Another Child Button -->
+          <button type="button" class="btn-secondary-action" id="btn-add-another" onclick="handleAddAnotherChild()">
+            <span>➕ Add another child</span>
+          </button>
+
+          <!-- Skip Optional & Finish Link -->
+          <button type="button" class="btn-skip-subtle" onclick="handleSkipOptional()">
+            Skip optional details and finish
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       VANILLA JAVASCRIPT: STORAGE & FLOW MANAGEMENT
+       ========================================================================== */ -->
+  <script>
+    // Theme Switcher
+    function toggleSensoryTheme() {
+      const isTwilight = document.body.classList.toggle('theme-twilight');
+      const themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
+      try {
+        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+      } catch (err) {}
+    }
+
+    try {
+      if (localStorage.getItem('autisense_theme') === 'twilight') {
+        document.body.classList.add('theme-twilight');
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) themeBtn.textContent = '☀️';
+      }
+    } catch (err) {}
+
+    // Avatar Selection Logic
+    let selectedAvatar = '🦁';
+    const avatarButtons = document.querySelectorAll('.avatar-btn');
+    avatarButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        avatarButtons.forEach(b => {
+          b.classList.remove('selected');
+          b.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-checked', 'true');
+        selectedAvatar = btn.getAttribute('data-avatar');
+      });
+    });
+
+    const formFeedback = document.getElementById('form-feedback');
+
+    function showFeedback(message, type = 'error') {
+      formFeedback.className = `feedback-message ${type}`;
+      formFeedback.innerHTML = `<span aria-hidden="true">${type === 'error' ? '⚠️' : '🌿'}</span> <span>${message}</span>`;
+      formFeedback.style.display = 'flex';
+      formFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearFeedback() {
+      formFeedback.style.display = 'none';
+      formFeedback.innerHTML = '';
+    }
+
+    // Refresh display of existing saved children
+    function renderSavedChildrenBanner() {
+      const banner = document.getElementById('saved-children-banner');
+      const container = document.getElementById('saved-chips-container');
+      const countLabel = document.getElementById('saved-count-label');
+
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('autisense_children') || '[]');
+      } catch (e) {
+        saved = [];
+      }
+
+      if (saved.length > 0) {
+        banner.style.display = 'flex';
+        countLabel.textContent = `Saved Children (${saved.length}):`;
+        container.innerHTML = saved.map(child => `
+          <span class="child-chip">
+            <span>${child.avatar || '🌟'}</span>
+            <span>${child.name} (${child.ageRange})</span>
+          </span>
+        `).join('');
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    // Collect child data from current form inputs
+    function collectCurrentChildData() {
+      const name = document.getElementById('child-name').value.trim();
+      const ageRange = document.getElementById('child-age-range').value;
+
+      if (!name) {
+        showFeedback('Please enter your child\'s first name or nickname.');
+        document.getElementById('child-name').focus();
+        return null;
+      }
+
+      if (!ageRange) {
+        showFeedback('Please select an age range for your child.');
+        document.getElementById('child-age-range').focus();
+        return null;
+      }
+
+      const communication = document.getElementById('child-communication').value || null;
+      const interests = document.getElementById('child-interests').value.trim() || null;
+      
+      const sensoryChecked = Array.from(document.querySelectorAll('input[name="sensory"]:checked'))
+        .map(cb => cb.value);
+
+      const calmers = document.getElementById('child-calmers').value.trim() || null;
+      const overwhelmers = document.getElementById('child-overwhelmers').value.trim() || null;
+      const supportNeeds = document.getElementById('child-support-needs').value || null;
+
+      const childProfile = {
+        id: 'child_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        name,
+        ageRange,
+        avatar: selectedAvatar,
+        communication,
+        sensory: sensoryChecked,
+        interests,
+        calmers,
+        overwhelmers,
+        supportNeeds
+      };
+
+      return childProfile;
+    }
+
+    // Save a child profile to localStorage array
+    function saveChildToStorage(childProfile) {
+      let children = [];
+      try {
+        children = JSON.parse(localStorage.getItem('autisense_children') || '[]');
+        if (!Array.isArray(children)) children = [];
+      } catch (err) {
+        children = [];
+      }
+
+      children.push(childProfile);
+      localStorage.setItem('autisense_children', JSON.stringify(children));
+      return children;
+    }
+
+    // Reset the form fields for adding another child
+    function resetFormFields() {
+      document.getElementById('child-name').value = '';
+      document.getElementById('child-age-range').selectedIndex = 0;
+      document.getElementById('child-communication').selectedIndex = 0;
+      document.getElementById('child-interests').value = '';
+      document.querySelectorAll('input[name="sensory"]:checked').forEach(cb => cb.checked = false);
+      document.getElementById('child-calmers').value = '';
+      document.getElementById('child-overwhelmers').value = '';
+      document.getElementById('child-support-needs').selectedIndex = 0;
+
+      // Reset avatar to first
+      avatarButtons.forEach((b, i) => {
+        b.classList.toggle('selected', i === 0);
+        b.setAttribute('aria-checked', i === 0 ? 'true' : 'false');
+      });
+      selectedAvatar = '🦁';
+      document.getElementById('child-name').focus();
+    }
+
+    // Handler: Add Another Child
+    function handleAddAnotherChild() {
+      clearFeedback();
+      const child = collectCurrentChildData();
+      if (!child) return;
+
+      saveChildToStorage(child);
+      renderSavedChildrenBanner();
+      showFeedback(`Profile for ${child.name} saved! You can now add details for another child or click Finish.`, 'success');
+      resetFormFields();
+    }
+
+    // Handler: Skip Optional & Finish
+    function handleSkipOptional() {
+      clearFeedback();
+      const name = document.getElementById('child-name').value.trim();
+      const ageRange = document.getElementById('child-age-range').value;
+
+      if (!name) {
+        showFeedback('Please provide at least a first name or nickname before finishing.');
+        document.getElementById('child-name').focus();
+        return;
+      }
+
+      if (!ageRange) {
+        showFeedback('Please select an age range before finishing.');
+        document.getElementById('child-age-range').focus();
+        return;
+      }
+
+      const minimalChild = {
+        id: 'child_' + Date.now(),
+        name,
+        ageRange,
+        avatar: selectedAvatar || '🦁',
+        communication: null,
+        sensory: [],
+        interests: null,
+        calmers: null,
+        overwhelmers: null,
+        supportNeeds: null
+      };
+
+      saveChildToStorage(minimalChild);
+      showFeedback('Profile saved! Preparing your dashboard...', 'success');
+
+      setTimeout(() => {
+        window.location.href = 'select.html';
+      }, 500);
+    }
+
+    // Main Form Submit: Save & Finish
+    document.getElementById('child-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearFeedback();
+
+      const child = collectCurrentChildData();
+      if (!child) return;
+
+      saveChildToStorage(child);
+      showFeedback(`Profile for ${child.name} saved! Taking you to your view selector...`, 'success');
+
+      setTimeout(() => {
+        window.location.href = 'select.html';
+      }, 500);
+    });
+
+    // Initialize on page load
+    renderSavedChildrenBanner();
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>
