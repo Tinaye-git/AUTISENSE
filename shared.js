@@ -20,6 +20,7 @@ const STORAGE_KEYS = {
 };
 
 const STORAGE_WARNING = 'We could not save this. Your browser may be blocking or out of storage. Changes will be lost when you close this page.';
+const firedAppointmentReminderKeys = new Set();
 
 // ============================================================================
 // 1. SAFE LOCALSTORAGE HELPERS (ALL WRAPPED IN TRY / CATCH)
@@ -693,6 +694,96 @@ function seedDemoAppointmentsIfMissing() {
   setStorage(STORAGE_KEYS.APPOINTMENTS, appointments);
 }
 
+function getAppointmentReminderOccurrence(appointment, now) {
+  const dateParts = String(appointment.date || '').split('-').map(Number);
+  const timeParts = String(appointment.time || '').split(':').map(Number);
+  if (dateParts.length !== 3 || timeParts.length < 2 || dateParts.some(part => !Number.isInteger(part))) return null;
+
+  let start = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[0], timeParts[1]);
+  if (Number.isNaN(start.getTime())) return null;
+  const durationMinutes = (Number(appointment.duration) || 1) * 60;
+  const anchorDay = start.getDate();
+  let end = new Date(start.getTime() + durationMinutes * 60000);
+  const repeats = appointment.repeat === 'weekly' || appointment.repeat === 'monthly';
+  let iterations = 0;
+
+  while (repeats && end <= now && iterations < 5000) {
+    if (appointment.repeat === 'weekly') {
+      start.setDate(start.getDate() + 7);
+    } else {
+      start.setDate(1);
+      start.setMonth(start.getMonth() + 1);
+      const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+      start.setDate(Math.min(anchorDay, lastDay));
+    }
+    end = new Date(start.getTime() + durationMinutes * 60000);
+    iterations += 1;
+  }
+  if (end <= now) return null;
+  return start;
+}
+
+function checkAppointmentReminders() {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
+  const appointments = getStorage(STORAGE_KEYS.APPOINTMENTS, []);
+  if (!Array.isArray(appointments)) return;
+  const now = new Date();
+  const isCaregiver = window.location.pathname.toLowerCase().includes('caregiver.html');
+  const caregiverUnlocked = isCaregiver &&
+    typeof isDashboardUnlocked !== 'undefined' &&
+    isDashboardUnlocked;
+  let changed = false;
+
+  appointments.forEach(appointment => {
+    const reminderMinutes = Number(appointment.reminder) || 0;
+    if (!reminderMinutes) return;
+    const start = getAppointmentReminderOccurrence(appointment, now);
+    if (!start) return;
+
+    const reminderTime = new Date(start.getTime() - reminderMinutes * 60000);
+    const occurrenceKey = `${appointment.id}:${start.getTime()}`;
+    if (now < reminderTime) return;
+
+    const fired = Array.isArray(appointment.firedReminderDates)
+      ? appointment.firedReminderDates
+      : [];
+    const firedTimestamp = start.toISOString();
+    if (fired.includes(firedTimestamp) || firedAppointmentReminderKeys.has(occurrenceKey)) return;
+
+    try {
+      const notificationOptions = caregiverUnlocked
+        ? {
+            body: `Starts ${start.toLocaleString()}${appointment.location ? ` at ${appointment.location}` : ''}`,
+            tag: `autisense-${occurrenceKey}`
+          }
+        : { body: '', tag: `autisense-${occurrenceKey}` };
+      const notification = new Notification(
+        caregiverUnlocked ? appointment.title : 'You have an appointment reminder',
+        notificationOptions
+      );
+      if (!caregiverUnlocked) notification.onclick = () => window.focus();
+      firedAppointmentReminderKeys.add(occurrenceKey);
+      appointment.firedReminderDates = [...fired, firedTimestamp];
+      changed = true;
+    } catch (error) {
+      console.warn('[AutiSense Notifications] Could not show appointment reminder:', error);
+    }
+  });
+
+  if (changed) setStorage(STORAGE_KEYS.APPOINTMENTS, appointments);
+}
+
+function startSharedAppointmentReminderChecks() {
+  const page = window.location.pathname.toLowerCase();
+  if (!page.includes('caregiver.html') && !page.includes('app.html')) return;
+  checkAppointmentReminders();
+  window.setInterval(checkAppointmentReminders, 60000);
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === STORAGE_KEYS.APPOINTMENTS) checkAppointmentReminders();
+  });
+}
+
 function renderDemoRibbonIfActive() {
   if (!checkIsDemo()) return;
   if (document.getElementById('autisense-demo-ribbon')) return;
@@ -768,6 +859,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   enforceAuthGuard();
+  startSharedAppointmentReminderChecks();
 });
 
 function localStorageIsBlocked() {

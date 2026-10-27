@@ -1666,7 +1666,6 @@
 
       function lockDashboard() {
         isDashboardUnlocked = false;
-        stopAppointmentReminderChecks();
         clearTimeout(autoLockTimer);
         document.getElementById("pin-modal").classList.add("active");
         currentPinInput = "";
@@ -1680,7 +1679,6 @@
         document.getElementById("pin-modal").classList.remove("active");
         resetInactivityTimer();
         renderAllCaregiverViews();
-        startAppointmentReminderChecks();
       }
 
       function updatePinDots() {
@@ -1888,8 +1886,6 @@
       }
 
       let editingAppointmentId = null;
-      let reminderCheckTimer = null;
-      const inMemoryFiredReminders = new Set();
 
       function getAppointments() {
         const appointments = getStorage(STORAGE_KEYS.APPOINTMENTS, []);
@@ -2262,56 +2258,6 @@
         resetAppointmentForm();
         feedback.textContent = "Appointment saved.";
         renderAppointmentViews();
-      }
-
-      function checkAppointmentReminders() {
-        if (!isDashboardUnlocked || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-        const now = new Date();
-        const appointments = getAppointments();
-        let changed = false;
-        appointments.forEach(appointment => {
-          const reminderMinutes = Number(appointment.reminder) || 0;
-          if (!reminderMinutes) return;
-          const occurrence = nextAppointmentOccurrence(appointment, now);
-          if (!occurrence || occurrence.start <= now) return;
-          const reminderTime = new Date(occurrence.start.getTime() - reminderMinutes * 60000);
-          const occurrenceKey = `${appointment.id}:${occurrence.start.getTime()}`;
-          if (now < reminderTime || inMemoryFiredReminders.has(occurrenceKey)) return;
-          const fired = Array.isArray(appointment.firedReminderDates) ? appointment.firedReminderDates : [];
-          if (fired.includes(occurrence.start.toISOString())) {
-            inMemoryFiredReminders.add(occurrenceKey);
-            return;
-          }
-          try {
-            new Notification(appointment.title, {
-              body: `Starts ${occurrence.start.toLocaleString()}${appointment.location ? ` at ${appointment.location}` : ""}`,
-              tag: `autisense-${occurrenceKey}`
-            });
-            inMemoryFiredReminders.add(occurrenceKey);
-            appointment.firedReminderDates = [...fired, occurrence.start.toISOString()];
-            changed = true;
-          } catch (error) {
-            console.warn("[AutiSense Notifications] Could not show appointment reminder:", error);
-            document.getElementById("notification-feedback").textContent = "A reminder could not be shown by this browser.";
-          }
-        });
-        if (changed && !setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) {
-          document.getElementById("notification-feedback").textContent = "The reminder was shown, but its saved status could not be updated.";
-        }
-      }
-
-      function startAppointmentReminderChecks() {
-        clearInterval(reminderCheckTimer);
-        checkAppointmentReminders();
-        reminderCheckTimer = setInterval(() => {
-          checkAppointmentReminders();
-          renderAppointmentViews();
-        }, 60000);
-      }
-
-      function stopAppointmentReminderChecks() {
-        clearInterval(reminderCheckTimer);
-        reminderCheckTimer = null;
       }
 
       async function enableAppointmentNotifications() {
