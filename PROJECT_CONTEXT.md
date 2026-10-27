@@ -47,9 +47,11 @@ It is a **front-end demo**. It is not a medical device, does not diagnose anythi
 **Tech**
 
 - Use plain HTML5, CSS3 and vanilla JavaScript only. No frameworks, no build tools, no databases, no backend.
+- Appointment and routine calendar files are generated locally; only a Google Calendar link opened by the user navigates to an external service.
 - Every page must work when opened directly in a browser.
 - Use relative links everywhere.
-- Wrap all `localStorage` access in `try/catch`.
+- Centralize localStorage writes through `shared.js` helpers and handle every failed write with the calm storage warning. Wrap localStorage reads/removals in `try/catch`.
+- Request persistent browser storage with `navigator.storage.persist()` where available. Clear every `autisense_` localStorage key and the `autisense_demo` session flag on logout/reset.
 - Use emoji or simple inline SVG for icons. No external image assets, no images of real people.
 - Work at 360px wide and up (mobile first, also good on desktop).
 
@@ -135,13 +137,12 @@ No account and no `demo=1` → redirect to `index.html`.
 | `autisense_activeChild` | id of the currently selected child                                                                             |
 | `autisense_pinHash`     | salted hash of the caregiver PIN (the PIN itself is never stored)                                              |
 | `autisense_activity`    | `[ { type: "mood" \| "routine" \| "aac", value, childId, timestamp } ]`                                        |
-| `autisense_settings`    | app settings, including the sound on/off setting                                                               |
+| `autisense_settings`    | app settings, including sound settings and child-view overrides: `childAgeLayout`, `communicationBoardFirst`, `childSoundVolume`, `childMotionLevel`, and `childSpeechLanguage` |
 | `autisense_contacts`    | caregiver emergency contacts                                                                                   |
 | `autisense_wellbeing`   | caregiver wellbeing notes and check-ins                                                                        |
+| `autisense_routines`    | `{ [childId]: [ { id, title, icon, time?, order } ] }`; each child starts with editable routine tasks          |
+| `autisense_appointments` | Array of `{ id, title, date: "YYYY-MM-DD", time: "HH:MM", duration: hours, location, notes, reminder: "none" \| "10" \| "60" \| "1440", repeat: "none" \| "weekly" \| "monthly", firedReminderDates: [ISO occurrence timestamps] }`; dates/times are local, and legacy `autisense_wellbeing.appointments` data is migrated once |
 | `autisense_theme`       | current visual theme preference (daylight or twilight)                                                         |
-| `soundEnabled`          | stored sound on/off state for the shared app audio settings                                                    |
-| `soundVolume`           | stored master sound effect volume level for the app                                                            |
-| `speechVolume`          | stored spoken voice volume level for text-to-speech                                                            |
 
 **Field values**
 
@@ -150,6 +151,8 @@ No account and no `demo=1` → redirect to `index.html`.
 - `sensory[]`: sound, bright light, touch, crowds, smells
 - `supportNeeds`: prefer not to say / not sure or no formal assessment yet / level 1 / level 2 / level 3
 - `language`: English, Hindi, Other (speech uses `en-IN` or `hi-IN`)
+- Activity history retains entries from today and the previous 89 local calendar dates; older entries are pruned.
+- Sound on/off, effects volume and speech volume are stored only in `autisense_settings`. Legacy `autisense_sound_*` keys are migrated once and removed.
 
 ---
 
@@ -162,7 +165,9 @@ No account and no `demo=1` → redirect to `index.html`.
 | B        | Landing page `index.html`                                                                                                                     | ✅     |
 | C        | `signup.html`, `profile.html`, `login.html`                                                                                                   | ✅     |
 | D        | Two separate dashboards: `shared.css/js`, `select.html`, child view cleanup, `caregiver.html` with PIN, activity connection, redirect/log out | ✅     |
-| E        | Adapt the child view to the saved profile (age, communication, sensory, language)                                                             | ⬜     |
+| E        | Adapt the child view to the saved profile (age, communication, sensory, language)                                                             | ✅     |
+| R1b      | Foundation fixes: storage safety, shared sound settings, editable persisted routines, activity retention, signup replacement, PIN recovery and rate limit, live cross-tab updates, login validation | ✅     |
+| R2       | Real appointments, Google Calendar and .ics export, weekly routine export, upcoming appointments and in-app reminders | ✅     |
 
 > Assumption: Original, A, B and C were completed, and tokens ran out partway through D. Correct the table if that is wrong.
 
@@ -173,7 +178,7 @@ No account and no `demo=1` → redirect to `index.html`.
 Because D was interrupted, check each item in the code and mark what exists. Finish only what is missing. Do not redo finished work.
 
 - [x] `shared.css` exists and is linked from every page
-- [x] `shared.js` exists with try/catch localStorage helpers, account/active-child loading, and all 8 storage keys
+- [x] `shared.js` exists with try/catch localStorage helpers, account/active-child loading, and all storage keys including routines
 - [x] Sound on/off setting lives in `shared.js`
 - [x] `select.html` exists, with a child picker (if more than one profile) and `demo=1` support with a "Demo mode" ribbon
 - [x] `app.html`: Caregiver tab and screen removed, "Grown-up area" lock icon links to `caregiver.html`, hard-coded "Leo" and lion emoji replaced by the active child's name and avatar, keeps Home, Break, AAC, Routine
@@ -214,4 +219,8 @@ In `app.html` adapt to the saved child profile. Ages 3-5: larger cards, two colu
 
 - Moved from Antigravity to VS Code after running out of tokens during Prompt D.
 - Prompt D completed.
+- Prompt E completed.
+- Visual polish completed.
+- Prompt R1b completed: safe storage, editable routines, 90-day activity history, PIN recovery and lockout, cross-tab updates, and login validation.
+- Prompt R2 completed: persisted appointments, one-time legacy migration, Google Calendar and .ics exports, weekly routine calendar export, upcoming/past lists, and in-app reminders.
 - _Add new entries here as work continues._

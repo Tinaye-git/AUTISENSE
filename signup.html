@@ -595,6 +595,16 @@
 
       <!-- Feedback Area (Accessible Live Region) -->
       <div id="form-feedback" class="feedback-message" role="alert" aria-live="polite"></div>
+      <div id="existing-account-choice" class="feedback-message" role="alert" aria-live="polite" hidden>
+        <div>
+          <strong>An account already exists on this device.</strong>
+          <p>Log in, or replace it (this removes the existing account and its data).</p>
+          <p><a href="login.html">Go to log in</a></p>
+          <label for="replace-account-confirm">Type REPLACE to continue</label>
+          <input id="replace-account-confirm" class="form-input" autocomplete="off">
+          <button type="button" class="btn-submit" id="replace-account-button">Replace account and continue</button>
+        </div>
+      </div>
 
       <!-- Form -->
       <form class="auth-form" id="signup-form" novalidate>
@@ -716,12 +726,15 @@
       const themeBtn = document.getElementById('theme-toggle');
       if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
       try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+        setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
       } catch (err) {}
     }
 
     try {
-      if (localStorage.getItem('autisense_theme') === 'twilight') {
+      const savedThemeRaw = localStorage.getItem('autisense_theme');
+      let savedTheme = savedThemeRaw;
+      try { savedTheme = JSON.parse(savedThemeRaw); } catch (err) {}
+      if (savedTheme === 'twilight') {
         document.body.classList.add('theme-twilight');
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.textContent = '☀️';
@@ -761,6 +774,7 @@
     // Form Handling & Validation
     const signupForm = document.getElementById('signup-form');
     const feedbackEl = document.getElementById('form-feedback');
+    let replacementAuthorized = false;
 
     function showFeedback(message, type = 'error') {
       feedbackEl.className = `feedback-message ${type}`;
@@ -832,7 +846,24 @@
         return;
       }
 
+      const accountExists = hasStorageKey('autisense_account');
+      if (accountExists === null) {
+        showFeedback('We could not check for an existing account. Please check your browser storage and try again.');
+        return;
+      }
+      if (accountExists && !replacementAuthorized) {
+        document.getElementById('existing-account-choice').hidden = false;
+        document.getElementById('existing-account-choice').style.display = 'flex';
+        document.getElementById('replace-account-confirm').focus();
+        return;
+      }
+
       try {
+        if (replacementAuthorized && !clearAllAutiSenseData()) {
+          showFeedback('We could not replace the saved data. Please check your browser storage and try again.');
+          return;
+        }
+
         // Hash password with a fresh random salt
         const salt = generateSaltHex(16);
         const passwordHash = await hashPasswordWithSalt(password, salt);
@@ -848,7 +879,10 @@
           salt
         };
 
-        localStorage.setItem('autisense_account', JSON.stringify(accountData));
+        if (!setStorage('autisense_account', accountData)) {
+          showFeedback('We could not save this account. Please try again after checking your browser storage.');
+          return;
+        }
 
         showFeedback('Account saved! Moving to Step 2: Child Profile...', 'success');
 
@@ -861,6 +895,16 @@
         console.error('Account storage error:', err);
         showFeedback('An unexpected issue occurred while saving your profile. Please try again.');
       }
+    });
+
+    document.getElementById('replace-account-button').addEventListener('click', () => {
+      if (document.getElementById('replace-account-confirm').value.trim() !== 'REPLACE') {
+        showFeedback('Please type REPLACE exactly to remove the existing account and its data.');
+        document.getElementById('replace-account-confirm').focus();
+        return;
+      }
+      replacementAuthorized = true;
+      signupForm.requestSubmit();
     });
   </script>
   <script src="shared.js"></script>

@@ -958,12 +958,15 @@
       const themeBtn = document.getElementById('theme-toggle');
       if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
       try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+        setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
       } catch (err) {}
     }
 
     try {
-      if (localStorage.getItem('autisense_theme') === 'twilight') {
+      const savedThemeRaw = localStorage.getItem('autisense_theme');
+      let savedTheme = savedThemeRaw;
+      try { savedTheme = JSON.parse(savedThemeRaw); } catch (err) {}
+      if (savedTheme === 'twilight') {
         document.body.classList.add('theme-twilight');
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.textContent = '☀️';
@@ -1071,17 +1074,12 @@
 
     // Save a child profile to localStorage array
     function saveChildToStorage(childProfile) {
-      let children = [];
-      try {
-        children = JSON.parse(localStorage.getItem('autisense_children') || '[]');
-        if (!Array.isArray(children)) children = [];
-      } catch (err) {
-        children = [];
-      }
-
+      const children = getChildren();
       children.push(childProfile);
-      localStorage.setItem('autisense_children', JSON.stringify(children));
-      return children;
+      if (!ensureDefaultRoutine(childProfile.id)) return false;
+      if (!setChildren(children)) return false;
+      if (children.length === 1 && !setActiveChild(childProfile.id)) return false;
+      return true;
     }
 
     // Reset the form fields for adding another child
@@ -1110,7 +1108,10 @@
       const child = collectCurrentChildData();
       if (!child) return;
 
-      saveChildToStorage(child);
+      if (!saveChildToStorage(child)) {
+        showFeedback('We could not save this profile. Please try again after checking your browser storage.');
+        return;
+      }
       renderSavedChildrenBanner();
       showFeedback(`Profile for ${child.name} saved! You can now add details for another child or click Finish.`, 'success');
       resetFormFields();
@@ -1147,7 +1148,10 @@
         supportNeeds: null
       };
 
-      saveChildToStorage(minimalChild);
+      if (!saveChildToStorage(minimalChild)) {
+        showFeedback('We could not save this profile. Please try again after checking your browser storage.');
+        return;
+      }
       showFeedback('Profile saved! Preparing your dashboard...', 'success');
 
       setTimeout(() => {
@@ -1163,7 +1167,10 @@
       const child = collectCurrentChildData();
       if (!child) return;
 
-      saveChildToStorage(child);
+      if (!saveChildToStorage(child)) {
+        showFeedback('We could not save this profile. Please try again after checking your browser storage.');
+        return;
+      }
       showFeedback(`Profile for ${child.name} saved! Taking you to your view selector...`, 'success');
 
       setTimeout(() => {

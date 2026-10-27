@@ -1559,7 +1559,7 @@
         themeBtn.setAttribute('title', isTwilight ? 'Switch to Daylight Theme' : 'Switch to Calming Twilight Theme');
       }
       try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+        setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
       } catch (err) {
         // localStorage may be disabled in some sandboxed environments
       }
@@ -1567,7 +1567,9 @@
 
     // Initialize saved theme if available
     try {
-      const savedTheme = localStorage.getItem('autisense_theme');
+      const savedThemeRaw = localStorage.getItem('autisense_theme');
+      let savedTheme = savedThemeRaw;
+      try { savedTheme = JSON.parse(savedThemeRaw); } catch (err) {}
       if (savedTheme === 'twilight') {
         document.body.classList.add('theme-twilight');
         const themeBtn = document.getElementById('theme-toggle');

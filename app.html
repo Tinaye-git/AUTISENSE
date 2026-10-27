@@ -31,11 +31,13 @@
           new URLSearchParams(window.location.search).get("demo") === "1";
         let accountValue = null;
         let sessionDemoFlag = false;
+        let storageBlocked = false;
         try {
           accountValue = localStorage.getItem("autisense_account");
           sessionDemoFlag = sessionStorage.getItem("autisense_demo") === "1";
           if (demoRequested) sessionStorage.setItem("autisense_demo", "1");
         } catch (error) {
+          storageBlocked = true;
           console.error(
             "[AutiSense Guard] Browser storage could not be read; treating this as unauthenticated.",
             error,
@@ -53,6 +55,10 @@
           "[AutiSense Guard] decision:",
           shouldRedirect ? "redirect" : "allow",
         );
+        if (storageBlocked) {
+          window.location.replace("index.html?storage=blocked");
+          return;
+        }
         if (shouldRedirect) window.location.replace("index.html");
       })();
     </script>
@@ -188,14 +194,16 @@
           sans-serif;
         background-color: var(--bg-canvas);
         color: var(--text-main);
-        min-height: 100vh;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
         padding: 12px 8px;
         transition: background-color var(--trans-normal);
-        overflow-x: hidden;
+        overflow: hidden;
         line-height: 1.5;
       }
 
@@ -229,33 +237,38 @@
       .presenter-bar {
         width: 100%;
         max-width: 900px;
-        background: #25332a;
-        color: #e6efea;
+        background: var(--sage-50);
+        color: var(--sage-800);
+        border: 1px solid var(--card-border);
         border-radius: var(--radius-md);
-        padding: 10px 16px;
-        margin-bottom: 12px;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+        padding: 5px 10px;
+        margin-bottom: 8px;
+        box-shadow: var(--shadow-soft);
+        flex: 0 0 auto;
+        z-index: 100;
+      }
+
+      .presenter-bar-heading {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        font-size: 0.86rem;
-        z-index: 100;
+        gap: 8px;
       }
 
       .presenter-bar-brand {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
+        color: var(--sage-800);
         font-weight: 700;
         letter-spacing: 0.3px;
+        font-size: 0.82rem;
       }
 
       .demo-pill {
-        background: #e8a856;
-        color: #382402;
-        font-size: 0.68rem;
+        background: var(--amber-100);
+        color: #62430b;
+        font-size: 0.62rem;
         font-weight: 800;
         padding: 2px 7px;
         border-radius: 6px;
@@ -267,48 +280,111 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
+        padding-top: 7px;
+      }
+
+      .presenter-actions[hidden] {
+        display: none;
+      }
+
+      .presenter-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border: 1px solid var(--sage-200);
+        border-radius: var(--radius-full);
+        background: #ffffff;
+        color: var(--sage-800);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .presenter-toggle:hover {
+        background: var(--sage-100);
+      }
+
+      .presenter-toggle-indicator {
+        transition: transform var(--trans-fast);
+      }
+
+      .presenter-toggle[aria-expanded="true"] .presenter-toggle-indicator {
+        transform: rotate(180deg);
       }
 
       .pres-btn {
-        background: rgba(255, 255, 255, 0.12);
-        color: #f0f6f2;
-        padding: 6px 12px;
+        background: #ffffff;
+        color: var(--sage-800);
+        border: 1px solid var(--card-border);
+        padding: 5px 9px;
         border-radius: var(--radius-sm);
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        transition: background var(--trans-fast);
+        transition: background var(--trans-fast), border-color var(--trans-fast);
       }
 
       .pres-btn:hover {
-        background: rgba(255, 255, 255, 0.22);
+        background: var(--sage-50);
       }
 
       .pres-btn.alert-trigger {
-        background: #b84a54;
-        color: #fff;
+        background: transparent;
+        color: #79500a;
+        border-color: var(--amber-600);
       }
       .pres-btn.alert-trigger:hover {
-        background: #ce5762;
+        background: var(--amber-100);
       }
 
       .pres-btn.active {
-        background: #4e876b;
-        color: #fff;
+        background: var(--sage-100);
+        color: var(--sage-800);
+        border-color: var(--sage-400);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .presenter-toggle-indicator,
+        .pres-btn {
+          transition: none;
+        }
       }
 
       .pres-sound-group {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(255, 255, 255, 0.09);
-        padding: 4px 10px;
+        background: var(--blue-50);
+        border: 1px solid var(--blue-100);
+        padding: 4px 8px;
         border-radius: var(--radius-sm);
         font-size: 0.78rem;
-        color: #e6efea;
+        color: var(--blue-700);
+      }
+
+      .pres-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 4px 9px;
+        border: 1px solid var(--sage-200);
+        border-radius: var(--radius-sm);
+        background: var(--sage-50);
+        color: var(--sage-800);
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .pres-switch input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--sage-600);
+        margin: 0;
       }
 
       /* Sensory-friendly Soft Range Slider */
@@ -356,31 +432,34 @@
 
       .pres-slider {
         width: 65px;
-        background: rgba(255, 255, 255, 0.25);
+        background: var(--blue-100);
       }
 
       .pres-slider::-webkit-slider-thumb {
-        background: #a8d5ba;
-        border-color: #25332a;
+        background: var(--sage-600);
+        border-color: #ffffff;
       }
 
       /* ==========================================================================
        4. MOBILE FRAME CONTAINER (APP CONTAINER)
        ========================================================================== */
       .app-frame-wrapper {
+        flex: 1 1 auto;
         width: 100%;
+        min-height: 0;
         display: flex;
         justify-content: center;
-        align-items: flex-start;
-        padding-bottom: 24px;
+        align-items: center;
+        padding-bottom: 0;
       }
 
       /* Device Mockup Shell */
       .device-shell {
         width: 100%;
         max-width: 440px;
-        height: 880px;
-        max-height: 94vh;
+        height: min(844px, 100%);
+        max-height: 100%;
+        min-height: 0;
         background: var(--app-bg);
         border-radius: 44px;
         box-shadow:
@@ -400,7 +479,7 @@
       /* Expanded View Mode for Big Screen Presentation */
       .device-shell.view-expanded {
         max-width: 900px;
-        height: 90vh;
+        height: min(844px, 100%);
         border-radius: 28px;
         box-shadow:
           0 16px 50px rgba(0, 0, 0, 0.18),
@@ -410,6 +489,7 @@
       /* Top Device Status Bar */
       .device-status-bar {
         height: 38px;
+        flex: 0 0 38px;
         padding: 6px 22px 0;
         display: flex;
         align-items: center;
@@ -450,13 +530,30 @@
       .telemetry-banner {
         background: var(--cream-warm);
         border-bottom: 1px solid var(--card-border);
-        padding: 6px 16px;
+        padding: 6px 12px;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        font-size: 0.72rem;
+        justify-content: space-around;
+        gap: 4px 8px;
+        font-size: 0.68rem;
         color: var(--text-muted);
         z-index: 35;
+      }
+
+      .telemetry-banner[hidden] {
+        display: none;
+      }
+
+      .telemetry-demo-label {
+        color: var(--sage-800);
+        background: var(--sage-100);
+        border-radius: var(--radius-full);
+        padding: 2px 6px;
+        font-size: 0.58rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
       }
 
       .telemetry-item {
@@ -506,6 +603,7 @@
       /* Main Viewport Content */
       .app-screen-viewport {
         flex: 1;
+        min-height: 0;
         position: relative;
         overflow-y: auto;
         overflow-x: hidden;
@@ -542,6 +640,7 @@
        5. BOTTOM APP NAVIGATION BAR
        ========================================================================== */
       .app-bottom-nav {
+        flex: 0 0 auto;
         background: var(--card-bg);
         border-top: 1px solid var(--card-border);
         padding: 8px 12px 14px;
@@ -600,6 +699,7 @@
         opacity: 0.4;
         border-radius: 10px;
         margin: 4px auto 6px;
+        flex: 0 0 auto;
         cursor: pointer;
       }
 
@@ -787,11 +887,59 @@
         gap: 14px;
       }
 
+      .age-young .home-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .age-young .hero-action-card {
+        min-height: 180px;
+        padding: 18px 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .age-young .hero-action-card .card-icon-box {
+        width: 68px;
+        height: 68px;
+        font-size: 2.2rem;
+      }
+
+      .age-young .card-activities {
+        display: none;
+      }
+
+      .age-teen .hero-action-card {
+        min-height: 92px;
+        padding: 12px 14px;
+        gap: 12px;
+      }
+
+      .age-teen .hero-action-card .card-icon-box {
+        width: 56px;
+        height: 56px;
+      }
+
+      .age-teen .hero-action-card .card-text h3 {
+        font-size: 1.25rem;
+      }
+
+      .age-teen .hero-action-card .card-text p {
+        font-size: 1rem;
+      }
+
+      .age-teen .hero-action-card.card-break {
+        min-height: 108px;
+        border-width: 3px;
+      }
+
       .hero-action-card {
         background: var(--card-bg);
         border: 2px solid transparent;
         border-radius: var(--radius-lg);
         padding: 18px 20px;
+        min-height: 88px;
         display: flex;
         align-items: center;
         gap: 16px;
@@ -821,32 +969,43 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 2rem;
         flex-shrink: 0;
       }
 
+      .hero-action-card .card-icon-box svg {
+        display: block;
+        width: 44px;
+        height: 44px;
+      }
+
       .hero-action-card .card-text h3 {
-        font-size: 1.15rem;
+        font-size: 1.25rem;
         margin-bottom: 3px;
       }
 
       .hero-action-card .card-text p {
-        font-size: 0.82rem;
-        color: var(--text-muted);
+        font-size: 1rem;
         line-height: 1.35;
       }
 
       /* Specific Pastel Card Color Variations */
       .card-break {
         background: linear-gradient(135deg, #fbefe9 0%, #f8e5dc 100%);
-        border-color: #eac9bc;
+        border: 3px solid #dca78f;
+        min-height: 112px;
       }
       .card-break .card-icon-box {
         background: #ffffff;
         box-shadow: 0 4px 12px rgba(227, 151, 116, 0.2);
       }
+      .card-break .card-icon-box svg {
+        color: #b96542;
+      }
       .card-break h3 {
         color: #8f492d;
+      }
+      .card-break .card-text p {
+        color: #563a2f;
       }
 
       .card-aac {
@@ -857,8 +1016,14 @@
         background: #ffffff;
         box-shadow: 0 4px 12px rgba(91, 142, 166, 0.2);
       }
+      .card-aac .card-icon-box svg {
+        color: #4b819e;
+      }
       .card-aac h3 {
         color: #2b627d;
+      }
+      .card-aac .card-text p {
+        color: #2f4c5c;
       }
 
       .card-activities {
@@ -869,8 +1034,14 @@
         background: #ffffff;
         box-shadow: 0 4px 12px rgba(147, 120, 181, 0.2);
       }
+      .card-activities .card-icon-box svg {
+        color: #8062a1;
+      }
       .card-activities h3 {
         color: #583f75;
+      }
+      .card-activities .card-text p {
+        color: #493958;
       }
 
       .card-routine {
@@ -881,8 +1052,14 @@
         background: #ffffff;
         box-shadow: 0 4px 12px rgba(85, 117, 100, 0.2);
       }
+      .card-routine .card-icon-box svg {
+        color: #557564;
+      }
       .card-routine h3 {
         color: #2d5441;
+      }
+      .card-routine .card-text p {
+        color: #30483a;
       }
 
       /* Home Quick Schedule Pill */
@@ -2114,8 +2291,8 @@
         .device-shell {
           border-radius: 0;
           box-shadow: none;
-          height: 100vh;
-          max-height: 100vh;
+          height: 100%;
+          max-height: 100%;
         }
         .presenter-bar {
           border-radius: 0;
@@ -2131,14 +2308,27 @@
     <header
       class="presenter-bar"
       role="region"
-      aria-label="Presentation Demonstration Controls"
+      aria-label="Presenter tools"
     >
-      <div class="presenter-bar-brand">
-        <span>🌿 AutiSense</span>
-        <span class="demo-pill">DEMO PROTOTYPE</span>
+      <div class="presenter-bar-heading">
+        <div class="presenter-bar-brand">
+          <span>🌿 AutiSense</span>
+          <span class="demo-pill">DEMO PROTOTYPE</span>
+        </div>
+        <button
+          class="presenter-toggle"
+          id="presenter-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="presenter-actions"
+          onclick="togglePresenterTools()"
+        >
+          <span>Presenter tools</span>
+          <span class="presenter-toggle-indicator" aria-hidden="true">⌄</span>
+        </button>
       </div>
 
-      <div class="presenter-actions">
+      <div class="presenter-actions" id="presenter-actions" hidden>
         <!-- Quick Presentation Tour Guide -->
         <button
           class="pres-btn"
@@ -2186,6 +2376,11 @@
         >
           🕊️ Reduced Motion
         </button>
+
+        <label class="pres-switch">
+          <input type="checkbox" id="toggle-sensor-strip" />
+          <span>Show sensor strip</span>
+        </label>
 
         <!-- Sound On/Off Toggle (Defaults to OFF) -->
         <button
@@ -2267,7 +2462,8 @@
         </div>
 
         <!-- Simulated Hardware Status Bar (DEMO DATA) -->
-        <div class="telemetry-banner" id="telemetry-banner">
+        <div class="telemetry-banner" id="telemetry-banner" hidden>
+          <span class="telemetry-demo-label">DEMO DATA</span>
           <div class="telemetry-item" title="Simulated Heart Rate Telemetry">
             <span class="pulse-dot" id="pulse-dot-indicator"></span>
             <span>HR: <strong id="telemetry-hr-val">82 BPM</strong></span>
@@ -2307,7 +2503,7 @@
               <div class="home-header-row">
                 <div class="home-greeting">
                   <h2 id="child-greeting-name">Hi, Friend! 🌟</h2>
-                  <p>Welcome to your safe space today.</p>
+                  <p id="child-greeting-subtitle">Welcome to your safe space today.</p>
                 </div>
                 <div
                   style="
@@ -2376,8 +2572,8 @@
             <!-- Emotional Check-in Quick Bar -->
             <div class="mood-checkin-card">
               <div class="mood-title">
-                <span>How are you feeling right now?</span>
-                <span style="font-size: 0.75rem; color: var(--text-subtle)"
+                <span id="mood-question">How are you feeling right now?</span>
+                <span id="mood-hint" style="font-size: 0.75rem; color: var(--text-subtle)"
                   >Tap an icon</span
                 >
               </div>
@@ -2421,10 +2617,16 @@
                 onclick="navigateToScreen('calming')"
                 aria-label="I Need a Break - Opens calming screen"
               >
-                <div class="card-icon-box">🛋️</div>
+                <div class="card-icon-box">
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <path d="M18 31v-8a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    <path d="M14 31a5 5 0 0 1 5 5v7h26v-7a5 5 0 1 1 10 0v12H9V36a5 5 0 0 1 5-5Z" fill="currentColor" opacity=".22" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                    <path d="M15 49v5m34-5v5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                  </svg>
+                </div>
                 <div class="card-text">
-                  <h3>I Need a Break</h3>
-                  <p>
+                  <h3 id="home-break-title">I Need a Break</h3>
+                  <p id="home-break-description">
                     Gentle breathing circle, bubble popping, and quiet
                     relaxation.
                   </p>
@@ -2437,10 +2639,17 @@
                 onclick="navigateToScreen('aac')"
                 aria-label="Communication Board - Visual AAC board"
               >
-                <div class="card-icon-box">🗣️</div>
+                <div class="card-icon-box">
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <path d="M12 14h40v29H31L19 52v-9h-7z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                    <circle cx="23" cy="29" r="2.5" fill="currentColor" />
+                    <circle cx="32" cy="29" r="2.5" fill="currentColor" />
+                    <circle cx="41" cy="29" r="2.5" fill="currentColor" />
+                  </svg>
+                </div>
                 <div class="card-text">
-                  <h3>Communication Board</h3>
-                  <p>
+                  <h3 id="home-aac-title">Communication Board</h3>
+                  <p id="home-aac-description">
                     Tap pictures to speak your thoughts, needs, and feelings.
                   </p>
                 </div>
@@ -2452,10 +2661,16 @@
                 onclick="navigateToCalmingTab('bubbles')"
                 aria-label="Calming Activities - Pop bubbles and play"
               >
-                <div class="card-icon-box">🎈</div>
+                <div class="card-icon-box">
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <path d="M32 10c-10 0-17 8-17 19 0 9 6 16 17 20 11-4 17-11 17-20 0-11-7-19-17-19Z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="4" />
+                    <path d="M28 49c2 2 6 2 8 0m-4 0v5c0 3-3 4-5 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    <path d="M24 19c-3 2-5 5-5 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".75" />
+                  </svg>
+                </div>
                 <div class="card-text">
-                  <h3>Calming Activities</h3>
-                  <p>
+                  <h3 id="home-activities-title">Calming Activities</h3>
+                  <p id="home-activities-description">
                     Interactive sensory bubble popping & gentle soundscapes.
                   </p>
                 </div>
@@ -2467,10 +2682,16 @@
                 onclick="navigateToScreen('routine')"
                 aria-label="My Daily Routine - View schedule"
               >
-                <div class="card-icon-box">📅</div>
+                <div class="card-icon-box">
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <rect x="12" y="16" width="40" height="38" rx="6" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="4" />
+                    <path d="M21 11v10m22-10v10M13 27h38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    <path d="m23 39 5 5 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
                 <div class="card-text">
-                  <h3>My Daily Routine</h3>
-                  <p>Check what is happening now and what comes next.</p>
+                  <h3 id="home-routine-title">My Daily Routine</h3>
+                  <p id="home-routine-description">Check what is happening now and what comes next.</p>
                 </div>
               </button>
             </div>
@@ -2980,32 +3201,14 @@
                     >STRUCTURE</span
                   >
                 </div>
-                <div class="first-then-grid">
-                  <div class="first-then-block">
-                    <div class="first-then-tag">1. First</div>
-                    <div class="first-then-content">
-                      <span style="font-size: 1.6rem">🚌</span>
-                      <span>Bus Ride</span>
-                    </div>
-                  </div>
-                  <div style="font-size: 1.4rem; color: var(--text-muted)">
-                    ➔
-                  </div>
-                  <div class="first-then-block">
-                    <div class="first-then-tag">2. Then</div>
-                    <div class="first-then-content">
-                      <span style="font-size: 1.6rem">🎨</span>
-                      <span>Art Class</span>
-                    </div>
-                  </div>
-                </div>
+                <div class="first-then-grid" id="first-then-routine"></div>
               </div>
 
               <!-- Progress tracker -->
               <div class="routine-progress-card">
                 <div class="routine-progress-header">
                   <span>Today's Progress</span>
-                  <span id="routine-progress-text">3 of 6 Completed (50%)</span>
+                  <span id="routine-progress-text">0 of 0 Completed (0%)</span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill" id="routine-progress-fill"></div>
@@ -3013,113 +3216,7 @@
               </div>
 
               <!-- Visual Task List -->
-              <div class="routine-list">
-                <!-- Item 1 -->
-                <div
-                  class="routine-task-card completed"
-                  onclick="toggleTaskCompletion(this)"
-                >
-                  <div class="task-left">
-                    <div class="task-icon-box">🌅</div>
-                    <div class="task-info">
-                      <h4>Morning Stretch & Clothes</h4>
-                      <p>07:30 AM • Bedroom</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox">✓</div>
-                </div>
-
-                <!-- Item 2 -->
-                <div
-                  class="routine-task-card completed"
-                  onclick="toggleTaskCompletion(this)"
-                >
-                  <div class="task-left">
-                    <div class="task-icon-box">🥣</div>
-                    <div class="task-info">
-                      <h4>Oatmeal & Fruit Breakfast</h4>
-                      <p>08:00 AM • Kitchen</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox">✓</div>
-                </div>
-
-                <!-- Item 3 -->
-                <div
-                  class="routine-task-card completed"
-                  onclick="toggleTaskCompletion(this)"
-                >
-                  <div class="task-left">
-                    <div class="task-icon-box">🎒</div>
-                    <div class="task-info">
-                      <h4>Pack Sensory Backpack</h4>
-                      <p>Headphones & Fidgets ready</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox">✓</div>
-                </div>
-
-                <!-- Item 4 (Current) -->
-                <div
-                  class="routine-task-card"
-                  onclick="toggleTaskCompletion(this)"
-                  style="border-color: var(--sage-400)"
-                >
-                  <div class="task-left">
-                    <div
-                      class="task-icon-box"
-                      style="background: var(--sage-100)"
-                    >
-                      🚌
-                    </div>
-                    <div class="task-info">
-                      <h4>
-                        Bus Ride to School
-                        <span
-                          style="
-                            font-size: 0.7rem;
-                            color: var(--accent-primary);
-                            font-weight: 800;
-                          "
-                          >(NOW)</span
-                        >
-                      </h4>
-                      <p>08:45 AM • With Aide Sarah</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox"></div>
-                </div>
-
-                <!-- Item 5 -->
-                <div
-                  class="routine-task-card"
-                  onclick="toggleTaskCompletion(this)"
-                >
-                  <div class="task-left">
-                    <div class="task-icon-box">🎨</div>
-                    <div class="task-info">
-                      <h4>Art & Quiet Reading</h4>
-                      <p>09:30 AM • Classroom 4B</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox"></div>
-                </div>
-
-                <!-- Item 6 -->
-                <div
-                  class="routine-task-card"
-                  onclick="toggleTaskCompletion(this)"
-                >
-                  <div class="task-left">
-                    <div class="task-icon-box">🥪</div>
-                    <div class="task-info">
-                      <h4>Lunch in Low-Sensory Room</h4>
-                      <p>12:00 PM • Quiet Annex</p>
-                    </div>
-                  </div>
-                  <div class="task-checkbox"></div>
-                </div>
-              </div>
+              <div class="routine-list" id="routine-task-list"></div>
             </div>
           </section>
         </div>
@@ -3796,12 +3893,8 @@
         const fullMessage = state.selectedAACCards
           .map((item) => item.text)
           .join(" ");
-        showToastSpeech(`"${fullMessage}"`);
-
-        // Log AAC Activity for Caregiver Dashboard
-        if (typeof logActivity === "function") {
-          logActivity("aac", fullMessage);
-        }
+        const activitySaved = typeof logActivity !== "function" || Boolean(logActivity("aac", fullMessage));
+        if (activitySaved) showToastSpeech(`"${fullMessage}"`);
 
         // Web Speech API text-to-speech (Child's communication voice - always works regardless of sound toggle)
         if ("speechSynthesis" in window) {
@@ -3871,53 +3964,279 @@
       }
 
       // --- Routine Visual Schedule Checklist Logic ---
-      function toggleTaskCompletion(card) {
-        card.classList.toggle("completed");
-        const checkbox = card.querySelector(".task-checkbox");
-        const isDone = card.classList.contains("completed");
-        if (checkbox) {
-          checkbox.textContent = isDone ? "✓" : "";
-        }
-        playGentleChime(isDone ? 659.25 : 440, 0.2);
-        updateRoutineProgress();
+      function getTodayRoutineStatus(childId) {
+        const today = new Date();
+        const latestByTask = new Map();
+        getActivities(childId)
+          .filter(item => item.type === "routine" && item.value &&
+            item.value.taskId && new Date(item.timestamp).toDateString() === today.toDateString())
+          .forEach(item => {
+            const previous = latestByTask.get(item.value.taskId);
+            if (!previous || item.timestamp > previous.timestamp) {
+              latestByTask.set(item.value.taskId, item);
+            }
+          });
+        return { latestByTask };
+      }
 
-        // Log Routine Activity for Caregiver Dashboard
-        if (isDone && typeof logActivity === "function") {
-          const titleEl =
-            card.querySelector(".task-info h4") || card.querySelector("h4");
-          const taskTitle = titleEl
-            ? titleEl.textContent.trim()
-            : "Daily Routine Item";
-          logActivity("routine", { taskTitle, completed: true });
+      function renderRoutine() {
+        const child = getActiveProfile();
+        if (typeof ensureDefaultRoutine === "function") ensureDefaultRoutine(child.id);
+        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        const { latestByTask } = getTodayRoutineStatus(child.id);
+        const list = document.getElementById("routine-task-list");
+        const firstThen = document.getElementById("first-then-routine");
+        if (!list) return;
+        list.replaceChildren();
+
+        tasks.forEach(task => {
+          const activity = latestByTask.get(task.id);
+          const completed = Boolean(activity && activity.value.completed);
+          const card = document.createElement("div");
+          card.className = `routine-task-card${completed ? " completed" : ""}`;
+          card.dataset.taskId = task.id;
+          card.setAttribute("role", "checkbox");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-checked", String(completed));
+          card.addEventListener("click", () => toggleTaskCompletion(card));
+          card.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              toggleTaskCompletion(card);
+            }
+          });
+          const left = document.createElement("div");
+          left.className = "task-left";
+          const icon = document.createElement("div");
+          icon.className = "task-icon-box";
+          icon.textContent = task.icon || "⭐";
+          const info = document.createElement("div");
+          info.className = "task-info";
+          const title = document.createElement("h4");
+          title.textContent = task.title;
+          const detail = document.createElement("p");
+          detail.textContent = task.time || "Daily routine";
+          info.append(title, detail);
+          left.append(icon, info);
+          const checkbox = document.createElement("div");
+          checkbox.className = "task-checkbox";
+          checkbox.textContent = completed ? "✓" : "";
+          card.append(left, checkbox);
+          list.append(card);
+        });
+
+        if (firstThen) {
+          firstThen.replaceChildren();
+          tasks.slice(0, 2).forEach((task, index) => {
+            if (index) {
+              const arrow = document.createElement("div");
+              arrow.style.cssText = "font-size:1.4rem;color:var(--text-muted)";
+              arrow.textContent = "➔";
+              firstThen.append(arrow);
+            }
+            const block = document.createElement("div");
+            block.className = "first-then-block";
+            const label = document.createElement("div");
+            label.className = "first-then-tag";
+            label.textContent = `${index + 1}. ${index ? "Then" : "First"}`;
+            const content = document.createElement("div");
+            content.className = "first-then-content";
+            const taskIcon = document.createElement("span");
+            taskIcon.style.fontSize = "1.6rem";
+            taskIcon.textContent = task.icon || "⭐";
+            const taskTitle = document.createElement("span");
+            taskTitle.textContent = task.title;
+            content.append(taskIcon, taskTitle);
+            block.append(label, content);
+            firstThen.append(block);
+          });
         }
+        updateRoutineProgress();
+      }
+
+      function toggleTaskCompletion(card) {
+        const child = getActiveProfile();
+        const taskId = card.dataset.taskId;
+        const task = getRoutine(child.id).find(item => item.id === taskId);
+        if (!task) return;
+        const { latestByTask } = getTodayRoutineStatus(child.id);
+        const previous = latestByTask.get(taskId);
+        const completed = !(previous && previous.value.completed);
+        const activity = logActivity("routine", {
+          taskId,
+          taskTitle: task.title,
+          completed
+        }, child.id);
+        if (!activity) return;
+        renderRoutine();
+        playGentleChime(completed ? 659.25 : 440, 0.2);
       }
 
       function updateRoutineProgress() {
         const allTasks = document.querySelectorAll(".routine-task-card");
-        const completed = document.querySelectorAll(
-          ".routine-task-card.completed",
-        );
+        const completed = document.querySelectorAll(".routine-task-card.completed");
         const total = allTasks.length;
         const done = completed.length;
-        const pct = Math.round((done / total) * 100);
-
+        const pct = total ? Math.round((done / total) * 100) : 0;
         const text = document.getElementById("routine-progress-text");
         const fill = document.getElementById("routine-progress-fill");
         if (text) text.textContent = `${done} of ${total} Completed (${pct}%)`;
         if (fill) fill.style.width = `${pct}%`;
       }
 
-      function getActiveDisplayChild() {
-        const children = typeof getChildren === "function" ? getChildren() : [];
+      function getActiveProfile() {
         const active =
           typeof getActiveChild === "function" ? getActiveChild() : null;
-        const fallbackName = children.length ? "Friend" : "Friend";
-        const candidate =
-          active && (active.name || active.avatar) ? active : null;
+        const candidate = active && typeof active === "object" ? active : {};
         return {
-          name: candidate && candidate.name ? candidate.name : fallbackName,
-          avatar: candidate && candidate.avatar ? candidate.avatar : "🙂",
+          ...candidate,
+          name: typeof candidate.name === "string" && candidate.name.trim()
+            ? candidate.name.trim()
+            : "Friend",
+          avatar: typeof candidate.avatar === "string" && candidate.avatar.trim()
+            ? candidate.avatar
+            : "🙂",
+          sensory: Array.isArray(candidate.sensory) ? candidate.sensory : [],
         };
+      }
+
+      function getActiveDisplayChild() {
+        return getActiveProfile();
+      }
+
+      function getChildViewSettings() {
+        if (typeof getStorage !== "function") return {};
+        const settings = getStorage("autisense_settings", {});
+        return settings &&
+          typeof settings === "object" &&
+          !Array.isArray(settings)
+          ? settings
+          : {};
+      }
+
+      function saveChildViewSetting(key, value) {
+        if (typeof getStorage !== "function" || typeof setStorage !== "function") return;
+        const settings = getChildViewSettings();
+        settings[key] = value;
+        return setStorage("autisense_settings", settings);
+      }
+
+      function resolveChildAgeLayout(profile, settings) {
+        if (["3-5", "6-9", "10-17"].includes(settings.childAgeLayout)) {
+          return settings.childAgeLayout;
+        }
+        if (profile.ageRange === "3-5") return "3-5";
+        if (profile.ageRange === "10-13" || profile.ageRange === "14-17") {
+          return "10-17";
+        }
+        return "6-9";
+      }
+
+      function resolveSpeechLanguage(settings) {
+        if (settings.childSpeechLanguage === "hi-IN") return "hi-IN";
+        if (settings.childSpeechLanguage === "en-IN") return "en-IN";
+        const account = typeof getAccount === "function" ? getAccount() : null;
+        return account && account.language === "Hindi" ? "hi-IN" : "en-IN";
+      }
+
+      function applyChildProfileDefaults() {
+        const profile = getActiveProfile();
+        const settings = getChildViewSettings();
+        const ageLayout = resolveChildAgeLayout(profile, settings);
+        document.body.classList.remove("age-young", "age-standard", "age-teen");
+        document.body.classList.add(
+          ageLayout === "3-5"
+            ? "age-young"
+            : ageLayout === "10-17"
+              ? "age-teen"
+              : "age-standard",
+        );
+
+        const nameEl = document.getElementById("child-greeting-name");
+        const subtitleEl = document.getElementById("child-greeting-subtitle");
+        const avatarEl = document.getElementById("child-greeting-avatar");
+        const calmingButton = document.getElementById("calming-send-btn");
+        const isYoung = ageLayout === "3-5";
+        const isTeen = ageLayout === "10-17";
+
+        if (nameEl) {
+          nameEl.textContent = isTeen
+            ? profile.name
+            : isYoung
+              ? `Hello, ${profile.name}!`
+              : `Hi, ${profile.name}! 🌟`;
+        }
+        if (subtitleEl) {
+          subtitleEl.textContent = isTeen
+            ? "Your space, at your pace."
+            : isYoung
+              ? "Choose what you need."
+              : "Welcome to your safe space today.";
+        }
+        if (avatarEl) avatarEl.textContent = isTeen ? "🙂" : profile.avatar;
+        if (calmingButton) {
+          calmingButton.textContent = isYoung
+            ? "🌸 Share calm"
+            : `🌸 Send Calming Mode to ${profile.name}`;
+        }
+
+        const communication = profile.communication;
+        const communicationFirst =
+          settings.communicationBoardFirst === "first" ||
+          (settings.communicationBoardFirst !== "normal" &&
+            (communication === "mostly non-speaking" ||
+              communication === "uses pictures or a device"));
+        const homeGrid = document.querySelector(".home-grid");
+        if (homeGrid) {
+          const cardOrder = communicationFirst
+            ? [".card-aac", ".card-break", ".card-activities", ".card-routine"]
+            : [".card-break", ".card-aac", ".card-activities", ".card-routine"];
+          cardOrder.forEach((selector) => {
+            const card = homeGrid.querySelector(selector);
+            if (card) homeGrid.appendChild(card);
+          });
+        }
+
+        const setCardText = (selector, title, description) => {
+          const titleEl = document.querySelector(`${selector} h3`);
+          const descriptionEl = document.querySelector(`${selector} p`);
+          if (titleEl) titleEl.textContent = title;
+          if (descriptionEl) descriptionEl.textContent = description;
+        };
+        if (isYoung) {
+          const question = document.getElementById("mood-question");
+          const hint = document.getElementById("mood-hint");
+          if (question) question.textContent = "How do you feel?";
+          if (hint) hint.textContent = "Choose one";
+          setCardText(".card-break", "Take a break", "Breathe and rest.");
+          setCardText(".card-aac", "Tell someone", "Tap pictures to share.");
+          setCardText(".card-routine", "My day", "See what comes next.");
+        } else if (isTeen) {
+          setCardText(".card-break", "Take a break", "Use a calming activity when you need one.");
+          setCardText(".card-aac", "Communication board", "Build a message with pictures.");
+          setCardText(".card-activities", "Calming activities", "Explore quiet, hands-on activities.");
+          setCardText(".card-routine", "Daily routine", "Check your schedule and next steps.");
+        }
+
+        const storedMotion = settings.childMotionLevel;
+        const motionPreference = window.matchMedia
+          ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          : false;
+        state.isReducedMotion =
+          storedMotion === "reduced" ||
+          (storedMotion !== "normal" &&
+            (profile.sensory.includes("bright light") || motionPreference));
+        document.body.classList.toggle("reduced-motion", state.isReducedMotion);
+        const motionButton = document.getElementById("btn-toggle-motion");
+        if (motionButton) {
+          motionButton.classList.toggle("active", state.isReducedMotion);
+          motionButton.textContent = state.isReducedMotion
+            ? "🕊️ Motion OFF"
+            : "🕊️ Reduced Motion";
+        }
+
+        speechLang = resolveSpeechLanguage(settings);
+        state.speechLang = speechLang;
       }
 
       // --- Mood Selector ---
@@ -3927,15 +4246,12 @@
           .forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         const childName = getActiveDisplayChild().name;
+        if (typeof logActivity === "function" &&
+            !logActivity("mood", { moodName, emoji })) return;
         showToastSpeech(
           `${childName} checked in: Feeling ${moodName} ${emoji}`,
         );
         playGentleChime(523.25, 0.16);
-
-        // Log Mood Check-in Activity for Caregiver Dashboard
-        if (typeof logActivity === "function") {
-          logActivity("mood", { moodName, emoji });
-        }
       }
 
       // --- Presentation Controls & Demonstrations ---
@@ -3951,6 +4267,30 @@
             : "🖥️ Expand View";
       }
 
+      function togglePresenterTools() {
+        const actions = document.getElementById("presenter-actions");
+        const toggle = document.getElementById("presenter-toggle");
+        if (!actions || !toggle) return;
+        const expanded = actions.hidden;
+        actions.hidden = !expanded;
+        toggle.setAttribute("aria-expanded", String(expanded));
+      }
+
+      function applySensorStripSetting() {
+        const settings = getChildViewSettings();
+        const sensorToggle = document.getElementById("toggle-sensor-strip");
+        const sensorStrip = document.getElementById("telemetry-banner");
+        if (!sensorToggle || !sensorStrip) return;
+
+        const visible = settings.sensorStripVisible === true;
+        sensorToggle.checked = visible;
+        sensorStrip.hidden = !visible;
+        sensorToggle.addEventListener("change", () => {
+          sensorStrip.hidden = !sensorToggle.checked;
+          saveChildViewSetting("sensorStripVisible", sensorToggle.checked);
+        });
+      }
+
       function toggleSensoryTheme() {
         state.isTwilight = !state.isTwilight;
         document.body.classList.toggle("theme-twilight", state.isTwilight);
@@ -3964,6 +4304,7 @@
       function toggleReducedMotion() {
         state.isReducedMotion = !state.isReducedMotion;
         document.body.classList.toggle("reduced-motion", state.isReducedMotion);
+        saveChildViewSetting("childMotionLevel", state.isReducedMotion ? "reduced" : "normal");
         const btn = document.getElementById("btn-toggle-motion");
         if (btn) {
           btn.classList.toggle("active", state.isReducedMotion);
@@ -4061,67 +4402,39 @@
       }
 
       // --- Audio Control & Persistence (localStorage with try/catch) ---
-      const AUDIO_STORAGE_KEYS = {
-        SOUND_ENABLED: "autisense_sound_enabled",
-        SOUND_VOLUME: "autisense_sound_volume",
-        SPEECH_VOLUME: "autisense_speech_volume",
-      };
-
       function loadAudioSettings() {
-        // Sound defaults to OFF
+        const settings = getChildViewSettings();
+        const activeChild = getActiveProfile();
+        const sensory = Array.isArray(activeChild.sensory)
+          ? activeChild.sensory
+          : [];
         state.soundEnabled = false;
-        state.soundVolume = 0.7;
+        state.soundVolume = sensory.includes("sound") ? 0.3 : 0.7;
         state.speechVolume = 1.0;
-
-        try {
-          const savedEnabled = localStorage.getItem(
-            AUDIO_STORAGE_KEYS.SOUND_ENABLED,
-          );
-          if (savedEnabled !== null) {
-            state.soundEnabled = savedEnabled === "true";
-          }
-          const savedSoundVol = localStorage.getItem(
-            AUDIO_STORAGE_KEYS.SOUND_VOLUME,
-          );
-          if (savedSoundVol !== null) {
-            const sv = parseFloat(savedSoundVol);
-            if (!isNaN(sv) && sv >= 0 && sv <= 1) {
-              state.soundVolume = sv;
-            }
-          }
-          const savedSpeechVol = localStorage.getItem(
-            AUDIO_STORAGE_KEYS.SPEECH_VOLUME,
-          );
-          if (savedSpeechVol !== null) {
-            const spv = parseFloat(savedSpeechVol);
-            if (!isNaN(spv) && spv >= 0 && spv <= 1) {
-              state.speechVolume = spv;
-            }
-          }
-        } catch (e) {
-          console.warn("Could not read audio settings from localStorage:", e);
+        loadSoundSettings();
+        state.soundEnabled = soundState.soundEnabled;
+        if (typeof settings.childSoundVolume === "number" &&
+            settings.childSoundVolume >= 0 && settings.childSoundVolume <= 1) {
+          state.soundVolume = settings.childSoundVolume;
+        } else if (typeof settings.soundVolume === "number" &&
+            settings.soundVolume >= 0 && settings.soundVolume <= 1) {
+          state.soundVolume = settings.soundVolume;
+        }
+        if (typeof settings.speechVolume === "number" &&
+            settings.speechVolume >= 0 && settings.speechVolume <= 1) {
+          state.speechVolume = settings.speechVolume;
         }
 
         updateAudioUI();
       }
 
       function saveAudioSettings() {
-        try {
-          localStorage.setItem(
-            AUDIO_STORAGE_KEYS.SOUND_ENABLED,
-            String(state.soundEnabled),
-          );
-          localStorage.setItem(
-            AUDIO_STORAGE_KEYS.SOUND_VOLUME,
-            String(state.soundVolume),
-          );
-          localStorage.setItem(
-            AUDIO_STORAGE_KEYS.SPEECH_VOLUME,
-            String(state.speechVolume),
-          );
-        } catch (e) {
-          console.warn("Could not save audio settings to localStorage:", e);
-        }
+        return updateSoundSettings({
+          soundEnabled: state.soundEnabled,
+          soundVolume: state.soundVolume,
+          childSoundVolume: state.soundVolume,
+          speechVolume: state.speechVolume
+        });
       }
 
       function updateAudioUI() {
@@ -4173,11 +4486,16 @@
       }
 
       function toggleSoundEnabled() {
+        const previous = state.soundEnabled;
         state.soundEnabled = !state.soundEnabled;
+        if (!saveAudioSettings()) {
+          state.soundEnabled = previous;
+          updateAudioUI();
+          return;
+        }
         if (!state.soundEnabled && state.ambientPlaying) {
           stopAmbientSound();
         }
-        saveAudioSettings();
         updateAudioUI();
         if (state.soundEnabled) {
           playGentleChime(520, 0.15);
@@ -4188,8 +4506,14 @@
       }
 
       function setSoundVolume(val) {
+        const previous = state.soundVolume;
         const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
         state.soundVolume = num;
+        if (!saveAudioSettings()) {
+          state.soundVolume = previous;
+          updateAudioUI();
+          return;
+        }
         if (state.soundEnabled && state.oscillatorNode && state.audioCtx) {
           try {
             state.oscillatorNode.gain.gain.setValueAtTime(
@@ -4198,37 +4522,54 @@
             );
           } catch (e) {}
         }
-        saveAudioSettings();
         updateAudioUI();
       }
 
       function setAACVoiceVolume(val) {
+        const previous = state.speechVolume;
         const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
         state.speechVolume = num;
-        saveAudioSettings();
+        if (!saveAudioSettings()) {
+          state.speechVolume = previous;
+          updateAudioUI();
+          return;
+        }
         updateAudioUI();
-      }
-
-      function updateActiveChildDisplay() {
-        const active = getActiveDisplayChild();
-        const nameEl = document.getElementById("child-greeting-name");
-        const avatarEl = document.getElementById("child-greeting-avatar");
-        const calmingButton = document.getElementById("calming-send-btn");
-
-        if (nameEl) nameEl.textContent = `Hi, ${active.name}! 🌟`;
-        if (avatarEl) avatarEl.textContent = active.avatar;
-        if (calmingButton)
-          calmingButton.textContent = `🌸 Send Calming Mode to ${active.name}`;
       }
 
       // --- Initialization ---
       window.addEventListener("DOMContentLoaded", () => {
         loadAudioSettings();
+        applyChildProfileDefaults();
+        applySensorStripSetting();
         updateClock();
         setInterval(updateClock, 10000);
-        updateRoutineProgress();
+        renderRoutine();
         updateAACCategoryCounts();
-        updateActiveChildDisplay();
+        scheduleRoutineMidnightRefresh();
+      });
+
+      function scheduleRoutineMidnightRefresh() {
+        const now = new Date();
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        setTimeout(() => {
+          renderRoutine();
+          scheduleRoutineMidnightRefresh();
+        }, Math.max(1000, tomorrow.getTime() - now.getTime() + 50));
+      }
+
+      window.addEventListener("storage", event => {
+        if (!event.key || [
+          "autisense_activity",
+          "autisense_routines",
+          "autisense_activeChild",
+          "autisense_settings"
+        ].includes(event.key)) {
+          if (event.key === "autisense_settings" || !event.key) loadAudioSettings();
+          applyChildProfileDefaults();
+          renderRoutine();
+          updateAudioUI();
+        }
       });
     </script>
     <script src="shared.js"></script>

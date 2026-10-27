@@ -565,12 +565,15 @@
       const themeBtn = document.getElementById('theme-toggle');
       if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
       try {
-        localStorage.setItem('autisense_theme', isTwilight ? 'twilight' : 'daylight');
+        setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
       } catch (err) {}
     }
 
     try {
-      if (localStorage.getItem('autisense_theme') === 'twilight') {
+      const savedThemeRaw = localStorage.getItem('autisense_theme');
+      let savedTheme = savedThemeRaw;
+      try { savedTheme = JSON.parse(savedThemeRaw); } catch (err) {}
+      if (savedTheme === 'twilight') {
         document.body.classList.add('theme-twilight');
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.textContent = '☀️';
@@ -618,15 +621,10 @@
     // Helper: auto-fill stored account if present
     function quickFillExistingDemo() {
       clearFeedback();
-      const storedAccountStr = localStorage.getItem('autisense_account');
-      if (storedAccountStr) {
-        try {
-          const account = JSON.parse(storedAccountStr);
-          document.getElementById('login-email').value = account.email || '';
-          showFeedback(`Found saved caregiver account for "${account.name}". Please enter your password or create a new password on the sign up page.`, 'success');
-        } catch (e) {
-          showFeedback('No stored demo account found. Click "Create an account" to get started.');
-        }
+      const account = getStorage('autisense_account', null);
+      if (account) {
+        document.getElementById('login-email').value = account.email || '';
+        showFeedback(`Found saved caregiver account for "${account.name}". Please enter your password or create a new password on the sign up page.`, 'success');
       } else {
         showFeedback('No saved demo account found on this device yet. Click "Create an account" to begin.');
       }
@@ -639,9 +637,16 @@
 
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!email) {
         showFeedback('Please enter your email address.');
+        document.getElementById('login-email').focus();
+        return;
+      }
+
+      if (!emailRegex.test(email)) {
+        showFeedback('Please enter a valid email address (for example, name@example.com).');
         document.getElementById('login-email').focus();
         return;
       }
@@ -653,18 +658,16 @@
       }
 
       // Check against stored demo account
-      const storedAccountStr = localStorage.getItem('autisense_account');
-
-      if (!storedAccountStr) {
+      const storedAccount = getStorage('autisense_account', null);
+      if (!storedAccount) {
         showFeedback('We couldn\'t find a saved caregiver account in this browser. You can create one easily on the sign up page, or explore the prototype via "Try the demo directly".');
         return;
       }
 
       try {
-        const storedAccount = JSON.parse(storedAccountStr);
-
         // Verify email match (case-insensitive)
-        if (storedAccount.email.toLowerCase() !== email.toLowerCase()) {
+        if (typeof storedAccount.email !== 'string' ||
+            storedAccount.email.toLowerCase() !== email.toLowerCase()) {
           showFeedback('We couldn\'t find an account matching that email and password. Please check your details and try again.');
           return;
         }
@@ -677,7 +680,7 @@
 
           setTimeout(() => {
             // Check if children exist
-            const children = JSON.parse(localStorage.getItem('autisense_children') || '[]');
+            const children = getChildren();
             if (children.length === 0) {
               window.location.href = 'profile.html';
             } else {

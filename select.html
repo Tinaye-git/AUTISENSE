@@ -21,6 +21,7 @@
 
     <script>
       (function () {
+        let storageBlocked = false;
         try {
           const path = window.location.pathname.toLowerCase();
           const protectedPage =
@@ -37,8 +38,10 @@
             window.location.replace("index.html");
           }
         } catch (e) {
-          // Guard fallback: do not block pages if storage is unavailable.
+          storageBlocked = true;
+          console.error("[AutiSense Guard] Browser storage is unavailable; treating the user as logged out.", e);
         }
+        if (storageBlocked) window.location.replace("index.html?storage=blocked");
       })();
     </script>
 
@@ -602,11 +605,10 @@
         const themeBtn = document.getElementById("theme-toggle");
         if (themeBtn) themeBtn.textContent = isTwilight ? "☀️" : "🌙";
         try {
-          localStorage.setItem(
-            "autisense_theme",
-            isTwilight ? "twilight" : "daylight",
-          );
-        } catch (err) {}
+          setStorage("autisense_theme", isTwilight ? "twilight" : "daylight");
+        } catch (err) {
+          console.warn("[AutiSense Theme] Could not update theme preference:", err);
+        }
       }
 
       function renderChildPicker() {

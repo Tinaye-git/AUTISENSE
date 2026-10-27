@@ -14,19 +14,26 @@ const STORAGE_KEYS = {
   ACTIVITY: 'autisense_activity',
   SETTINGS: 'autisense_settings',
   CONTACTS: 'autisense_contacts',
-  WELLBEING: 'autisense_wellbeing'
+  WELLBEING: 'autisense_wellbeing',
+  ROUTINES: 'autisense_routines',
+  APPOINTMENTS: 'autisense_appointments'
 };
+
+const STORAGE_WARNING = 'We could not save this. Your browser may be blocking or out of storage. Changes will be lost when you close this page.';
 
 // ============================================================================
 // 1. SAFE LOCALSTORAGE HELPERS (ALL WRAPPED IN TRY / CATCH)
 // ============================================================================
 
 function getStorage(key, defaultValue = null) {
+  let raw;
   try {
-    const raw = localStorage.getItem(key);
+    raw = localStorage.getItem(key);
     if (raw === null || raw === undefined) return defaultValue;
     return JSON.parse(raw);
   } catch (err) {
+    if (key === 'autisense_theme' && (err instanceof SyntaxError) &&
+        (raw === 'twilight' || raw === 'daylight')) return raw;
     console.warn(`[AutiSense Storage] Error reading key "${key}":`, err);
     return defaultValue;
   }
@@ -38,6 +45,7 @@ function setStorage(key, value) {
     return true;
   } catch (err) {
     console.warn(`[AutiSense Storage] Error writing key "${key}":`, err);
+    showStorageWarning();
     return false;
   }
 }
@@ -48,19 +56,55 @@ function removeStorage(key) {
     return true;
   } catch (err) {
     console.warn(`[AutiSense Storage] Error removing key "${key}":`, err);
+    showStorageWarning();
     return false;
+  }
+}
+
+function hasStorageKey(key) {
+  try {
+    return localStorage.getItem(key) !== null;
+  } catch (err) {
+    console.warn(`[AutiSense Storage] Error checking key "${key}":`, err);
+    showStorageWarning();
+    return null;
   }
 }
 
 function clearAllAutiSenseData() {
   try {
-    Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
-    localStorage.removeItem('autisense_theme');
     sessionStorage.removeItem('autisense_demo');
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('autisense_')) localStorage.removeItem(key);
+    }
     return true;
   } catch (err) {
     console.warn('[AutiSense Storage] Error clearing data:', err);
+    showStorageWarning();
     return false;
+  }
+}
+
+function showStorageWarning() {
+  if (!document.body || document.getElementById('storage-warning-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'storage-warning-banner';
+  banner.className = 'demo-mode-ribbon';
+  banner.setAttribute('role', 'alert');
+  banner.setAttribute('aria-live', 'assertive');
+  banner.textContent = STORAGE_WARNING;
+  document.body.insertBefore(banner, document.body.firstChild);
+}
+
+function requestPersistentStorage() {
+  if (!navigator.storage || typeof navigator.storage.persist !== 'function') return;
+  try {
+    navigator.storage.persist().catch(err => {
+      console.warn('[AutiSense Storage] Could not request persistent storage:', err);
+    });
+  } catch (err) {
+    console.warn('[AutiSense Storage] Could not request persistent storage:', err);
   }
 }
 
@@ -83,6 +127,16 @@ function getChildren() {
 
 function setChildren(childrenList) {
   return setStorage(STORAGE_KEYS.CHILDREN, childrenList);
+}
+
+function setActiveChild(childOrId) {
+  if (typeof childOrId === 'string') {
+    const match = getChildren().find(c => c.id === childOrId);
+    return match && setStorage(STORAGE_KEYS.ACTIVE_CHILD, match.id) ? match : null;
+  }
+  if (childOrId && typeof childOrId === 'object' &&
+      childOrId.id && setStorage(STORAGE_KEYS.ACTIVE_CHILD, childOrId.id)) return childOrId;
+  return null;
 }
 
 function getActiveChild() {
@@ -113,24 +167,25 @@ function getActiveChild() {
   return children[0];
 }
 
-function setActiveChild(childOrId) {
-  if (typeof childOrId === 'string') {
-    const match = getChildren().find(c => c.id === childOrId);
-    if (match) {
-      setStorage(STORAGE_KEYS.ACTIVE_CHILD, match);
-      return match;
-    }
-  } else if (childOrId && typeof childOrId === 'object') {
-    setStorage(STORAGE_KEYS.ACTIVE_CHILD, childOrId);
-    return childOrId;
-  }
-  return null;
-}
-
 // ============================================================================
 // 3. ACTIVITY LOGGING & RETRIEVAL
 // ({ type: 'mood'|'routine'|'aac', value, childId, timestamp })
 // ============================================================================
+
+function startOfLocalDate(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+// Retain activity from today and the previous 89 local calendar dates.
+function pruneActivityByDate(activities) {
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - 89);
+  const cutoffTime = cutoff.getTime();
+  return activities.filter(item =>
+    item && Number.isFinite(item.timestamp) && startOfLocalDate(new Date(item.timestamp)) >= cutoffTime
+  );
+}
 
 function logActivity(type, value, childId = null) {
   try {
@@ -146,14 +201,10 @@ function logActivity(type, value, childId = null) {
     };
 
     const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
-    const list = Array.isArray(activities) ? activities : [];
+    const list = pruneActivityByDate(Array.isArray(activities) ? activities : []);
     list.unshift(activityItem);
 
-    // Keep the most recent 150 items to ensure fast browser performance
-    if (list.length > 150) list.length = 150;
-
-    setStorage(STORAGE_KEYS.ACTIVITY, list);
-    return activityItem;
+    return setStorage(STORAGE_KEYS.ACTIVITY, list) ? activityItem : null;
   } catch (err) {
     console.warn('[AutiSense Activity] Error logging activity:', err);
     return null;
@@ -163,8 +214,38 @@ function logActivity(type, value, childId = null) {
 function getActivities(filterChildId = null) {
   const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
   if (!Array.isArray(activities)) return [];
-  if (!filterChildId) return activities;
-  return activities.filter(a => a.childId === filterChildId);
+  const recent = pruneActivityByDate(activities);
+  if (recent.length !== activities.length) setStorage(STORAGE_KEYS.ACTIVITY, recent);
+  if (!filterChildId) return recent;
+  return recent.filter(a => a.childId === filterChildId);
+}
+
+function getRoutine(childId) {
+  const routines = getStorage(STORAGE_KEYS.ROUTINES, {});
+  return routines && Array.isArray(routines[childId]) ? routines[childId] : [];
+}
+
+function saveRoutine(childId, tasks) {
+  const saved = getStorage(STORAGE_KEYS.ROUTINES, {});
+  const routines = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  routines[childId] = tasks;
+  return setStorage(STORAGE_KEYS.ROUTINES, routines);
+}
+
+function ensureDefaultRoutine(childId) {
+  const routines = getStorage(STORAGE_KEYS.ROUTINES, {});
+  if (routines && Array.isArray(routines[childId])) return true;
+  const starters = [
+    { title: 'Get dressed', icon: '👕', time: '07:30' },
+    { title: 'Eat breakfast', icon: '🥣', time: '08:00' },
+    { title: 'Pack my bag', icon: '🎒', time: '08:30' },
+    { title: 'Take a calm break', icon: '🛋️', time: '' }
+  ].map((task, order) => ({
+    id: `task_${childId}_${order + 1}`,
+    ...task,
+    order
+  }));
+  return saveRoutine(childId, starters);
 }
 
 // ============================================================================
@@ -179,7 +260,9 @@ const soundState = {
 };
 
 function loadSoundSettings() {
+  migrateLegacySoundSettings();
   const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return soundState;
   if (typeof settings.soundEnabled === 'boolean') {
     soundState.soundEnabled = settings.soundEnabled;
   }
@@ -193,16 +276,67 @@ function loadSoundSettings() {
 }
 
 function saveSoundSettings() {
-  const settings = getStorage(STORAGE_KEYS.SETTINGS, {}) || {};
+  const saved = getStorage(STORAGE_KEYS.SETTINGS, {});
+  const settings = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   settings.soundEnabled = soundState.soundEnabled;
   settings.soundVolume = soundState.soundVolume;
   settings.speechVolume = soundState.speechVolume;
-  setStorage(STORAGE_KEYS.SETTINGS, settings);
+  return setStorage(STORAGE_KEYS.SETTINGS, settings);
+}
+
+function updateSoundSettings(patch) {
+  const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return false;
+  Object.assign(settings, patch);
+  const saved = setStorage(STORAGE_KEYS.SETTINGS, settings);
+  if (saved) {
+    if (typeof settings.soundEnabled === 'boolean') soundState.soundEnabled = settings.soundEnabled;
+    if (typeof settings.soundVolume === 'number') soundState.soundVolume = settings.soundVolume;
+    if (typeof settings.speechVolume === 'number') soundState.speechVolume = settings.speechVolume;
+  }
+  return saved;
+}
+
+function migrateLegacySoundSettings() {
+  try {
+    const legacy = {
+      enabled: localStorage.getItem('autisense_sound_enabled'),
+      volume: localStorage.getItem('autisense_sound_volume'),
+      speechVolume: localStorage.getItem('autisense_speech_volume')
+    };
+    const anyLegacy = Object.values(legacy).some(value => value !== null);
+    if (!anyLegacy) return;
+
+    const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return;
+    if (typeof settings.soundEnabled !== 'boolean' && legacy.enabled !== null) {
+      settings.soundEnabled = legacy.enabled === 'true';
+    }
+    const volume = Number(legacy.volume);
+    if (typeof settings.soundVolume !== 'number' && legacy.volume !== null &&
+        Number.isFinite(volume) && volume >= 0 && volume <= 1) settings.soundVolume = volume;
+    const speechVolume = Number(legacy.speechVolume);
+    if (typeof settings.speechVolume !== 'number' && legacy.speechVolume !== null &&
+        Number.isFinite(speechVolume) && speechVolume >= 0 && speechVolume <= 1) {
+      settings.speechVolume = speechVolume;
+    }
+    if (setStorage(STORAGE_KEYS.SETTINGS, settings)) {
+      ['autisense_sound_enabled', 'autisense_sound_volume', 'autisense_speech_volume']
+        .forEach(key => localStorage.removeItem(key));
+    }
+  } catch (err) {
+    console.warn('[AutiSense Storage] Could not migrate legacy sound settings:', err);
+    showStorageWarning();
+  }
 }
 
 function toggleSharedSound() {
+  const previous = soundState.soundEnabled;
   soundState.soundEnabled = !soundState.soundEnabled;
-  saveSoundSettings();
+  if (!saveSoundSettings()) {
+    soundState.soundEnabled = previous;
+    return previous;
+  }
   if (soundState.soundEnabled) {
     playGentleSharedChime(520, 0.15);
   }
@@ -210,13 +344,19 @@ function toggleSharedSound() {
 }
 
 function setSharedSoundVolume(vol) {
+  const previous = soundState.soundVolume;
   soundState.soundVolume = Math.max(0, Math.min(1, parseFloat(vol) || 0));
-  saveSoundSettings();
+  const saved = saveSoundSettings();
+  if (!saved) soundState.soundVolume = previous;
+  return saved;
 }
 
 function setSharedSpeechVolume(vol) {
+  const previous = soundState.speechVolume;
   soundState.speechVolume = Math.max(0, Math.min(1, parseFloat(vol) || 0));
-  saveSoundSettings();
+  const saved = saveSoundSettings();
+  if (!saved) soundState.speechVolume = previous;
+  return saved;
 }
 
 function playGentleSharedChime(freq = 440, duration = 0.2) {
@@ -248,7 +388,7 @@ function playGentleSharedChime(freq = 440, duration = 0.2) {
     osc.start();
     osc.stop(soundState.audioCtx.currentTime + duration + 0.05);
   } catch (e) {
-    // Audio autostart rules may suppress until interaction
+    console.warn('[AutiSense Audio] Could not play sound:', e);
   }
 }
 
@@ -294,6 +434,7 @@ function checkIsDemo() {
     }
     return sessionStorage.getItem('autisense_demo') === '1';
   } catch (err) {
+    console.warn('[AutiSense Storage] Could not read demo state:', err);
     return false;
   }
 }
@@ -346,6 +487,7 @@ function seedSampleDemoDataIfMissing() {
     setChildren(children);
     setActiveChild(children[0]);
   }
+  children.forEach(child => ensureDefaultRoutine(child.id));
 
   // 3. Contacts
   let contacts = getStorage(STORAGE_KEYS.CONTACTS, null);
@@ -399,22 +541,6 @@ function seedSampleDemoDataIfMissing() {
           intervention: 'Moved to low-sensory annex with dim warm lighting.',
           outcome: 'Successfully resumed reading activity.'
         }
-      ],
-      appointments: [
-        {
-          id: 'a1',
-          title: 'Speech & Language Therapy',
-          time: 'Tomorrow at 03:30 PM',
-          details: 'With Sarah • Speech room 2',
-          status: 'Confirmed'
-        },
-        {
-          id: 'a2',
-          title: 'Occupational Therapy (Sensory Gym)',
-          time: 'Friday at 10:00 AM',
-          details: 'Clinic Annex • Balance & motor calm',
-          status: 'Confirmed'
-        }
       ]
     };
     setStorage(STORAGE_KEYS.WELLBEING, wellbeing);
@@ -451,6 +577,122 @@ function seedSampleDemoDataIfMissing() {
   }
 }
 
+function formatLocalDateValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function migrateLegacyAppointments() {
+  const existing = getStorage(STORAGE_KEYS.APPOINTMENTS, null);
+  const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, null);
+  if (!wellbeing || !Array.isArray(wellbeing.appointments)) return true;
+
+  if (existing === null) {
+    const migrated = wellbeing.appointments.map(entry => {
+      const appointment = entry && typeof entry === 'object' ? entry : {};
+      const legacyTime = String(appointment.time || '');
+      const timeMatch = legacyTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      let date = new Date();
+      const dayMatch = legacyTime.match(/\b(today|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i);
+      if (dayMatch) {
+        const namedDay = dayMatch[1].toLowerCase();
+        if (namedDay === 'tomorrow') {
+          date.setDate(date.getDate() + 1);
+        } else if (namedDay !== 'today') {
+          const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+          let offset = (weekdays.indexOf(namedDay) - date.getDay() + 7) % 7;
+          if (offset === 0) offset = 7;
+          date.setDate(date.getDate() + offset);
+        }
+      } else {
+        date.setDate(date.getDate() + 1);
+      }
+
+      let time = '09:00';
+      if (timeMatch) {
+        let hours = Number(timeMatch[1]);
+        const minutes = Number(timeMatch[2]);
+        if (timeMatch[3]) {
+          const meridiem = timeMatch[3].toUpperCase();
+          hours = (hours % 12) + (meridiem === 'PM' ? 12 : 0);
+        }
+        if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+          time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        }
+      }
+
+      const notes = [legacyTime, appointment.details].filter(Boolean).join('\n');
+      return {
+        id: appointment.id || `appointment_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        title: String(appointment.title || 'Imported appointment'),
+        date: formatLocalDateValue(date),
+        time,
+        duration: 1,
+        location: '',
+        notes,
+        reminder: 'none',
+        repeat: 'none',
+        firedReminderDates: []
+      };
+    });
+
+    if (!setStorage(STORAGE_KEYS.APPOINTMENTS, migrated)) return false;
+  }
+
+  delete wellbeing.appointments;
+  return setStorage(STORAGE_KEYS.WELLBEING, wellbeing);
+}
+
+function seedDemoAppointmentsIfMissing() {
+  if (getStorage(STORAGE_KEYS.APPOINTMENTS, null) !== null) return;
+  const makeDate = offset => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return formatLocalDateValue(date);
+  };
+  const appointments = [
+    {
+      id: 'demo_appointment_speech',
+      title: 'Speech and language visit',
+      date: makeDate(1),
+      time: '15:30',
+      duration: 1,
+      location: 'Speech room 2',
+      notes: 'A fictional sample appointment for the AutiSense demo.',
+      reminder: '10',
+      repeat: 'none',
+      firedReminderDates: []
+    },
+    {
+      id: 'demo_appointment_occupational',
+      title: 'Occupational therapy',
+      date: makeDate(3),
+      time: '10:00',
+      duration: 1,
+      location: 'Clinic annex',
+      notes: 'A fictional sample appointment for the AutiSense demo.',
+      reminder: '60',
+      repeat: 'weekly',
+      firedReminderDates: []
+    },
+    {
+      id: 'demo_appointment_past',
+      title: 'Family check-in',
+      date: makeDate(-2),
+      time: '09:00',
+      duration: 1,
+      location: 'Home',
+      notes: 'A fictional past appointment for the AutiSense demo.',
+      reminder: 'none',
+      repeat: 'none',
+      firedReminderDates: []
+    }
+  ];
+  setStorage(STORAGE_KEYS.APPOINTMENTS, appointments);
+}
+
 function renderDemoRibbonIfActive() {
   if (!checkIsDemo()) return;
   if (document.getElementById('autisense-demo-ribbon')) return;
@@ -480,8 +722,16 @@ function enforceAuthGuard() {
 
   if (!isProtectedPage) return;
 
-  const hasDemo = checkIsDemo();
-  const hasAccount = !!localStorage.getItem('autisense_account');
+  let hasDemo = false;
+  let hasAccount = false;
+  try {
+    hasDemo = checkIsDemo();
+    hasAccount = !!localStorage.getItem('autisense_account');
+  } catch (err) {
+    console.warn('[AutiSense Guard] Browser storage is unavailable; treating the user as logged out.', err);
+    window.location.replace('index.html?storage=blocked');
+    return;
+  }
 
   if (!hasAccount && !hasDemo) {
     console.warn('[AutiSense Guard] No autisense_account and no demo=1. Redirecting to index.html.');
@@ -495,7 +745,7 @@ function enforceAuthGuard() {
 
 function initSensoryTheme() {
   try {
-    const savedTheme = localStorage.getItem('autisense_theme');
+    const savedTheme = getStorage('autisense_theme', null);
     if (savedTheme === 'twilight') {
       document.body.classList.add('theme-twilight');
     }
@@ -505,12 +755,27 @@ function initSensoryTheme() {
 // Run shared initialization automatically on DOM load
 window.addEventListener('DOMContentLoaded', () => {
   initSensoryTheme();
+  requestPersistentStorage();
+  if (new URLSearchParams(window.location.search).get('storage') === 'blocked') showStorageWarning();
+  if (localStorageIsBlocked()) showStorageWarning();
   loadSoundSettings();
+  migrateLegacyAppointments();
 
   if (checkIsDemo()) {
     seedSampleDemoDataIfMissing();
+    seedDemoAppointmentsIfMissing();
     renderDemoRibbonIfActive();
   }
 
   enforceAuthGuard();
 });
+
+function localStorageIsBlocked() {
+  try {
+    localStorage.getItem('autisense_account');
+    return false;
+  } catch (err) {
+    console.warn('[AutiSense Storage] Browser storage is unavailable:', err);
+    return true;
+  }
+}

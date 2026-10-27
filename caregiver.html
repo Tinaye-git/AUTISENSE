@@ -9,14 +9,6 @@
       content="PIN-protected caregiver control hub for AutiSense. Monitor activity, edit visual routines, manage contacts, and log wellbeing notes."
     />
 
-    <!-- Sensory-friendly Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-
     <link rel="stylesheet" href="shared.css" />
 
     <script>
@@ -37,7 +29,8 @@
             window.location.replace("index.html");
           }
         } catch (e) {
-          // Guard fallback: do not block pages if storage is unavailable.
+          console.error("[AutiSense Guard] Browser storage is unavailable; treating the user as logged out.", e);
+          window.location.replace("index.html?storage=blocked");
         }
       })();
     </script>
@@ -630,6 +623,12 @@
         gap: 6px;
       }
 
+      .appointment-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+      }
+
       .hub-label {
         font-family: "Lexend", sans-serif;
         font-size: 0.9rem;
@@ -936,6 +935,25 @@
           </div>
         </div>
 
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Upcoming</h2>
+              <p style="font-size: 0.9rem; color: var(--text-muted)">
+                Today, tomorrow, and this week.
+              </p>
+            </div>
+            <button type="button" class="btn-child-view-pill" id="enable-notifications">
+              Turn on notifications
+            </button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted)">
+            Notifications only appear while AutiSense is open. For reminders when the app is closed, use the calendar buttons.
+          </p>
+          <p id="notification-feedback" aria-live="polite" style="font-size: 0.85rem; color: var(--text-muted)"></p>
+          <div id="upcoming-appointments" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
         <!-- Real-Time Hardware Telemetry (Simulated Demo Cards) -->
         <div class="hub-card">
           <div class="hub-card-header">
@@ -1110,78 +1128,28 @@
             </button>
           </div>
 
-          <div
-            style="display: flex; flex-direction: column; gap: 12px"
-            id="routine-editor-list"
-          >
-            <div class="routine-edit-item">
-              <div style="display: flex; align-items: center; gap: 12px">
-                <span style="font-size: 1.4rem">👕</span>
-                <div>
-                  <strong>Put on Clothes</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">
-                    Morning Routine &bull; First step
-                  </div>
-                </div>
-              </div>
-              <span
-                class="hub-tag"
-                style="background: var(--sage-100); color: var(--sage-800)"
-                >Active in child view</span
-              >
+          <form id="routine-task-form" class="hub-form-group" novalidate>
+            <label class="hub-label" for="routine-task-title">Task title (up to 40 characters)</label>
+            <input id="routine-task-title" class="hub-input" maxlength="40" required>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <label class="hub-label" for="routine-task-icon">Icon</label>
+              <select id="routine-task-icon" class="hub-select">
+                <option>⭐</option><option>👕</option><option>🥣</option><option>🎒</option><option>🛋️</option><option>🚌</option><option>🎨</option><option>🥪</option>
+              </select>
+              <label class="hub-label" for="routine-task-time">Time (optional)</label>
+              <input id="routine-task-time" class="hub-input" type="time">
             </div>
-
-            <div class="routine-edit-item">
-              <div style="display: flex; align-items: center; gap: 12px">
-                <span style="font-size: 1.4rem">🥣</span>
-                <div>
-                  <strong>Eat Breakfast</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">
-                    Morning Routine &bull; Second step
-                  </div>
-                </div>
-              </div>
-              <span
-                class="hub-tag"
-                style="background: var(--sage-100); color: var(--sage-800)"
-                >Active in child view</span
-              >
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn-child-view-pill" id="routine-task-save">Add task</button>
+              <button type="button" class="btn-lock-pill" id="routine-task-cancel" hidden>Cancel edit</button>
             </div>
-
-            <div class="routine-edit-item">
-              <div style="display: flex; align-items: center; gap: 12px">
-                <span style="font-size: 1.4rem">🎒</span>
-                <div>
-                  <strong>Pack Sensory Backpack</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">
-                    Morning Routine &bull; School prep
-                  </div>
-                </div>
-              </div>
-              <span
-                class="hub-tag"
-                style="background: var(--sage-100); color: var(--sage-800)"
-                >Active in child view</span
-              >
-            </div>
-
-            <div class="routine-edit-item">
-              <div style="display: flex; align-items: center; gap: 12px">
-                <span style="font-size: 1.4rem">🛋️</span>
-                <div>
-                  <strong>Sensory Calm Break</strong>
-                  <div style="font-size: 0.8rem; color: var(--text-muted)">
-                    Midday &bull; Deep breathing &amp; quiet zone
-                  </div>
-                </div>
-              </div>
-              <span
-                class="hub-tag"
-                style="background: var(--sage-100); color: var(--sage-800)"
-                >Active in child view</span
-              >
-            </div>
-          </div>
+            <p id="routine-task-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+          </form>
+          <button type="button" class="btn-lock-pill" id="download-weekly-routine">
+            Download weekly routine to calendar (.ics)
+          </button>
+          <p id="routine-calendar-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+          <div style="display:flex;flex-direction:column;gap:12px" id="routine-editor-list"></div>
         </div>
       </section>
 
@@ -1244,19 +1212,71 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Upcoming Therapy &amp; Appointments</h2>
+              <h2>Appointments</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
-                Scheduled sensory gym, speech therapy, and clinical visits.
+                Add and manage appointments in your device's local time zone.
               </p>
             </div>
           </div>
 
-          <div
-            style="display: flex; flex-direction: column; gap: 12px"
-            id="appointments-container"
-          >
-            <!-- Populated from autisense_wellbeing -->
-          </div>
+          <form id="appointment-form" class="hub-form-group" novalidate>
+            <input id="appointment-id" type="hidden">
+            <div class="appointment-form-grid">
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-title">Title</label>
+                <input class="hub-input" id="appointment-title" maxlength="100" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-date">Date</label>
+                <input class="hub-input" id="appointment-date" type="date" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-time">Start time</label>
+                <input class="hub-input" id="appointment-time" type="time" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-duration">Duration (hours)</label>
+                <input class="hub-input" id="appointment-duration" type="number" min="0.25" max="24" step="0.25" value="1">
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-location">Location</label>
+                <input class="hub-input" id="appointment-location" maxlength="160">
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-reminder">Reminder</label>
+                <select class="hub-select" id="appointment-reminder">
+                  <option value="none">None</option>
+                  <option value="10">10 minutes before</option>
+                  <option value="60">1 hour before</option>
+                  <option value="1440">1 day before</option>
+                </select>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="appointment-repeat">Repeat</label>
+                <select class="hub-select" id="appointment-repeat">
+                  <option value="none">None</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+            </div>
+            <div class="hub-form-group">
+              <label class="hub-label" for="appointment-notes">Notes</label>
+              <textarea class="hub-textarea" id="appointment-notes" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn-child-view-pill" id="appointment-save">Add appointment</button>
+              <button type="button" class="btn-lock-pill" id="appointment-cancel" hidden>Cancel edit</button>
+            </div>
+            <p id="appointment-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+          </form>
+          <p style="font-size: 0.85rem; color: var(--text-muted)">
+            Google's link uses your calendar's default reminder. The .ics file includes the reminder you chose.
+          </p>
+          <h3 style="margin-top:18px">Scheduled</h3>
+          <div id="appointments-container" style="display:flex;flex-direction:column;gap:12px"></div>
+          <h3 style="margin-top:24px">Past</h3>
+          <div id="appointments-past-container" style="display:flex;flex-direction:column;gap:12px"></div>
         </div>
       </section>
 
@@ -1285,30 +1305,112 @@
             </div>
           </div>
 
-          <!-- Change 4-digit PIN -->
           <div
             class="hub-form-group"
             style="padding-top: 14px; border-top: 1px solid var(--card-border)"
           >
-            <label class="hub-label">Change Caregiver 4-Digit PIN</label>
-            <div style="display: flex; gap: 10px; max-width: 320px">
+            <label class="hub-label">Child View Defaults</label>
+            <p style="font-size: 0.85rem; color: var(--text-muted)">
+              Automatic choices follow the active child profile. You can change
+              each choice here.
+            </p>
+            <label class="hub-label" for="child-age-layout">Home card layout</label>
+            <select
+              class="hub-select"
+              id="child-age-layout"
+              onchange="saveChildViewPreference('childAgeLayout', this.value === 'auto' ? null : this.value)"
+            >
+              <option value="auto">Automatic (profile age)</option>
+              <option value="3-5">Younger child (3-5)</option>
+              <option value="6-9">Standard (6-9)</option>
+              <option value="10-17">Teen (10-17)</option>
+            </select>
+
+            <label class="hub-label" for="child-communication-order"
+              >Communication Board position</label
+            >
+            <select
+              class="hub-select"
+              id="child-communication-order"
+              onchange="saveChildViewPreference('communicationBoardFirst', this.value === 'auto' ? null : this.value)"
+            >
+              <option value="auto">Automatic (communication profile)</option>
+              <option value="first">Show first</option>
+              <option value="normal">Use standard position</option>
+            </select>
+
+            <label class="hub-label" for="child-sound-volume"
+              >Starting sound effects volume</label
+            >
+            <div style="display: flex; align-items: center; gap: 10px; max-width: 420px">
               <input
-                type="password"
-                maxlength="4"
-                class="hub-input"
-                id="new-pin-input"
-                placeholder="New 4-digit PIN"
+                type="range"
+                id="child-sound-volume"
+                min="0"
+                max="1"
+                step="0.05"
+                style="flex: 1"
+                aria-label="Child view sound effects volume"
+                oninput="saveChildSoundVolume(this.value)"
               />
+              <span id="child-sound-volume-value" style="min-width: 42px"></span>
               <button
                 type="button"
-                class="btn-child-view-pill"
-                onclick="changePin()"
+                class="btn-lock-pill"
+                onclick="resetChildSoundVolume()"
               >
-                Save
+                Auto
+              </button>
+            </div>
+
+            <label class="hub-label" for="child-motion-level">Motion level</label>
+            <select
+              class="hub-select"
+              id="child-motion-level"
+              onchange="saveChildViewPreference('childMotionLevel', this.value === 'auto' ? null : this.value)"
+            >
+              <option value="auto">Automatic (sensory preferences)</option>
+              <option value="reduced">Reduced motion</option>
+              <option value="normal">Normal motion</option>
+            </select>
+
+            <label class="hub-label" for="child-speech-language"
+              >Speech language</label
+            >
+            <select
+              class="hub-select"
+              id="child-speech-language"
+              onchange="saveChildViewPreference('childSpeechLanguage', this.value === 'auto' ? null : this.value)"
+            >
+              <option value="auto">Automatic (account language)</option>
+              <option value="en-IN">English</option>
+              <option value="hi-IN">Hindi</option>
+            </select>
+            <p
+              id="child-settings-feedback"
+              aria-live="polite"
+              style="font-size: 0.85rem; color: var(--text-muted)"
+            ></p>
+          </div>
+
+          <!-- PIN access -->
+          <div
+            class="hub-form-group"
+            style="padding-top: 14px; border-top: 1px solid var(--card-border)"
+          >
+            <label class="hub-label">Caregiver PIN</label>
+            <p style="font-size:0.85rem;color:var(--text-muted)">This PIN keeps the grown-up area private on this device. It is not strong security.</p>
+            <div style="display:flex;gap:10px;max-width:420px;flex-wrap:wrap">
+              <button
+                type="button"
+                class="btn-lock-pill"
+                onclick="beginPinChange()"
+              >
+                Change PIN
               </button>
             </div>
             <span style="font-size: 0.8rem; color: var(--text-subtle)"
-              >Stored securely with salted SHA-256 Web Crypto hashing.</span
+              >The PIN is stored on this device using a salted hash.</span
             >
           </div>
 
@@ -1394,6 +1496,11 @@
         </div>
 
         <div class="pin-feedback" id="pin-feedback" role="alert"></div>
+        <div id="pin-password-recovery" hidden style="width:100%">
+          <label for="pin-account-password">Account password</label>
+          <input id="pin-account-password" class="hub-input" type="password" autocomplete="current-password">
+          <button type="button" class="btn-child-view-pill" onclick="verifyPasswordForPinReset()">Verify password</button>
+        </div>
 
         <!-- Accessible keypad -->
         <div class="pin-keypad">
@@ -1486,6 +1593,7 @@
         </div>
 
         <div style="display: flex; gap: 16px; margin-top: 4px">
+          <button type="button" class="btn-lock-pill" id="forgot-pin-button" onclick="showForgotPin()">Forgot PIN?</button>
           <a
             href="app.html"
             style="
@@ -1505,13 +1613,17 @@
       // PIN SECURITY & 2-MINUTE INACTIVITY AUTO-LOCK
       // ========================================================================
       let currentPinInput = "";
-      let isCreatingNewPin = false;
       let tempFirstPin = "";
       let autoLockTimer = null;
+      let isDashboardUnlocked = false;
+      let pinFlow = "unlock";
+      let pinFailures = 0;
+      let pinLockedUntil = 0;
       const INACTIVITY_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
 
       function resetInactivityTimer() {
         clearTimeout(autoLockTimer);
+        if (!isDashboardUnlocked) return;
         autoLockTimer = setTimeout(() => {
           lockDashboard();
         }, INACTIVITY_TIMEOUT_MS);
@@ -1531,25 +1643,31 @@
         const titleEl = document.getElementById("pin-title");
         const subEl = document.getElementById("pin-subtitle");
 
-        if (!pinData || !pinData.pinHash) {
-          // First entry: set a new PIN
-          isCreatingNewPin = true;
+        if (!pinData || !pinData.pinHash || !pinData.salt) {
+          pinFlow = "create";
           titleEl.textContent = "Set 4-Digit Caregiver PIN";
           subEl.textContent =
             "Choose a 4-digit PIN to keep the Caregiver Hub secure.";
         } else {
-          isCreatingNewPin = false;
+          pinFlow = "unlock";
           titleEl.textContent = "Caregiver PIN Required";
           subEl.textContent =
             "Enter your 4-digit PIN to access caregiver controls.";
         }
 
+        document.getElementById("forgot-pin-button").hidden = pinFlow !== "unlock";
+        document.getElementById("pin-password-recovery").hidden = true;
+        document.querySelector(".pin-keypad").hidden = false;
+        document.querySelector(".pin-dots-display").hidden = false;
         currentPinInput = "";
         updatePinDots();
         document.getElementById("pin-modal").classList.add("active");
       }
 
       function lockDashboard() {
+        isDashboardUnlocked = false;
+        stopAppointmentReminderChecks();
+        clearTimeout(autoLockTimer);
         document.getElementById("pin-modal").classList.add("active");
         currentPinInput = "";
         updatePinDots();
@@ -1558,9 +1676,11 @@
       }
 
       function unlockDashboard() {
+        isDashboardUnlocked = true;
         document.getElementById("pin-modal").classList.remove("active");
         resetInactivityTimer();
         renderAllCaregiverViews();
+        startAppointmentReminderChecks();
       }
 
       function updatePinDots() {
@@ -1597,7 +1717,15 @@
         const feedback = document.getElementById("pin-feedback");
         feedback.textContent = "";
 
-        if (isCreatingNewPin) {
+        if (pinLockedUntil > Date.now()) {
+          const seconds = Math.ceil((pinLockedUntil - Date.now()) / 1000);
+          feedback.textContent = `Please wait ${seconds} seconds before trying again.`;
+          currentPinInput = "";
+          updatePinDots();
+          return;
+        }
+
+        if (pinFlow === "create" || pinFlow === "set-new") {
           if (!tempFirstPin) {
             tempFirstPin = currentPinInput;
             currentPinInput = "";
@@ -1610,12 +1738,19 @@
           }
 
           if (currentPinInput === tempFirstPin) {
-            // Store salted hash
             const salt = generateRandomSalt(16);
             const pinHash = await hashStringWithSalt(tempFirstPin, salt);
-            setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
+            if (!setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt })) {
+              feedback.style.color = "#C95B67";
+              feedback.textContent = "We could not save this PIN. Please try again.";
+              tempFirstPin = "";
+              currentPinInput = "";
+              updatePinDots();
+              return;
+            }
             feedback.style.color = "var(--accent-primary)";
             feedback.textContent = "PIN successfully saved!";
+            tempFirstPin = "";
             setTimeout(unlockDashboard, 400);
           } else {
             feedback.style.color = "#C95B67";
@@ -1624,12 +1759,11 @@
             currentPinInput = "";
             updatePinDots();
             document.getElementById("pin-title").textContent =
-              "Set 4-Digit Caregiver PIN";
+              "Choose a new 4-Digit Caregiver PIN";
           }
           return;
         }
 
-        // Verifying existing PIN
         const stored = getStorage(STORAGE_KEYS.PIN_HASH, null);
         if (stored && stored.pinHash && stored.salt) {
           const computed = await hashStringWithSalt(
@@ -1637,23 +1771,89 @@
             stored.salt,
           );
           if (computed === stored.pinHash) {
-            unlockDashboard();
+            pinFailures = 0;
+            if (pinFlow === "change-current") {
+              pinFlow = "set-new";
+              tempFirstPin = "";
+              currentPinInput = "";
+              updatePinDots();
+              document.getElementById("pin-title").textContent = "Choose a new 4-Digit Caregiver PIN";
+              document.getElementById("pin-subtitle").textContent = "Enter a new PIN, then confirm it.";
+            } else {
+              unlockDashboard();
+            }
           } else {
-            feedback.style.color = "#C95B67";
-            feedback.textContent = "Incorrect PIN. Please try again.";
-            currentPinInput = "";
-            updatePinDots();
-          }
-        } else {
-          // Fallback demo PIN: 1234
-          if (currentPinInput === "1234") {
-            unlockDashboard();
-          } else {
-            feedback.textContent = "Incorrect PIN. Try 1234 for demo.";
-            currentPinInput = "";
-            updatePinDots();
+            recordIncorrectPin(feedback);
           }
         }
+      }
+
+      function recordIncorrectPin(feedback) {
+        pinFailures += 1;
+        currentPinInput = "";
+        updatePinDots();
+        feedback.style.color = "#C95B67";
+        if (pinFailures >= 5) {
+          pinFailures = 0;
+          pinLockedUntil = Date.now() + 30000;
+          feedback.textContent = "Too many incorrect PIN attempts. Please wait 30 seconds before trying again.";
+          setTimeout(() => {
+            if (pinLockedUntil <= Date.now()) feedback.textContent = "You can try your PIN again now.";
+          }, 30000);
+        } else {
+          feedback.textContent = `That PIN did not match. Please try again (${5 - pinFailures} attempts before a short pause).`;
+        }
+      }
+
+      function beginPinChange() {
+        pinFlow = "change-current";
+        currentPinInput = "";
+        updatePinDots();
+        document.getElementById("pin-title").textContent = "Enter your current PIN";
+        document.getElementById("pin-subtitle").textContent = "Verify your current PIN before choosing a new one.";
+        document.getElementById("pin-feedback").textContent = "";
+        document.getElementById("forgot-pin-button").hidden = true;
+        document.querySelector(".pin-keypad").hidden = false;
+        document.querySelector(".pin-dots-display").hidden = false;
+        document.getElementById("pin-modal").classList.add("active");
+      }
+
+      function showForgotPin() {
+        pinFlow = "forgot-password";
+        document.getElementById("pin-title").textContent = "Verify your account password";
+        document.getElementById("pin-subtitle").textContent = "Use the password for the account saved on this device to set a new PIN.";
+        document.getElementById("pin-feedback").textContent = "";
+        document.querySelector(".pin-keypad").hidden = true;
+        document.querySelector(".pin-dots-display").hidden = true;
+        document.getElementById("pin-password-recovery").hidden = false;
+        document.getElementById("pin-account-password").value = "";
+        document.getElementById("pin-account-password").focus();
+      }
+
+      async function verifyPasswordForPinReset() {
+        const passwordInput = document.getElementById("pin-account-password");
+        const account = getAccount();
+        if (!account || !account.salt || !account.passwordHash || !passwordInput.value) {
+          document.getElementById("pin-feedback").textContent = "Enter the account password saved on this device.";
+          return;
+        }
+        const computed = await hashStringWithSalt(passwordInput.value, account.salt);
+        if (computed !== account.passwordHash) {
+          document.getElementById("pin-feedback").textContent = "That password did not match. Please try again.";
+          passwordInput.value = "";
+          passwordInput.focus();
+          return;
+        }
+        pinFlow = "set-new";
+        tempFirstPin = "";
+        currentPinInput = "";
+        updatePinDots();
+        document.getElementById("pin-password-recovery").hidden = true;
+        document.querySelector(".pin-keypad").hidden = false;
+        document.querySelector(".pin-dots-display").hidden = false;
+        document.getElementById("pin-title").textContent = "Choose a new 4-Digit Caregiver PIN";
+        document.getElementById("pin-subtitle").textContent = "Enter a new PIN, then confirm it.";
+        document.getElementById("pin-feedback").textContent = "";
       }
 
       // ========================================================================
@@ -1681,9 +1881,576 @@
       function renderAllCaregiverViews() {
         renderChildHero();
         renderActivityFeeds();
+        renderRoutineEditor();
         renderContacts();
         renderWellbeing();
         renderSettingsTab();
+      }
+
+      let editingAppointmentId = null;
+      let reminderCheckTimer = null;
+      const inMemoryFiredReminders = new Set();
+
+      function getAppointments() {
+        const appointments = getStorage(STORAGE_KEYS.APPOINTMENTS, []);
+        return Array.isArray(appointments) ? appointments : [];
+      }
+
+      function appointmentStart(appointment) {
+        if (!appointment.date || !appointment.time) return null;
+        const start = new Date(`${appointment.date}T${appointment.time}:00`);
+        return Number.isNaN(start.getTime()) ? null : start;
+      }
+
+      function appointmentEnd(appointment, start = appointmentStart(appointment)) {
+        if (!start) return null;
+        const duration = Number(appointment.duration) || 1;
+        const end = new Date(start);
+        end.setMinutes(end.getMinutes() + duration * 60);
+        return end;
+      }
+
+      function appointmentRepeats(appointment) {
+        return appointment.repeat === "weekly" || appointment.repeat === "monthly";
+      }
+
+      function advanceAppointmentStart(start, repeat, anchorDay = start.getDate()) {
+        const next = new Date(start);
+        if (repeat === "weekly") {
+          next.setDate(next.getDate() + 7);
+        } else if (repeat === "monthly") {
+          next.setDate(1);
+          next.setMonth(next.getMonth() + 1);
+          const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+          next.setDate(Math.min(anchorDay, lastDay));
+        }
+        return next;
+      }
+
+      function nextAppointmentOccurrence(appointment, after = new Date()) {
+        let start = appointmentStart(appointment);
+        if (!start) return null;
+        const anchorDay = start.getDate();
+        let end = appointmentEnd(appointment, start);
+        let iterations = 0;
+        while (end <= after && appointmentRepeats(appointment) && iterations < 5000) {
+          start = advanceAppointmentStart(start, appointment.repeat, anchorDay);
+          end = appointmentEnd(appointment, start);
+          iterations += 1;
+        }
+        if (end <= after) return null;
+        return { start, end };
+      }
+
+      function appointmentOccurrencesInRange(appointment, from, to) {
+        let start = appointmentStart(appointment);
+        if (!start) return [];
+        const anchorDay = start.getDate();
+        let end = appointmentEnd(appointment, start);
+        let iterations = 0;
+        while (end < from && appointmentRepeats(appointment) && iterations < 5000) {
+          start = advanceAppointmentStart(start, appointment.repeat, anchorDay);
+          end = appointmentEnd(appointment, start);
+          iterations += 1;
+        }
+        const occurrences = [];
+        while (start <= to && end >= from && occurrences.length < 20) {
+          occurrences.push({ start: new Date(start), end: new Date(end) });
+          if (!appointmentRepeats(appointment)) break;
+          start = advanceAppointmentStart(start, appointment.repeat, anchorDay);
+          end = appointmentEnd(appointment, start);
+        }
+        return occurrences;
+      }
+
+      function localCalendarDateTime(date) {
+        const datePart = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
+        const timePart = `${String(date.getHours()).padStart(2, "0")}${String(date.getMinutes()).padStart(2, "0")}00`;
+        return `${datePart}T${timePart}`;
+      }
+
+      function escapeIcsText(value) {
+        return String(value || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\r\n|\r|\n/g, "\\n")
+          .replace(/,/g, "\\,")
+          .replace(/;/g, "\\;");
+      }
+
+      function foldIcsLine(line) {
+        const folded = [];
+        let current = "";
+        let byteLength = 0;
+        for (const character of line) {
+          const characterBytes = new TextEncoder().encode(character).length;
+          if (byteLength + characterBytes > 73 && current) {
+            folded.push(current);
+            current = ` ${character}`;
+            byteLength = 1 + characterBytes;
+          } else {
+            current += character;
+            byteLength += characterBytes;
+          }
+        }
+        folded.push(current);
+        return folded;
+      }
+
+      function buildCalendarFile(events) {
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//AutiSense//Calendar Export//EN",
+          "CALSCALE:GREGORIAN"
+        ];
+        events.forEach(event => {
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${String(event.uid).replace(/[\r\n]/g, "")}`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;TZID=${timezone}:${localCalendarDateTime(event.start)}`,
+            `DTEND;TZID=${timezone}:${localCalendarDateTime(event.end)}`,
+            `SUMMARY:${escapeIcsText(event.title)}`,
+            `DESCRIPTION:${escapeIcsText(event.description)}`,
+            `LOCATION:${escapeIcsText(event.location)}`
+          );
+          if (event.repeat === "weekly") lines.push("RRULE:FREQ=WEEKLY");
+          if (event.repeat === "monthly") lines.push("RRULE:FREQ=MONTHLY");
+          if (event.reminderMinutes > 0) {
+            lines.push(
+              "BEGIN:VALARM",
+              "ACTION:DISPLAY",
+              `DESCRIPTION:${escapeIcsText(event.title)}`,
+              `TRIGGER:-PT${event.reminderMinutes}M`,
+              "END:VALARM"
+            );
+          }
+          lines.push("END:VEVENT");
+        });
+        lines.push("END:VCALENDAR");
+        return `${lines.flatMap(foldIcsLine).join("\r\n")}\r\n`;
+      }
+
+      function downloadCalendarFile(filename, content) {
+        const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function appointmentCalendarEvent(appointment) {
+        const start = appointmentStart(appointment);
+        if (!start) return null;
+        return {
+          uid: `${appointment.id}@autisense.local`,
+          start,
+          end: appointmentEnd(appointment, start),
+          title: appointment.title,
+          description: appointment.notes || "",
+          location: appointment.location || "",
+          repeat: appointment.repeat || "none",
+          reminderMinutes: Number(appointment.reminder) || 0
+        };
+      }
+
+      function addToGoogleCalendar(appointment) {
+        const event = appointmentCalendarEvent(appointment);
+        if (!event) return "";
+        const params = new URLSearchParams({
+          action: "TEMPLATE",
+          text: event.title,
+          dates: `${localCalendarDateTime(event.start)}/${localCalendarDateTime(event.end)}`,
+          ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          details: event.description,
+          location: event.location
+        });
+        if (event.repeat === "weekly") params.set("recur", "RRULE:FREQ=WEEKLY");
+        if (event.repeat === "monthly") params.set("recur", "RRULE:FREQ=MONTHLY");
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      }
+
+      function createAppointmentCard(appointment, occurrence, includeManage = true) {
+        const card = document.createElement("div");
+        card.className = "routine-edit-item";
+        const description = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = appointment.title;
+        const details = document.createElement("div");
+        details.style.cssText = "font-size:.85rem;color:var(--text-muted)";
+        details.textContent = `${occurrence.start.toLocaleString()} • ${appointment.location || "No location"}${appointment.repeat && appointment.repeat !== "none" ? ` • Repeats ${appointment.repeat}` : ""}`;
+        const notes = document.createElement("div");
+        notes.style.cssText = "font-size:.85rem;color:var(--text-muted);white-space:pre-wrap";
+        notes.textContent = appointment.notes || "";
+        description.append(title, details);
+        if (appointment.notes) description.append(notes);
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+        const googleLink = document.createElement("a");
+        googleLink.className = "btn-child-view-pill";
+        googleLink.href = addToGoogleCalendar(appointment);
+        googleLink.target = "_blank";
+        googleLink.rel = "noopener";
+        googleLink.textContent = "Add to Google Calendar";
+        const downloadButton = document.createElement("button");
+        downloadButton.type = "button";
+        downloadButton.className = "btn-lock-pill";
+        downloadButton.textContent = "Download .ics";
+        downloadButton.addEventListener("click", () => {
+          const event = appointmentCalendarEvent(appointment);
+          if (!event) return;
+          downloadCalendarFile(
+            `${appointment.title.replace(/[^a-z0-9_-]+/gi, "-") || "appointment"}.ics`,
+            buildCalendarFile([event])
+          );
+        });
+        actions.append(googleLink, downloadButton);
+        if (includeManage) {
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "btn-lock-pill";
+          editButton.textContent = "Edit";
+          editButton.addEventListener("click", () => editAppointment(appointment.id));
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "btn-lock-pill";
+          deleteButton.textContent = "Delete";
+          deleteButton.addEventListener("click", () => deleteAppointment(appointment.id));
+          actions.append(editButton, deleteButton);
+        }
+        card.append(description, actions);
+        return card;
+      }
+
+      function renderAppointmentViews() {
+        const appointments = getAppointments();
+        const now = new Date();
+        const upcomingContainer = document.getElementById("upcoming-appointments");
+        const scheduledContainer = document.getElementById("appointments-container");
+        const pastContainer = document.getElementById("appointments-past-container");
+        const windowEnd = new Date(now);
+        windowEnd.setDate(windowEnd.getDate() + 7);
+        const grouped = { today: [], tomorrow: [], week: [] };
+
+        appointments.forEach(appointment => {
+          appointmentOccurrencesInRange(appointment, now, windowEnd).forEach(occurrence => {
+            const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const occurrenceDay = new Date(occurrence.start.getFullYear(), occurrence.start.getMonth(), occurrence.start.getDate());
+            const dayOffset = Math.round((occurrenceDay - dayStart) / 86400000);
+            const key = dayOffset === 0 ? "today" : dayOffset === 1 ? "tomorrow" : "week";
+            grouped[key].push({ appointment, occurrence });
+          });
+        });
+
+        if (upcomingContainer) {
+          upcomingContainer.replaceChildren();
+          [["Today", grouped.today], ["Tomorrow", grouped.tomorrow], ["This week", grouped.week]].forEach(([label, items]) => {
+            const heading = document.createElement("h3");
+            heading.textContent = label;
+            upcomingContainer.append(heading);
+            if (!items.length) {
+              const empty = document.createElement("p");
+              empty.style.color = "var(--text-muted)";
+              empty.textContent = "Nothing scheduled.";
+              upcomingContainer.append(empty);
+            } else {
+              items.sort((a, b) => a.occurrence.start - b.occurrence.start)
+                .forEach(item => upcomingContainer.append(createAppointmentCard(item.appointment, item.occurrence, false)));
+            }
+          });
+        }
+
+        if (scheduledContainer) {
+          scheduledContainer.replaceChildren();
+          appointments
+            .map(appointment => ({ appointment, occurrence: nextAppointmentOccurrence(appointment, now) }))
+            .filter(item => item.occurrence)
+            .sort((a, b) => a.occurrence.start - b.occurrence.start)
+            .forEach(item => scheduledContainer.append(createAppointmentCard(item.appointment, item.occurrence)));
+          if (!scheduledContainer.childElementCount) scheduledContainer.textContent = "No scheduled appointments.";
+        }
+
+        if (pastContainer) {
+          pastContainer.replaceChildren();
+          const past = appointments
+            .filter(appointment => !appointmentRepeats(appointment))
+            .map(appointment => ({ appointment, start: appointmentStart(appointment) }))
+            .filter(item => item.start && appointmentEnd(item.appointment, item.start) <= now)
+            .sort((a, b) => b.start - a.start);
+          past.forEach(item => pastContainer.append(createAppointmentCard(item.appointment, { start: item.start, end: appointmentEnd(item.appointment, item.start) })));
+          if (!past.length) pastContainer.textContent = "No past appointments.";
+        }
+      }
+
+      function resetAppointmentForm() {
+        editingAppointmentId = null;
+        document.getElementById("appointment-form").reset();
+        document.getElementById("appointment-id").value = "";
+        document.getElementById("appointment-duration").value = "1";
+        document.getElementById("appointment-save").textContent = "Add appointment";
+        document.getElementById("appointment-cancel").hidden = true;
+      }
+
+      function editAppointment(id) {
+        const appointment = getAppointments().find(item => item.id === id);
+        if (!appointment) return;
+        editingAppointmentId = id;
+        document.getElementById("appointment-id").value = id;
+        document.getElementById("appointment-title").value = appointment.title || "";
+        document.getElementById("appointment-date").value = appointment.date || "";
+        document.getElementById("appointment-time").value = appointment.time || "";
+        document.getElementById("appointment-duration").value = String(appointment.duration || 1);
+        document.getElementById("appointment-location").value = appointment.location || "";
+        document.getElementById("appointment-notes").value = appointment.notes || "";
+        document.getElementById("appointment-reminder").value = appointment.reminder || "none";
+        document.getElementById("appointment-repeat").value = appointment.repeat || "none";
+        document.getElementById("appointment-save").textContent = "Save changes";
+        document.getElementById("appointment-cancel").hidden = false;
+        document.getElementById("appointment-title").focus();
+      }
+
+      function deleteAppointment(id) {
+        if (!confirm("Delete this appointment?")) return;
+        const appointments = getAppointments().filter(item => item.id !== id);
+        if (!setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) return;
+        renderAppointmentViews();
+      }
+
+      function saveAppointment(event) {
+        event.preventDefault();
+        const feedback = document.getElementById("appointment-feedback");
+        const title = document.getElementById("appointment-title").value.trim();
+        const date = document.getElementById("appointment-date").value;
+        const time = document.getElementById("appointment-time").value;
+        const duration = Number(document.getElementById("appointment-duration").value);
+        if (!title || !date || !time || !appointmentStart({ date, time })) {
+          feedback.textContent = "Please enter a title, date, and start time.";
+          return;
+        }
+        if (!Number.isFinite(duration) || duration < 0.25 || duration > 24) {
+          feedback.textContent = "Please choose a duration from 15 minutes to 24 hours.";
+          return;
+        }
+        const appointments = getAppointments();
+        const previous = appointments.find(item => item.id === editingAppointmentId);
+        const appointment = {
+          id: editingAppointmentId || `appointment_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          title,
+          date,
+          time,
+          duration,
+          location: document.getElementById("appointment-location").value.trim(),
+          notes: document.getElementById("appointment-notes").value.trim(),
+          reminder: document.getElementById("appointment-reminder").value,
+          repeat: document.getElementById("appointment-repeat").value,
+          firedReminderDates: previous && Array.isArray(previous.firedReminderDates) ? previous.firedReminderDates : []
+        };
+        const index = appointments.findIndex(item => item.id === appointment.id);
+        if (index >= 0) appointments[index] = appointment;
+        else appointments.push(appointment);
+        if (!setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) {
+          feedback.textContent = "We could not save this appointment. Please try again.";
+          return;
+        }
+        resetAppointmentForm();
+        feedback.textContent = "Appointment saved.";
+        renderAppointmentViews();
+      }
+
+      function checkAppointmentReminders() {
+        if (!isDashboardUnlocked || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+        const now = new Date();
+        const appointments = getAppointments();
+        let changed = false;
+        appointments.forEach(appointment => {
+          const reminderMinutes = Number(appointment.reminder) || 0;
+          if (!reminderMinutes) return;
+          const occurrence = nextAppointmentOccurrence(appointment, now);
+          if (!occurrence || occurrence.start <= now) return;
+          const reminderTime = new Date(occurrence.start.getTime() - reminderMinutes * 60000);
+          const occurrenceKey = `${appointment.id}:${occurrence.start.getTime()}`;
+          if (now < reminderTime || inMemoryFiredReminders.has(occurrenceKey)) return;
+          const fired = Array.isArray(appointment.firedReminderDates) ? appointment.firedReminderDates : [];
+          if (fired.includes(occurrence.start.toISOString())) {
+            inMemoryFiredReminders.add(occurrenceKey);
+            return;
+          }
+          try {
+            new Notification(appointment.title, {
+              body: `Starts ${occurrence.start.toLocaleString()}${appointment.location ? ` at ${appointment.location}` : ""}`,
+              tag: `autisense-${occurrenceKey}`
+            });
+            inMemoryFiredReminders.add(occurrenceKey);
+            appointment.firedReminderDates = [...fired, occurrence.start.toISOString()];
+            changed = true;
+          } catch (error) {
+            console.warn("[AutiSense Notifications] Could not show appointment reminder:", error);
+            document.getElementById("notification-feedback").textContent = "A reminder could not be shown by this browser.";
+          }
+        });
+        if (changed && !setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) {
+          document.getElementById("notification-feedback").textContent = "The reminder was shown, but its saved status could not be updated.";
+        }
+      }
+
+      function startAppointmentReminderChecks() {
+        clearInterval(reminderCheckTimer);
+        checkAppointmentReminders();
+        reminderCheckTimer = setInterval(() => {
+          checkAppointmentReminders();
+          renderAppointmentViews();
+        }, 60000);
+      }
+
+      function stopAppointmentReminderChecks() {
+        clearInterval(reminderCheckTimer);
+        reminderCheckTimer = null;
+      }
+
+      async function enableAppointmentNotifications() {
+        const feedback = document.getElementById("notification-feedback");
+        if (typeof Notification === "undefined") {
+          feedback.textContent = "This browser does not support notifications.";
+          return;
+        }
+        try {
+          const permission = await Notification.requestPermission();
+          feedback.textContent = permission === "granted"
+            ? "Notifications are on while AutiSense is open."
+            : "Notifications are not enabled. You can change this in your browser settings.";
+          if (permission === "granted") checkAppointmentReminders();
+        } catch (error) {
+          console.warn("[AutiSense Notifications] Permission request failed:", error);
+          feedback.textContent = "We could not turn on notifications in this browser.";
+        }
+      }
+
+      function downloadWeeklyRoutineCalendar() {
+        const child = getActiveChild();
+        const feedback = document.getElementById("routine-calendar-feedback");
+        const tasks = child ? getRoutine(child.id).filter(task => task.time) : [];
+        if (!tasks.length) {
+          feedback.textContent = "Add a time to at least one routine task first.";
+          return;
+        }
+        const today = new Date();
+        const events = tasks.map(task => {
+          const start = new Date(`${formatLocalDateValue(today)}T${task.time}:00`);
+          const end = new Date(start.getTime() + 60 * 60000);
+          return {
+            uid: `${task.id}@autisense-routine.local`,
+            start,
+            end,
+            title: task.title,
+            description: `${child.name}'s weekly routine: ${task.title}`,
+            location: "",
+            repeat: "weekly",
+            reminderMinutes: 10
+          };
+        });
+        downloadCalendarFile("autisense-weekly-routine.ics", buildCalendarFile(events));
+        feedback.textContent = "Weekly routine calendar downloaded.";
+      }
+
+      let editingRoutineTaskId = null;
+
+      function renderRoutineEditor() {
+        const child = getActiveChild();
+        if (!child || !ensureDefaultRoutine(child.id)) return;
+        const list = document.getElementById("routine-editor-list");
+        if (!list) return;
+        list.replaceChildren();
+        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        tasks.forEach((task, index) => {
+          const row = document.createElement("div");
+          row.className = "routine-edit-item";
+          const details = document.createElement("div");
+          details.style.cssText = "display:flex;align-items:center;gap:12px";
+          const icon = document.createElement("span");
+          icon.style.fontSize = "1.4rem";
+          icon.textContent = task.icon || "⭐";
+          const text = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = task.title;
+          const time = document.createElement("div");
+          time.style.cssText = "font-size:.8rem;color:var(--text-muted)";
+          time.textContent = task.time || "No time set";
+          text.append(title, time);
+          details.append(icon, text);
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+          const makeButton = (label, action, disabled = false) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn-lock-pill";
+            button.textContent = label;
+            button.setAttribute("aria-label", `${label} ${task.title}`);
+            button.disabled = disabled;
+            button.addEventListener("click", action);
+            return button;
+          };
+          actions.append(
+            makeButton("Up", () => moveRoutineTask(index, -1), index === 0),
+            makeButton("Down", () => moveRoutineTask(index, 1), index === tasks.length - 1),
+            makeButton("Edit", () => editRoutineTask(task.id)),
+            makeButton("Delete", () => deleteRoutineTask(task.id))
+          );
+          row.append(details, actions);
+          list.append(row);
+        });
+      }
+
+      function saveRoutineTasks(tasks) {
+        const child = getActiveChild();
+        if (!child || !saveRoutine(child.id, tasks)) return false;
+        renderRoutineEditor();
+        return true;
+      }
+
+      function moveRoutineTask(index, offset) {
+        const child = getActiveChild();
+        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        const target = index + offset;
+        if (target < 0 || target >= tasks.length) return;
+        [tasks[index], tasks[target]] = [tasks[target], tasks[index]];
+        tasks.forEach((task, order) => task.order = order);
+        saveRoutineTasks(tasks);
+      }
+
+      function editRoutineTask(taskId) {
+        const child = getActiveChild();
+        const task = getRoutine(child.id).find(item => item.id === taskId);
+        if (!task) return;
+        editingRoutineTaskId = task.id;
+        document.getElementById("routine-task-title").value = task.title;
+        document.getElementById("routine-task-icon").value = task.icon || "⭐";
+        document.getElementById("routine-task-time").value = task.time || "";
+        document.getElementById("routine-task-save").textContent = "Save changes";
+        document.getElementById("routine-task-cancel").hidden = false;
+        document.getElementById("routine-task-title").focus();
+      }
+
+      function resetRoutineTaskForm() {
+        editingRoutineTaskId = null;
+        document.getElementById("routine-task-form").reset();
+        document.getElementById("routine-task-save").textContent = "Add task";
+        document.getElementById("routine-task-cancel").hidden = true;
+      }
+
+      function deleteRoutineTask(taskId) {
+        if (!confirm("Delete this routine task?")) return;
+        const child = getActiveChild();
+        const tasks = getRoutine(child.id).filter(task => task.id !== taskId);
+        tasks.forEach((task, order) => task.order = order);
+        saveRoutineTasks(tasks);
       }
 
       function renderChildHero() {
@@ -1738,7 +2505,7 @@
                 <span class="activity-type-pill pill-routine">Routine Task</span>
                 <span class="activity-time">${timeStr}</span>
               </div>
-              <div class="activity-val-text">Completed task: <strong>${item.value.taskTitle}</strong></div>
+              <div class="activity-val-text">${item.value.completed === false ? "Marked incomplete" : "Completed task"}: <strong>${item.value.taskTitle}</strong></div>
             </div>
           </div>
         `;
@@ -1839,13 +2606,9 @@
 
       function renderWellbeing() {
         const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, {
-          journal: [],
-          appointments: [],
+          journal: []
         });
         const journalContainer = document.getElementById("journal-container");
-        const apptsContainer = document.getElementById(
-          "appointments-container",
-        );
 
         if (journalContainer && wellbeing.journal) {
           journalContainer.innerHTML = wellbeing.journal
@@ -1865,21 +2628,7 @@
             .join("");
         }
 
-        if (apptsContainer && wellbeing.appointments) {
-          apptsContainer.innerHTML = wellbeing.appointments
-            .map(
-              (a) => `
-          <div class="routine-edit-item">
-            <div>
-              <strong>${a.title}</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">${a.time} &bull; ${a.details}</div>
-            </div>
-            <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">${a.status}</span>
-          </div>
-        `,
-            )
-            .join("");
-        }
+        renderAppointmentViews();
       }
 
       function renderSettingsTab() {
@@ -1888,6 +2637,13 @@
 
         const children = getChildren();
         const activeChild = getActiveChild();
+        const storedSettings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        const settings =
+          storedSettings &&
+          typeof storedSettings === "object" &&
+          !Array.isArray(storedSettings)
+            ? storedSettings
+            : {};
 
         childSelect.innerHTML = children
           .map(
@@ -1899,6 +2655,47 @@
           )
           .join("");
 
+        const ageLayout = document.getElementById("child-age-layout");
+        if (ageLayout) ageLayout.value = settings.childAgeLayout || "auto";
+        const communicationOrder = document.getElementById(
+          "child-communication-order",
+        );
+        if (communicationOrder) {
+          communicationOrder.value =
+            settings.communicationBoardFirst || "auto";
+        }
+        const soundVolume = document.getElementById("child-sound-volume");
+        const suggestedVolume =
+          activeChild &&
+          Array.isArray(activeChild.sensory) &&
+          activeChild.sensory.includes("sound")
+            ? 0.3
+            : 0.7;
+        if (soundVolume) {
+          soundVolume.value =
+            typeof settings.childSoundVolume === "number"
+              ? settings.childSoundVolume
+              : suggestedVolume;
+        }
+        const soundVolumeValue = document.getElementById(
+          "child-sound-volume-value",
+        );
+        if (soundVolumeValue && soundVolume) {
+          soundVolumeValue.textContent = `${Math.round(
+            Number(soundVolume.value) * 100,
+          )}%`;
+        }
+        const motionLevel = document.getElementById("child-motion-level");
+        if (motionLevel) {
+          motionLevel.value = settings.childMotionLevel || "auto";
+        }
+        const speechLanguage = document.getElementById(
+          "child-speech-language",
+        );
+        if (speechLanguage) {
+          speechLanguage.value = settings.childSpeechLanguage || "auto";
+        }
+
         const soundBtn = document.getElementById("settings-sound-toggle");
         if (soundBtn) {
           soundBtn.textContent = soundState.soundEnabled
@@ -1907,8 +2704,51 @@
         }
       }
 
+      function saveChildViewPreference(key, value) {
+        const storedSettings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        const settings =
+          storedSettings &&
+          typeof storedSettings === "object" &&
+          !Array.isArray(storedSettings)
+            ? storedSettings
+            : {};
+        if (value === null) {
+          delete settings[key];
+        } else {
+          settings[key] = value;
+        }
+        if (!setStorage(STORAGE_KEYS.SETTINGS, settings)) {
+          const feedback = document.getElementById("child-settings-feedback");
+          if (feedback) feedback.textContent = "We could not save this preference.";
+          return false;
+        }
+        const feedback = document.getElementById("child-settings-feedback");
+        if (feedback) feedback.textContent = "Child view preference saved.";
+        return true;
+      }
+
+      function saveChildSoundVolume(value) {
+        const volume = Number(value);
+        if (!Number.isFinite(volume) || volume < 0 || volume > 1) return;
+        if (!updateSoundSettings({ soundVolume: volume, childSoundVolume: volume })) return;
+        const output = document.getElementById("child-sound-volume-value");
+        if (output) output.textContent = `${Math.round(volume * 100)}%`;
+      }
+
+      function resetChildSoundVolume() {
+        const child = getActiveChild();
+        const suggested = child && Array.isArray(child.sensory) && child.sensory.includes("sound") ? 0.3 : 0.7;
+        const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        if (!settings || typeof settings !== "object" || Array.isArray(settings)) return;
+        delete settings.childSoundVolume;
+        settings.soundVolume = suggested;
+        if (!setStorage(STORAGE_KEYS.SETTINGS, settings)) return;
+        loadSoundSettings();
+        renderSettingsTab();
+      }
+
       function handleSettingsChildSwitch(childId) {
-        setActiveChild(childId);
+        if (!setActiveChild(childId)) return;
         renderAllCaregiverViews();
         playGentleSharedChime(520, 0.12);
       }
@@ -1918,28 +2758,13 @@
         renderSettingsTab();
       }
 
-      async function changePin() {
-        const input = document.getElementById("new-pin-input");
-        const val = input.value.trim();
-        if (!/^\d{4}$/.test(val)) {
-          alert("Please enter a valid 4-digit numeric PIN.");
-          return;
-        }
-        const salt = generateRandomSalt(16);
-        const pinHash = await hashStringWithSalt(val, salt);
-        setStorage(STORAGE_KEYS.PIN_HASH, { pinHash, salt });
-        input.value = "";
-        alert("Your new 4-digit Caregiver PIN has been securely saved.");
-      }
-
       function handleLogOut() {
         if (
           confirm(
             "Log out of AutiSense? This will clear browser session data and return to the home page.",
           )
         ) {
-          clearAllAutiSenseData();
-          window.location.href = "index.html";
+          if (clearAllAutiSenseData()) window.location.href = "index.html";
         }
       }
 
@@ -1948,31 +2773,67 @@
         const themeBtn = document.getElementById("theme-toggle");
         if (themeBtn) themeBtn.textContent = isTwilight ? "☀️" : "🌙";
         try {
-          localStorage.setItem(
-            "autisense_theme",
-            isTwilight ? "twilight" : "daylight",
-          );
-        } catch (err) {}
+          setStorage("autisense_theme", isTwilight ? "twilight" : "daylight");
+        } catch (err) {
+          console.warn("[AutiSense Theme] Could not update theme preference:", err);
+        }
       }
 
       function showAddRoutineModal() {
-        const name = prompt("Enter routine task name:");
-        if (!name) return;
-        const list = document.getElementById("routine-editor-list");
-        const item = document.createElement("div");
-        item.className = "routine-edit-item";
-        item.innerHTML = `
-        <div style="display:flex; align-items:center; gap:12px;">
-          <span style="font-size:1.4rem;">⭐</span>
-          <div>
-            <strong>${name}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Custom Added Task</div>
-          </div>
-        </div>
-        <span class="hub-tag" style="background:var(--sage-100); color:var(--sage-800);">Active</span>
-      `;
-        list.appendChild(item);
+        resetRoutineTaskForm();
+        document.getElementById("routine-task-title").focus();
       }
+
+      document.getElementById("routine-task-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const title = document.getElementById("routine-task-title").value.trim();
+        const feedback = document.getElementById("routine-task-feedback");
+        if (!title) {
+          feedback.textContent = "Please enter a task title.";
+          document.getElementById("routine-task-title").focus();
+          return;
+        }
+        if (title.length > 40) {
+          feedback.textContent = "Task titles can be up to 40 characters.";
+          document.getElementById("routine-task-title").focus();
+          return;
+        }
+        const child = getActiveChild();
+        if (!child) return;
+        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        const taskData = {
+          id: editingRoutineTaskId || `task_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          icon: document.getElementById("routine-task-icon").value,
+          time: document.getElementById("routine-task-time").value,
+          order: editingRoutineTaskId
+            ? (tasks.find(task => task.id === editingRoutineTaskId) || {}).order
+            : tasks.length
+        };
+        const index = tasks.findIndex(task => task.id === editingRoutineTaskId);
+        if (index >= 0) tasks[index] = taskData;
+        else tasks.push(taskData);
+        tasks.forEach((task, order) => task.order = order);
+        if (!saveRoutineTasks(tasks)) {
+          feedback.textContent = "We could not save this routine task. Please try again.";
+          return;
+        }
+        feedback.textContent = "";
+        resetRoutineTaskForm();
+      });
+
+      document.getElementById("routine-task-cancel").addEventListener("click", () => {
+        resetRoutineTaskForm();
+        document.getElementById("routine-task-feedback").textContent = "";
+      });
+
+      document.getElementById("download-weekly-routine").addEventListener("click", downloadWeeklyRoutineCalendar);
+      document.getElementById("appointment-form").addEventListener("submit", saveAppointment);
+      document.getElementById("appointment-cancel").addEventListener("click", () => {
+        resetAppointmentForm();
+        document.getElementById("appointment-feedback").textContent = "";
+      });
+      document.getElementById("enable-notifications").addEventListener("click", enableAppointmentNotifications);
 
       function showAddContactModal() {
         const name = prompt("Contact Name:");
@@ -2000,8 +2861,7 @@
         const outcome = prompt("What was the outcome?") || "Calm restored";
 
         const wb = getStorage(STORAGE_KEYS.WELLBEING, {
-          journal: [],
-          appointments: [],
+          journal: []
         });
         wb.journal.unshift({
           id: "j_" + Date.now(),
@@ -2039,7 +2899,22 @@
         }
 
         checkPinStatus();
-        resetInactivityTimer();
+      });
+
+      window.addEventListener("storage", event => {
+        if (!event.key || [
+          STORAGE_KEYS.ACTIVITY,
+          STORAGE_KEYS.ROUTINES,
+          STORAGE_KEYS.APPOINTMENTS,
+          STORAGE_KEYS.ACTIVE_CHILD,
+          STORAGE_KEYS.CHILDREN,
+          STORAGE_KEYS.CONTACTS,
+          STORAGE_KEYS.WELLBEING,
+          STORAGE_KEYS.SETTINGS
+        ].includes(event.key)) {
+          if (event.key === STORAGE_KEYS.SETTINGS || !event.key) loadSoundSettings();
+          if (isDashboardUnlocked) renderAllCaregiverViews();
+        }
       });
     </script>
   </body>
