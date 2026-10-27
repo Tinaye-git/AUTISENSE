@@ -2504,6 +2504,7 @@
                 <div class="home-greeting">
                   <h2 id="child-greeting-name">Hi, Friend! 🌟</h2>
                   <p id="child-greeting-subtitle">Welcome to your safe space today.</p>
+                  <p id="primary-contact-call" aria-live="polite"></p>
                 </div>
                 <div
                   style="
@@ -3314,10 +3315,14 @@
             (<strong>86 dB</strong>).
           </p>
           <p style="margin-top: 6px; color: var(--text-muted)">
-            📍 Location: <em>Oakwood Cafeteria Corridor</em><br />
-            Recommended Protocol: Initiate sensory calming prompt on child's
-            device or alert school aide.
+            Sensor trigger is demo data. No location is included.
           </p>
+        </div>
+
+        <div style="margin-top:12px">
+          <strong>DEMO DATA:</strong> This sensor trigger is simulated and is not a real alert.
+          <div id="demo-alert-contact-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+          <p id="demo-alert-contact-note" style="font-size:.85rem;color:var(--text-muted);margin-top:6px"></p>
         </div>
 
         <div class="modal-actions">
@@ -4237,6 +4242,7 @@
 
         speechLang = resolveSpeechLanguage(settings);
         state.speechLang = speechLang;
+        updatePrimaryContactCall();
       }
 
       // --- Mood Selector ---
@@ -4337,8 +4343,63 @@
         }
         if (pulseDot) pulseDot.classList.add("elevated");
 
+        renderDemoAlertContactActions();
         if (alertModal) alertModal.classList.add("active");
         playGentleChime(440, 0.4);
+      }
+
+      function getPrimaryContactForChild() {
+        const contacts = typeof getStorage === "function"
+          ? getStorage(STORAGE_KEYS.CONTACTS, [])
+          : [];
+        return Array.isArray(contacts)
+          ? contacts.find(contact => contact && contact.isPrimary === true) || null
+          : null;
+      }
+
+      function updatePrimaryContactCall() {
+        const container = document.getElementById("primary-contact-call");
+        if (!container) return;
+        container.replaceChildren();
+        const contact = getPrimaryContactForChild();
+        if (!contact || !contact.phone || !/\d/.test(contact.phone)) {
+          container.textContent = "Ask a grown-up to add a primary contact.";
+          container.style.cssText = "font-size:.86rem;color:var(--text-muted);margin-top:8px";
+          return;
+        }
+        const link = document.createElement("a");
+        link.className = "grown-up-lock-btn";
+        link.href = `tel:${String(contact.phone).replace(/[^\d+]/g, "")}`;
+        link.textContent = `📞 Call ${contact.name || "primary contact"}`;
+        container.append(link);
+      }
+
+      function renderDemoAlertContactActions() {
+        const actions = document.getElementById("demo-alert-contact-actions");
+        const note = document.getElementById("demo-alert-contact-note");
+        if (!actions || !note) return;
+        actions.replaceChildren();
+        const contact = getPrimaryContactForChild();
+        const digits = contact && contact.phone ? contact.phone.replace(/\D/g, "") : "";
+        if (!contact || !digits) {
+          note.textContent = "Ask a grown-up to add a primary contact before sending a message.";
+          return;
+        }
+        const childName = getActiveDisplayChild().name;
+        const message = `AutiSense demo alert: the sensor trigger is demo data. Please check in with ${childName}.`;
+        const sms = document.createElement("a");
+        sms.className = "modal-btn-secondary";
+        sms.href = `sms:${contact.phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(message)}`;
+        sms.textContent = "Message primary contact";
+        actions.append(sms);
+        const whatsapp = document.createElement("a");
+        whatsapp.className = "modal-btn-secondary";
+        whatsapp.href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+        whatsapp.target = "_blank";
+        whatsapp.rel = "noopener";
+        whatsapp.textContent = "Message on WhatsApp";
+        actions.append(whatsapp);
+        note.textContent = "This simulated sensor trigger is demo data; the message includes no location.";
       }
 
       function closeAlertModal() {
@@ -4385,8 +4446,13 @@
         if (modal) modal.classList.remove("active");
       }
 
-      function demoCallContact(name) {
-        showToastSpeech(`Demo Call: Initiating secure call to ${name}...`);
+      function demoCallContact() {
+        const contact = getPrimaryContactForChild();
+        if (!contact || !contact.phone || !/\d/.test(contact.phone)) {
+          showToastSpeech("Ask a grown-up to add a primary contact.");
+          return;
+        }
+        window.location.href = `tel:${String(contact.phone).replace(/[^\d+]/g, "")}`;
       }
 
       // --- Live Simulated Device Clock ---
@@ -4563,7 +4629,8 @@
           "autisense_activity",
           "autisense_routines",
           "autisense_activeChild",
-          "autisense_settings"
+          "autisense_settings",
+          "autisense_contacts"
         ].includes(event.key)) {
           if (event.key === "autisense_settings" || !event.key) loadAudioSettings();
           applyChildProfileDefaults();

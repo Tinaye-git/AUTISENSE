@@ -168,6 +168,7 @@ No account and no `demo=1` → redirect to `index.html`.
 | E        | Adapt the child view to the saved profile (age, communication, sensory, language)                                                             | ✅     |
 | R1b      | Foundation fixes: storage safety, shared sound settings, editable persisted routines, activity retention, signup replacement, PIN recovery and rate limit, live cross-tab updates, login validation | ✅     |
 | R2       | Real appointments, Google Calendar and .ics export, weekly routine export, upcoming appointments and in-app reminders | ✅     |
+| R3       | Real contacts and primary-contact actions, demo-alert messaging, printable emergency card, data backup/import/deletion, and Hindi voice availability note | ✅     |
 
 > Assumption: Original, A, B and C were completed, and tokens ran out partway through D. Correct the table if that is wrong.
 
@@ -223,4 +224,5 @@ In `app.html` adapt to the saved child profile. Ages 3-5: larger cards, two colu
 - Visual polish completed.
 - Prompt R1b completed: safe storage, editable routines, 90-day activity history, PIN recovery and lockout, cross-tab updates, and login validation.
 - Prompt R2 completed: persisted appointments, one-time legacy migration, Google Calendar and .ics exports, weekly routine calendar export, upcoming/past lists, and in-app reminders.
+- Prompt R3 completed: validated contacts and primary-contact actions, demo-only alert messaging, printable emergency card, JSON data backup/import/deletion, and Hindi voice availability guidance.
 - _Add new entries here as work continues._

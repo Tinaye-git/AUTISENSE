@@ -597,6 +597,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
         gap: 12px;
       }
 
@@ -623,10 +624,51 @@
         gap: 6px;
       }
 
+      form[hidden] {
+        display: none !important;
+      }
+
       .appointment-form-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
         gap: 12px;
+      }
+
+      .contact-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      #print-emergency-card {
+        display: none;
+      }
+
+      @media print {
+        body * {
+          visibility: hidden !important;
+        }
+
+        #print-emergency-card,
+        #print-emergency-card * {
+          visibility: visible !important;
+        }
+
+        #print-emergency-card {
+          display: block !important;
+          position: absolute;
+          inset: 0;
+          padding: 24px;
+          color: #111;
+          background: #fff;
+          font: 14pt/1.5 sans-serif;
+        }
+
+        #print-emergency-card h1,
+        #print-emergency-card h2 {
+          color: #111;
+        }
       }
 
       .hub-label {
@@ -1169,14 +1211,52 @@
                 profile.
               </p>
             </div>
-            <button class="btn-child-view-pill" onclick="showAddContactModal()">
+            <button class="btn-child-view-pill" type="button" onclick="showAddContactForm()">
               + Add Contact
             </button>
           </div>
 
+          <form id="contact-form" class="hub-form-group" novalidate hidden>
+            <input id="contact-id" type="hidden">
+            <div class="contact-form-grid">
+              <div class="hub-form-group">
+                <label class="hub-label" for="contact-name">Name</label>
+                <input class="hub-input" id="contact-name" maxlength="80" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="contact-relationship">Relationship</label>
+                <input class="hub-input" id="contact-relationship" maxlength="80" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="contact-phone">Phone</label>
+                <input class="hub-input" id="contact-phone" type="tel" autocomplete="tel" required>
+              </div>
+              <div class="hub-form-group">
+                <label class="hub-label" for="contact-email">Email (optional)</label>
+                <input class="hub-input" id="contact-email" type="email" autocomplete="email">
+              </div>
+            </div>
+            <div class="hub-form-group">
+              <label class="hub-label" for="contact-notes">Notes (optional)</label>
+              <textarea class="hub-textarea" id="contact-notes" maxlength="500" rows="2"></textarea>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin:10px 0">
+              <input id="contact-primary" type="checkbox">
+              Primary contact for the child
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn-child-view-pill" id="contact-save">Save contact</button>
+              <button type="button" class="btn-lock-pill" id="contact-cancel">Cancel</button>
+            </div>
+            <p id="contact-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+          </form>
+
           <div class="contacts-grid-layout" id="contacts-container">
             <!-- Populated from autisense_contacts -->
           </div>
+          <button type="button" class="btn-lock-pill" id="print-emergency-card-button" style="margin-top:14px">
+            Print emergency card
+          </button>
         </div>
       </section>
 
@@ -1433,6 +1513,7 @@
                 >Adjusted across both Child and Caregiver views.</span
               >
             </div>
+            <p id="speech-voice-note" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
           </div>
 
           <!-- Data Reset & Logout -->
@@ -1444,9 +1525,23 @@
               >Caregiver Session Management</label
             >
             <p style="font-size: 0.88rem; color: var(--text-muted)">
-              Log out of your caregiver session and return to the main landing
-              page.
+              Your information lives only in this browser. Export a backup if you want to keep a copy.
             </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-lock-pill" id="export-data-button">Export JSON backup</button>
+              <label for="import-data-file" class="btn-lock-pill" style="cursor:pointer">Choose backup to import</label>
+              <input id="import-data-file" type="file" accept="application/json,.json" hidden>
+              <button type="button" class="btn-lock-pill" id="import-data-button" disabled>Import backup</button>
+            </div>
+            <p id="data-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+            <div class="hub-form-group">
+              <label class="hub-label" for="delete-data-confirmation">Delete all my data</label>
+              <p style="font-size:.85rem;color:var(--text-muted)">Type DELETE to permanently remove all AutiSense data from this browser.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input class="hub-input" id="delete-data-confirmation" autocomplete="off" style="max-width:220px">
+                <button type="button" class="btn-logout-pill" id="delete-all-data-button">Delete all my data</button>
+              </div>
+            </div>
             <button
               type="button"
               class="btn-logout-pill"
@@ -1459,6 +1554,18 @@
         </div>
       </section>
     </main>
+
+    <section id="print-emergency-card" aria-hidden="true">
+      <h1 id="print-card-child-name"></h1>
+      <h2>Communication</h2>
+      <p id="print-card-communication"></p>
+      <h2>Sensory needs</h2>
+      <p id="print-card-sensory"></p>
+      <h2>What helps</h2>
+      <p id="print-card-helps"></p>
+      <h2>Contacts</h2>
+      <div id="print-card-contacts"></div>
+    </section>
 
     <!-- ==========================================================================
        4-DIGIT PIN AUTHENTICATION OVERLAY MODAL
@@ -2515,39 +2622,104 @@
         renderActivityFeeds(type);
       }
 
+      let editingContactId = null;
+
+      function getContacts() {
+        const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
+        return Array.isArray(contacts)
+          ? contacts.filter(contact => contact && typeof contact === "object")
+          : [];
+      }
+
+      function getPrimaryContact() {
+        return getContacts().find(contact => contact.isPrimary === true) || null;
+      }
+
+      function makeContactAction(label, href, newTab = false) {
+        const link = document.createElement("a");
+        link.className = "btn-lock-pill";
+        link.textContent = label;
+        link.href = href;
+        if (newTab) {
+          link.target = "_blank";
+          link.rel = "noopener";
+        }
+        return link;
+      }
+
       function renderContacts() {
         const container = document.getElementById("contacts-container");
         if (!container) return;
-
-        const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
-        if (!contacts || contacts.length === 0) {
-          container.innerHTML =
-            '<p style="color:var(--text-muted);">No contacts saved yet.</p>';
+        const contacts = getContacts();
+        container.replaceChildren();
+        if (contacts.length === 0) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = "No contacts saved yet.";
+          container.append(empty);
           return;
         }
+        contacts.forEach(contact => {
+          const card = document.createElement("div");
+          card.className = "contact-entry-card";
+          const details = document.createElement("div");
+          details.style.cssText = "display:flex;align-items:center;gap:12px";
+          const avatar = document.createElement("div");
+          avatar.style.cssText = "width:44px;height:44px;border-radius:50%;background:var(--sage-100);display:flex;align-items:center;justify-content:center;font-size:1.4rem";
+          avatar.textContent = contact.avatar || "👤";
+          const text = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = contact.name || "Contact";
+          const relationship = document.createElement("div");
+          relationship.style.cssText = "font-size:.8rem;color:var(--text-muted)";
+          relationship.textContent = `${contact.relationship || contact.role || "Contact"} • ${contact.phone || ""}`;
+          text.append(name, relationship);
+          if (contact.isPrimary) {
+            const primary = document.createElement("div");
+            primary.className = "hub-tag";
+            primary.textContent = "Primary contact";
+            text.append(primary);
+          }
+          if (contact.email) {
+            const email = document.createElement("div");
+            email.style.cssText = "font-size:.8rem;color:var(--text-muted)";
+            email.textContent = contact.email;
+            text.append(email);
+          }
+          if (contact.notes) {
+            const notes = document.createElement("div");
+            notes.style.cssText = "font-size:.8rem;color:var(--text-muted)";
+            notes.textContent = contact.notes;
+            text.append(notes);
+          }
+          details.append(avatar, text);
 
-        container.innerHTML = contacts
-          .map(
-            (c) => `
-        <div class="contact-entry-card">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:44px; height:44px; border-radius:50%; background:var(--sage-100); display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
-              ${c.avatar || "👤"}
-            </div>
-            <div>
-              <strong>${c.name}</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">${c.role} &bull; ${c.phone}</div>
-            </div>
-          </div>
-          <button class="btn-lock-pill" onclick="simulateCall('${c.name}')">📞 Call</button>
-        </div>
-      `,
-          )
-          .join("");
-      }
-
-      function simulateCall(name) {
-        alert(`[Demo Mode] Simulated voice call initiated to ${name}.`);
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+          const phone = String(contact.phone || "");
+          const digits = phone.replace(/\D/g, "");
+          const smsPhone = phone.replace(/[^\d+]/g, "");
+          if (digits) {
+            actions.append(
+              makeContactAction("Call", `tel:${smsPhone}`),
+              makeContactAction("Message", `sms:${smsPhone}`),
+              makeContactAction("WhatsApp", `https://wa.me/${digits}`, true)
+            );
+          }
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "btn-lock-pill";
+          edit.textContent = "Edit";
+          edit.addEventListener("click", () => editContact(contact.id));
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn-lock-pill";
+          remove.textContent = "Delete";
+          remove.addEventListener("click", () => deleteContact(contact.id));
+          actions.append(edit, remove);
+          card.append(details, actions);
+          container.append(card);
+        });
       }
 
       function renderWellbeing() {
@@ -2648,6 +2820,225 @@
             ? "🔊 Sound: ON"
             : "🔇 Sound: OFF";
         }
+        updateSpeechVoiceNote();
+      }
+
+      function requestedSpeechLanguage() {
+        const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        if (settings && settings.childSpeechLanguage !== "auto" &&
+            ["hi-IN", "en-IN"].includes(settings.childSpeechLanguage)) {
+          return settings.childSpeechLanguage;
+        }
+        const account = getAccount();
+        return account && account.language === "Hindi" ? "hi-IN" : "en-IN";
+      }
+
+      function updateSpeechVoiceNote() {
+        const note = document.getElementById("speech-voice-note");
+        if (!note) return;
+        const language = requestedSpeechLanguage();
+        const languagePrefix = language.split("-")[0].toLowerCase();
+        const speechAvailable = "speechSynthesis" in window;
+        const voices = speechAvailable ? window.speechSynthesis.getVoices() : [];
+        if (languagePrefix === "hi" && !speechAvailable) {
+          note.textContent = "Text-to-speech is not available in this browser. You can still use the communication board.";
+        } else if (languagePrefix === "hi" && !voices.some(voice =>
+          String(voice.lang || "").toLowerCase().startsWith("hi")
+        )) {
+          note.textContent = "No Hindi voice is available in this browser right now. You can still use the communication board; a Hindi voice may be available in your device settings.";
+        } else {
+          note.textContent = "";
+        }
+      }
+
+      const BACKUP_STORAGE_KEYS = [
+        STORAGE_KEYS.ACCOUNT,
+        STORAGE_KEYS.CHILDREN,
+        STORAGE_KEYS.ACTIVE_CHILD,
+        STORAGE_KEYS.ACTIVITY,
+        STORAGE_KEYS.SETTINGS,
+        STORAGE_KEYS.CONTACTS,
+        STORAGE_KEYS.WELLBEING,
+        STORAGE_KEYS.ROUTINES,
+        STORAGE_KEYS.APPOINTMENTS,
+        "autisense_theme"
+      ];
+      let validatedBackup = null;
+
+      function makeAutiSenseBackup() {
+        const data = {};
+        BACKUP_STORAGE_KEYS.forEach(key => {
+          const value = getStorage(key, null);
+          if (key === STORAGE_KEYS.ACCOUNT && value && typeof value === "object") {
+            const { name, relationship, email, language, phone } = value;
+            data[key] = { name, relationship, email, language, phone };
+          } else if (key === STORAGE_KEYS.CONTACTS && Array.isArray(value)) {
+            data[key] = value.map(contact => ({
+              ...contact,
+              phone: String(contact.phone || "").replace(/[^0-9+ -]/g, "")
+            }));
+          } else if (value !== null) {
+            data[key] = value;
+          }
+        });
+        if (!Array.isArray(data[STORAGE_KEYS.CHILDREN])) data[STORAGE_KEYS.CHILDREN] = [];
+        if (!Array.isArray(data[STORAGE_KEYS.ACTIVITY])) data[STORAGE_KEYS.ACTIVITY] = [];
+        if (!Array.isArray(data[STORAGE_KEYS.CONTACTS])) data[STORAGE_KEYS.CONTACTS] = [];
+        if (!data[STORAGE_KEYS.SETTINGS] || typeof data[STORAGE_KEYS.SETTINGS] !== "object") data[STORAGE_KEYS.SETTINGS] = {};
+        if (!data[STORAGE_KEYS.WELLBEING] || typeof data[STORAGE_KEYS.WELLBEING] !== "object") data[STORAGE_KEYS.WELLBEING] = { journal: [] };
+        if (!Array.isArray(data[STORAGE_KEYS.WELLBEING].journal)) data[STORAGE_KEYS.WELLBEING].journal = [];
+        if (!data[STORAGE_KEYS.ROUTINES] || typeof data[STORAGE_KEYS.ROUTINES] !== "object") data[STORAGE_KEYS.ROUTINES] = {};
+        if (!Array.isArray(data[STORAGE_KEYS.APPOINTMENTS])) data[STORAGE_KEYS.APPOINTMENTS] = [];
+        return { format: "autisense-backup", version: 1, exportedAt: new Date().toISOString(), data };
+      }
+
+      function validateAutiSenseBackup(backup) {
+        if (!backup || typeof backup !== "object" || backup.format !== "autisense-backup" ||
+            backup.version !== 1 || !backup.data || typeof backup.data !== "object" ||
+            Array.isArray(backup.data)) return false;
+        const data = backup.data;
+        const allowed = new Set(BACKUP_STORAGE_KEYS);
+        if (Object.keys(data).some(key => !allowed.has(key))) return false;
+        const children = data[STORAGE_KEYS.CHILDREN];
+        const contacts = data[STORAGE_KEYS.CONTACTS];
+        const activities = data[STORAGE_KEYS.ACTIVITY];
+        const settings = data[STORAGE_KEYS.SETTINGS];
+        const wellbeing = data[STORAGE_KEYS.WELLBEING];
+        const routines = data[STORAGE_KEYS.ROUTINES];
+        const appointments = data[STORAGE_KEYS.APPOINTMENTS];
+        const requiredKeys = [
+          STORAGE_KEYS.CHILDREN,
+          STORAGE_KEYS.ACTIVITY,
+          STORAGE_KEYS.SETTINGS,
+          STORAGE_KEYS.CONTACTS,
+          STORAGE_KEYS.WELLBEING,
+          STORAGE_KEYS.ROUTINES,
+          STORAGE_KEYS.APPOINTMENTS
+        ];
+        if (requiredKeys.some(key => !Object.hasOwn(data, key))) return false;
+        if (!Array.isArray(children) || !children.every(child =>
+          child && typeof child === "object" && typeof child.id === "string" && typeof child.name === "string"
+        )) return false;
+        if (!Array.isArray(contacts) || !contacts.every(contact =>
+          contact && typeof contact === "object" && typeof contact.name === "string" &&
+          typeof contact.phone === "string" && /^[0-9+ -]+$/.test(contact.phone) &&
+          (contact.email === undefined || typeof contact.email === "string") &&
+          (contact.isPrimary === undefined || typeof contact.isPrimary === "boolean")
+        )) return false;
+        if (!Array.isArray(activities) || !activities.every(item =>
+          item && typeof item === "object" && ["mood", "routine", "aac"].includes(item.type)
+        )) return false;
+        if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
+        if (!wellbeing || typeof wellbeing !== "object" || Array.isArray(wellbeing)) return false;
+        if (!routines || typeof routines !== "object" || Array.isArray(routines) ||
+            !Object.values(routines).every(tasks => Array.isArray(tasks) && tasks.every(task =>
+              task && typeof task === "object" && typeof task.id === "string" && typeof task.title === "string"
+            ))) return false;
+        if (!Array.isArray(appointments) || !appointments.every(item =>
+          item && typeof item === "object" && typeof item.id === "string" &&
+          typeof item.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          /^\d{2}:\d{2}$/.test(item.time) &&
+          Number.isFinite(Number(item.duration)) && Number(item.duration) >= 0.25 &&
+          Number(item.duration) <= 24 &&
+          ["none", "10", "60", "1440"].includes(item.reminder) &&
+          ["none", "weekly", "monthly"].includes(item.repeat) &&
+          (item.firedReminderDates === undefined || Array.isArray(item.firedReminderDates))
+        )) return false;
+        const account = data[STORAGE_KEYS.ACCOUNT];
+        if (Object.hasOwn(data, STORAGE_KEYS.ACTIVE_CHILD) &&
+            typeof data[STORAGE_KEYS.ACTIVE_CHILD] !== "string") return false;
+        if (Object.hasOwn(data, "autisense_theme") &&
+            !["daylight", "twilight"].includes(data.autisense_theme)) return false;
+        return account === undefined || (
+          account && typeof account === "object" && typeof account.name === "string" &&
+          Object.keys(account).every(key =>
+            ["name", "relationship", "email", "language", "phone"].includes(key)
+          )
+        );
+      }
+
+      function exportAutiSenseData() {
+        const backup = makeAutiSenseBackup();
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "autisense-backup.json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        document.getElementById("data-feedback").textContent =
+          "Backup downloaded without password or PIN data. Your data remains in this browser.";
+      }
+
+      async function loadBackupFile(file) {
+        const feedback = document.getElementById("data-feedback");
+        validatedBackup = null;
+        document.getElementById("import-data-button").disabled = true;
+        if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (!validateAutiSenseBackup(backup)) {
+            feedback.textContent = "This backup file is not valid for AutiSense.";
+            return;
+          }
+          validatedBackup = backup;
+          document.getElementById("import-data-button").disabled = false;
+          feedback.textContent = "Backup checked. Import will replace the saved app data but keep this device's login and PIN.";
+        } catch (error) {
+          console.warn("[AutiSense Backup] Could not read selected backup:", error);
+          feedback.textContent = "We could not read this backup file. Choose a valid AutiSense JSON backup.";
+        }
+      }
+
+      function importAutiSenseData() {
+        const feedback = document.getElementById("data-feedback");
+        if (!validatedBackup || !validateAutiSenseBackup(validatedBackup)) {
+          feedback.textContent = "Choose and validate an AutiSense backup before importing.";
+          return;
+        }
+        if (!confirm("Import this backup? It will replace the saved app data on this device. Your current login and PIN will be kept.")) return;
+
+        const incoming = { ...validatedBackup.data };
+        const currentAccount = getAccount();
+        if (incoming[STORAGE_KEYS.ACCOUNT] && currentAccount) {
+          incoming[STORAGE_KEYS.ACCOUNT] = {
+            ...currentAccount,
+            ...incoming[STORAGE_KEYS.ACCOUNT],
+            passwordHash: currentAccount.passwordHash,
+            salt: currentAccount.salt
+          };
+        } else if (currentAccount) {
+          incoming[STORAGE_KEYS.ACCOUNT] = currentAccount;
+        }
+        const children = incoming[STORAGE_KEYS.CHILDREN];
+        if (children.length && !children.some(child => child.id === incoming[STORAGE_KEYS.ACTIVE_CHILD])) {
+          incoming[STORAGE_KEYS.ACTIVE_CHILD] = children[0].id;
+        }
+
+        for (const key of BACKUP_STORAGE_KEYS) {
+          if (Object.hasOwn(incoming, key) && !setStorage(key, incoming[key])) {
+            feedback.textContent = "Import stopped because the browser could not save all data.";
+            return;
+          }
+        }
+        validatedBackup = null;
+        document.getElementById("import-data-file").value = "";
+        document.getElementById("import-data-button").disabled = true;
+        feedback.textContent = "Backup imported. Your current login and PIN are unchanged.";
+        renderAllCaregiverViews();
+      }
+
+      function deleteAllAutiSenseData() {
+        const feedback = document.getElementById("data-feedback");
+        if (document.getElementById("delete-data-confirmation").value.trim() !== "DELETE") {
+          feedback.textContent = "Type DELETE exactly to confirm data removal.";
+          return;
+        }
+        if (!confirm("Delete all AutiSense data from this browser? This cannot be undone.")) return;
+        if (clearAllAutiSenseData()) window.location.href = "index.html";
+        else feedback.textContent = "We could not remove all data. Please check your browser storage settings.";
       }
 
       function saveChildViewPreference(key, value) {
@@ -2780,23 +3171,132 @@
         document.getElementById("appointment-feedback").textContent = "";
       });
       document.getElementById("enable-notifications").addEventListener("click", enableAppointmentNotifications);
+      document.getElementById("print-emergency-card-button").addEventListener("click", printEmergencyCard);
+      document.getElementById("export-data-button").addEventListener("click", exportAutiSenseData);
+      document.getElementById("import-data-file").addEventListener("change", event => {
+        loadBackupFile(event.target.files && event.target.files[0]);
+      });
+      document.getElementById("import-data-button").addEventListener("click", importAutiSenseData);
+      document.getElementById("delete-all-data-button").addEventListener("click", deleteAllAutiSenseData);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.addEventListener("voiceschanged", updateSpeechVoiceNote);
+      }
 
-      function showAddContactModal() {
-        const name = prompt("Contact Name:");
-        if (!name) return;
-        const role = prompt("Role or Relationship:") || "Contact";
-        const phone = prompt("Phone number:") || "(555) 000-0000";
+      function showAddContactForm() {
+        editingContactId = null;
+        const form = document.getElementById("contact-form");
+        form.reset();
+        document.getElementById("contact-id").value = "";
+        document.getElementById("contact-save").textContent = "Save contact";
+        document.getElementById("contact-feedback").textContent = "";
+        form.hidden = false;
+        document.getElementById("contact-name").focus();
+      }
 
-        const contacts = getStorage(STORAGE_KEYS.CONTACTS, []);
-        contacts.push({
-          id: "c_" + Date.now(),
-          name,
-          role,
-          phone,
-          avatar: "👤",
-        });
-        setStorage(STORAGE_KEYS.CONTACTS, contacts);
+      function editContact(id) {
+        const contact = getContacts().find(item => item.id === id);
+        if (!contact) return;
+        editingContactId = id;
+        document.getElementById("contact-id").value = id;
+        document.getElementById("contact-name").value = contact.name || "";
+        document.getElementById("contact-relationship").value = contact.relationship || contact.role || "";
+        document.getElementById("contact-phone").value = String(contact.phone || "").replace(/[^0-9+ -]/g, "");
+        document.getElementById("contact-email").value = contact.email || "";
+        document.getElementById("contact-notes").value = contact.notes || "";
+        document.getElementById("contact-primary").checked = contact.isPrimary === true;
+        document.getElementById("contact-save").textContent = "Save changes";
+        document.getElementById("contact-feedback").textContent = "";
+        document.getElementById("contact-form").hidden = false;
+        document.getElementById("contact-name").focus();
+      }
+
+      function deleteContact(id) {
+        if (!confirm("Delete this contact?")) return;
+        const contacts = getContacts().filter(contact => contact.id !== id);
+        if (!setStorage(STORAGE_KEYS.CONTACTS, contacts)) return;
         renderContacts();
+      }
+
+      document.getElementById("contact-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const feedback = document.getElementById("contact-feedback");
+        const name = document.getElementById("contact-name").value.trim();
+        const relationship = document.getElementById("contact-relationship").value.trim();
+        const phone = document.getElementById("contact-phone").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        if (!name) {
+          feedback.textContent = "Please enter the contact's name.";
+          document.getElementById("contact-name").focus();
+          return;
+        }
+        if (!phone || !/^[0-9+ -]+$/.test(phone) || !/\d/.test(phone)) {
+          feedback.textContent = "Enter a phone number using digits, +, spaces, or dashes.";
+          document.getElementById("contact-phone").focus();
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          feedback.textContent = "Please check the email address, or leave it blank.";
+          document.getElementById("contact-email").focus();
+          return;
+        }
+
+        const contacts = getContacts();
+        const existing = contacts.find(contact => contact.id === editingContactId);
+        const primary = document.getElementById("contact-primary").checked;
+        const contact = {
+          id: editingContactId || `contact_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          name,
+          relationship,
+          role: relationship,
+          phone,
+          email,
+          notes: document.getElementById("contact-notes").value.trim(),
+          avatar: existing && existing.avatar ? existing.avatar : "👤",
+          isPrimary: primary || (!getPrimaryContact() && Boolean(existing && existing.isPrimary))
+        };
+        const updated = contacts.map(item => ({
+          ...item,
+          isPrimary: primary ? false : item.isPrimary === true
+        }));
+        const index = updated.findIndex(item => item.id === contact.id);
+        if (index >= 0) updated[index] = contact;
+        else updated.push(contact);
+        if (!setStorage(STORAGE_KEYS.CONTACTS, updated)) {
+          feedback.textContent = "We could not save this contact. Please try again.";
+          return;
+        }
+        feedback.textContent = "Contact saved.";
+        document.getElementById("contact-form").hidden = true;
+        editingContactId = null;
+        renderContacts();
+      });
+
+      document.getElementById("contact-cancel").addEventListener("click", () => {
+        editingContactId = null;
+        document.getElementById("contact-form").reset();
+        document.getElementById("contact-form").hidden = true;
+        document.getElementById("contact-feedback").textContent = "";
+      });
+
+      function printEmergencyCard() {
+        const child = getActiveChild();
+        const firstName = String(child && child.name || "Child").trim().split(/\s+/)[0];
+        document.getElementById("print-card-child-name").textContent = `${firstName} — Emergency Card`;
+        document.getElementById("print-card-communication").textContent = child && child.communication || "Not provided";
+        document.getElementById("print-card-sensory").textContent =
+          child && Array.isArray(child.sensory) && child.sensory.length
+            ? child.sensory.join(", ")
+            : "Not provided";
+        document.getElementById("print-card-helps").textContent = child && child.calmers || "Not provided";
+        const printedContacts = document.getElementById("print-card-contacts");
+        printedContacts.replaceChildren();
+        getContacts().forEach(contact => {
+          const entry = document.createElement("p");
+          entry.textContent = `${contact.name || "Contact"}${contact.isPrimary ? " (Primary)" : ""} — ${contact.relationship || contact.role || "Contact"} — ${contact.phone || ""}${contact.email ? ` — ${contact.email}` : ""}`;
+          printedContacts.append(entry);
+        });
+        if (!printedContacts.childElementCount) printedContacts.textContent = "No contacts saved.";
+        window.print();
       }
 
       function showAddJournalModal() {
