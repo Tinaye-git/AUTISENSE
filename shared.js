@@ -12,12 +12,24 @@ const STORAGE_KEYS = {
   ACTIVE_CHILD: 'autisense_activeChild',
   PIN_HASH: 'autisense_pinHash',
   ACTIVITY: 'autisense_activity',
+  MESSAGES: 'autisense_messages',
   SETTINGS: 'autisense_settings',
   CONTACTS: 'autisense_contacts',
   WELLBEING: 'autisense_wellbeing',
   ROUTINES: 'autisense_routines',
   APPOINTMENTS: 'autisense_appointments'
 };
+
+const ATTENTION_EVENTS = Object.freeze({
+  aacPhrases: Object.freeze([
+    'I need help',
+    'I need a break',
+    'Too loud',
+    'I want to go home'
+  ]),
+  breakButtonAction: 'break-button',
+  lowMoodNames: Object.freeze(['Overwhelmed', 'Need Help'])
+});
 
 const STORAGE_WARNING = 'We could not save this. Your browser may be blocking or out of storage. Changes will be lost when you close this page.';
 const firedAppointmentReminderKeys = new Set();
@@ -188,6 +200,21 @@ function pruneActivityByDate(activities) {
   );
 }
 
+function isAttentionActivity(type, value) {
+  if (type === 'mood') {
+    return value && ATTENTION_EVENTS.lowMoodNames.includes(value.moodName);
+  }
+  if (type === 'attention') {
+    return value && value.action === ATTENTION_EVENTS.breakButtonAction;
+  }
+  if (type !== 'aac' || typeof value !== 'string') return false;
+
+  const phraseText = value.toLocaleLowerCase().replace(/[.!?,;:]/g, '').trim();
+  return ATTENTION_EVENTS.aacPhrases.some(phrase =>
+    phraseText.includes(phrase.toLocaleLowerCase())
+  );
+}
+
 function logActivity(type, value, childId = null) {
   try {
     const currentActive = getActiveChild();
@@ -195,10 +222,13 @@ function logActivity(type, value, childId = null) {
     
     const activityItem = {
       id: 'act_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-      type, // 'mood' | 'routine' | 'aac'
+      type, // 'mood' | 'routine' | 'aac' | 'attention'
       value,
       childId: effectiveChildId,
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      priority: isAttentionActivity(type, value) ? 'attention' : 'normal',
+      ackAt: null,
+      reply: null
     };
 
     const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
@@ -212,6 +242,21 @@ function logActivity(type, value, childId = null) {
   }
 }
 
+function acknowledgeActivity(activityId, reply = null) {
+  if (!activityId || (reply !== null && reply !== 'coming')) return false;
+  const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
+  if (!Array.isArray(activities)) return false;
+  const index = activities.findIndex(item => item && item.id === activityId);
+  if (index < 0) return false;
+  const updated = activities.slice();
+  updated[index] = {
+    ...updated[index],
+    ackAt: updated[index].ackAt || Date.now(),
+    reply: reply === 'coming' ? 'coming' : (updated[index].reply || null)
+  };
+  return setStorage(STORAGE_KEYS.ACTIVITY, updated);
+}
+
 function getActivities(filterChildId = null) {
   const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
   if (!Array.isArray(activities)) return [];
@@ -219,6 +264,38 @@ function getActivities(filterChildId = null) {
   if (recent.length !== activities.length) setStorage(STORAGE_KEYS.ACTIVITY, recent);
   if (!filterChildId) return recent;
   return recent.filter(a => a.childId === filterChildId);
+}
+
+function getChildMessages(childId = null) {
+  const messages = getStorage(STORAGE_KEYS.MESSAGES, []);
+  if (!Array.isArray(messages)) return [];
+  return childId ? messages.filter(message => message && message.childId === childId) : messages;
+}
+
+function sendChildMessage(childId, text, emoji) {
+  if (!childId || typeof text !== 'string' || !text.trim() ||
+      text.trim().length > 60 || typeof emoji !== 'string') return false;
+  const messages = getChildMessages();
+  messages.unshift({
+    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    childId,
+    text: text.trim(),
+    emoji,
+    createdAt: Date.now(),
+    seenAt: null
+  });
+  return setStorage(STORAGE_KEYS.MESSAGES, messages);
+}
+
+function markChildMessageSeen(messageId, childId) {
+  const messages = getChildMessages();
+  const index = messages.findIndex(message =>
+    message && message.id === messageId && message.childId === childId
+  );
+  if (index < 0 || messages[index].seenAt) return false;
+  const updated = messages.slice();
+  updated[index] = { ...updated[index], seenAt: Date.now() };
+  return setStorage(STORAGE_KEYS.MESSAGES, updated);
 }
 
 function getRoutine(childId) {
@@ -800,6 +877,22 @@ function renderDemoRibbonIfActive() {
   document.body.insertBefore(ribbon, document.body.firstChild);
 }
 
+function preserveDemoFlagInNavigation() {
+  if (!checkIsDemo()) return;
+  document.querySelectorAll('a[data-preserve-demo]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href) return;
+    const hashIndex = href.indexOf('#');
+    const hash = hashIndex >= 0 ? href.slice(hashIndex) : '';
+    const withoutHash = hashIndex >= 0 ? href.slice(0, hashIndex) : href;
+    const queryIndex = withoutHash.indexOf('?');
+    const path = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+    const params = new URLSearchParams(queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : '');
+    params.set('demo', '1');
+    link.setAttribute('href', `${path}?${params.toString()}${hash}`);
+  });
+}
+
 // ============================================================================
 // 7. GLOBAL AUTH GUARD
 // If there is no account and no demo=1, redirect to index.html on protected pages.
@@ -851,6 +944,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (localStorageIsBlocked()) showStorageWarning();
   loadSoundSettings();
   migrateLegacyAppointments();
+  preserveDemoFlagInNavigation();
 
   if (checkIsDemo()) {
     seedSampleDemoDataIfMissing();

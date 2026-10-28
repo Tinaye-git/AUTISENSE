@@ -174,7 +174,10 @@ body.theme-twilight .demo-mode-ribbon {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: rgba(45, 60, 52, 0.08);
   border: 1px solid var(--card-border);
@@ -182,15 +185,32 @@ body.theme-twilight .demo-mode-ribbon {
   font-size: 0.76rem;
   font-weight: 700;
   text-decoration: none;
-  transition: all var(--trans-fast);
+  transition: none;
 }
 
 .grown-up-lock-btn:hover {
-  background: var(--accent-soft);
-  color: var(--text-main);
+  background: rgba(45, 60, 52, 0.08);
+  color: var(--text-muted);
 }
 
 body.theme-twilight .grown-up-lock-btn {
   background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+.switch-person-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.switch-person-link:hover {
   color: var(--text-muted);
 }

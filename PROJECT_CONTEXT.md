@@ -136,8 +136,9 @@ No account and no `demo=1` → redirect to `index.html`.
 | `autisense_children`    | `[ { id, name, ageRange, avatar, communication, sensory[], interests, calmers, overwhelmers, supportNeeds } ]` |
 | `autisense_activeChild` | id of the currently selected child                                                                             |
 | `autisense_pinHash`     | salted hash of the caregiver PIN (the PIN itself is never stored)                                              |
-| `autisense_activity`    | `[ { type: "mood" \| "routine" \| "aac", value, childId, timestamp } ]`                                        |
-| `autisense_settings`    | app settings, including sound settings and child-view overrides: `childAgeLayout`, `communicationBoardFirst`, `childSoundVolume`, `childMotionLevel`, and `childSpeechLanguage` |
+| `autisense_activity`    | `[ { type: "mood" \| "routine" \| "aac" \| "attention", value, childId, timestamp, priority: "normal" \| "attention", ackAt: timestamp \| null, reply: null \| "coming" } ]`; older entries without the new fields remain valid |
+| `autisense_messages`    | `[{ id, childId, text, emoji, createdAt, seenAt }]`; caregiver notes for the child, with `seenAt` set when dismissed |
+| `autisense_settings`    | app settings, including sound settings, child-view overrides (`childAgeLayout`, `communicationBoardFirst`, `childSoundVolume`, `childMotionLevel`, `childSpeechLanguage`) and `showAttentionAlerts` (default on) |
 | `autisense_contacts`    | caregiver emergency contacts                                                                                   |
 | `autisense_wellbeing`   | caregiver wellbeing notes and check-ins                                                                        |
 | `autisense_routines`    | `{ [childId]: [ { id, title, icon, time?, order } ] }`; each child starts with editable routine tasks          |
@@ -152,6 +153,7 @@ No account and no `demo=1` → redirect to `index.html`.
 - `supportNeeds`: prefer not to say / not sure or no formal assessment yet / level 1 / level 2 / level 3
 - `language`: English, Hindi, Other (speech uses `en-IN` or `hi-IN`)
 - Activity history retains entries from today and the previous 89 local calendar dates; older entries are pruned.
+- Needs-attention activity includes configured AAC requests, the child break button, and low-end mood check-ins. Caregiver replies and child notes sync only while both views are open in the same browser on the same device, using localStorage and the `storage` event. Two separate devices need the Flask backend later.
 - Sound on/off, effects volume and speech volume are stored only in `autisense_settings`. Legacy `autisense_sound_*` keys are migrated once and removed.
 
 ---
@@ -169,6 +171,8 @@ No account and no `demo=1` → redirect to `index.html`.
 | R1b      | Foundation fixes: storage safety, shared sound settings, editable persisted routines, activity retention, signup replacement, PIN recovery and rate limit, live cross-tab updates, login validation | ✅     |
 | R2       | Real appointments, Google Calendar and .ics export, weekly routine export, upcoming appointments and in-app reminders | ✅     |
 | R3       | Real contacts and primary-contact actions, demo-alert messaging, printable emergency card, data backup/import/deletion, and Hindi voice availability note | ✅     |
+| S1       | Clear child/caregiver navigation, PIN-screen return, switch-person links, and preserved active-child/demo navigation | ✅     |
+| S2       | Same-device child/caregiver communication, needs-attention acknowledgements, caregiver notes, privacy and notification controls | ✅     |
 
 > Assumption: Original, A, B and C were completed, and tokens ran out partway through D. Correct the table if that is wrong.
 
@@ -225,4 +229,8 @@ In `app.html` adapt to the saved child profile. Ages 3-5: larger cards, two colu
 - Prompt R1b completed: safe storage, editable routines, 90-day activity history, PIN recovery and lockout, cross-tab updates, and login validation.
 - Prompt R2 completed: persisted appointments, one-time legacy migration, Google Calendar and .ics exports, weekly routine calendar export, upcoming/past lists, and in-app reminders.
 - Prompt R3 completed: validated contacts and primary-contact actions, demo-only alert messaging, printable emergency card, JSON data backup/import/deletion, and Hindi voice availability guidance.
+- Prompt S1 completed: clearer Grown-ups navigation, PIN-screen return to child view, switch-person links, and active-child/demo-preserving navigation.
+- Prompt S2 completed: same-device activity acknowledgements, attention notifications, caregiver-to-child notes, and child privacy controls.
 - _Add new entries here as work continues._
+
+**S2 demo:** Open `app.html` and `caregiver.html` in two browser windows side by side in the same browser profile. Check in as Overwhelmed or Need Help, speak an attention phrase, or tap the break button; acknowledge it in the caregiver window and send a note. Verify the coming banner, note dismissal/seen status, and Overview badge. This does not sync across separate devices.

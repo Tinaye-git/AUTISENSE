@@ -482,6 +482,54 @@
         gap: 12px;
       }
 
+      .right-now-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .right-now-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .right-now-entry {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        background: var(--app-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+      }
+
+      .right-now-entry-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .overview-unread-badge {
+        display: inline-flex;
+        min-width: 22px;
+        min-height: 22px;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        padding: 0 6px;
+        border-radius: var(--radius-full);
+        background: var(--sage-100);
+        color: var(--text-main);
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+
+      .overview-unread-badge[hidden] {
+        display: none;
+      }
+
       .activity-item-row {
         display: flex;
         align-items: flex-start;
@@ -704,11 +752,12 @@
         display: none;
         position: fixed;
         inset: 0;
+        overflow-y: auto;
         background: rgba(21, 28, 24, 0.8);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         z-index: 99999;
-        align-items: center;
+        align-items: flex-start;
         justify-content: center;
         padding: 20px;
       }
@@ -730,6 +779,7 @@
         align-items: center;
         text-align: center;
         gap: 18px;
+        margin: auto;
       }
 
       .pin-lock-icon {
@@ -843,6 +893,7 @@
             href="app.html"
             class="btn-child-view-pill"
             title="Return to Child sensory space"
+            data-preserve-demo
           >
             <span>👶 Child View</span>
             <span aria-hidden="true">&rarr;</span>
@@ -892,7 +943,7 @@
             id="tab-overview"
             onclick="switchTab('overview')"
           >
-            <span>📊 Overview</span>
+            <span>📊 Overview<span class="overview-unread-badge" id="overview-unread-count" aria-label="Unread needs-attention items" hidden></span></span>
           </button>
           <button
             class="tab-btn"
@@ -971,9 +1022,62 @@
             </div>
           </div>
           <div style="display: flex; gap: 10px; align-items: center">
-            <a href="app.html" class="btn-child-view-pill"
+            <a href="app.html" class="btn-child-view-pill" data-preserve-demo
               >Open Child View &rarr;</a
             >
+          </div>
+        </div>
+
+        <div class="hub-card right-now-section" id="right-now-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Right now</h2>
+              <p style="font-size:.9rem;color:var(--text-muted)">Recent feelings and messages from the active child.</p>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:1rem">Latest mood</h3>
+            <p id="right-now-latest-mood" style="color:var(--text-muted)">No mood check-in yet.</p>
+          </div>
+          <div>
+            <h3 style="font-size:1rem">Last 5 things communicated</h3>
+            <div class="right-now-list" id="right-now-communications"></div>
+          </div>
+          <div>
+            <h3 style="font-size:1rem">Needs attention</h3>
+            <div class="right-now-list" id="right-now-attention"></div>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <div class="hub-card-header">
+            <div>
+              <h2>Send a note</h2>
+              <p style="font-size:.9rem;color:var(--text-muted)">A gentle note will appear in the child view.</p>
+            </div>
+          </div>
+          <form id="caregiver-note-form" class="right-now-section">
+            <div class="hub-form-group">
+              <label class="hub-label" for="caregiver-note-preset">Friendly note</label>
+              <select class="hub-select" id="caregiver-note-preset">
+                <option value="😊|Well done!">😊 Well done!</option>
+                <option value="🍽️|Lunch is soon">🍽️ Lunch is soon</option>
+                <option value="👋|I'm nearby">👋 I'm nearby</option>
+                <option value="🌿|Take your time">🌿 Take your time</option>
+                <option value="💛|I'm proud of you">💛 I'm proud of you</option>
+                <option value="🤝|I can help">🤝 I can help</option>
+              </select>
+            </div>
+            <div class="hub-form-group">
+              <label class="hub-label" for="caregiver-note-custom">Optional note (up to 60 characters)</label>
+              <input class="hub-input" id="caregiver-note-custom" maxlength="60" autocomplete="off">
+            </div>
+            <button type="submit" class="btn-child-view-pill">Send note</button>
+            <p id="caregiver-note-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
+          </form>
+          <div>
+            <h3 style="font-size:1rem;margin-top:12px">Recent notes</h3>
+            <div class="right-now-list" id="caregiver-note-status-list"></div>
           </div>
         </div>
 
@@ -1383,6 +1487,23 @@
               </select>
               <a href="profile.html" class="btn-lock-pill">+ Add Child</a>
             </div>
+            <a href="select.html" class="switch-person-link" data-preserve-demo>Switch person</a>
+          </div>
+
+          <div
+            class="hub-form-group"
+            style="padding-top: 14px; border-top: 1px solid var(--card-border)"
+          >
+            <label class="hub-label" for="show-attention-alerts">Needs-attention notifications</label>
+            <div style="display:flex;align-items:center;gap:10px">
+              <input
+                type="checkbox"
+                id="show-attention-alerts"
+                onchange="saveAttentionAlertsSetting(this.checked)"
+              />
+              <span style="font-size:.85rem;color:var(--text-muted)">Show needs-attention alerts</span>
+            </div>
+            <p id="attention-alerts-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
           </div>
 
           <div
@@ -1703,12 +1824,9 @@
           <button type="button" class="btn-lock-pill" id="forgot-pin-button" onclick="showForgotPin()">Forgot PIN?</button>
           <a
             href="app.html"
-            style="
-              font-size: 0.86rem;
-              color: var(--accent-primary);
-              text-decoration: underline;
-            "
-            >&larr; Return to Child View</a
+            class="btn-child-view-pill"
+            data-preserve-demo
+            >&larr; Back to child view</a
           >
         </div>
       </div>
@@ -1985,11 +2103,154 @@
       // ========================================================================
       function renderAllCaregiverViews() {
         renderChildHero();
+        renderCommunicationPanels();
         renderActivityFeeds();
         renderRoutineEditor();
         renderContacts();
         renderWellbeing();
         renderSettingsTab();
+      }
+
+      function getAttentionLabel(item) {
+        if (item.type === "mood") {
+          return `Mood check-in: ${item.value.moodName || "Feeling low"} ${item.value.emoji || ""}`.trim();
+        }
+        if (item.type === "aac") return String(item.value || "AAC message");
+        if (item.type === "attention" && item.value && item.value.label) {
+          return item.value.label;
+        }
+        return "Child asked for attention";
+      }
+
+      function appendRightNowEntry(container, text, timestamp) {
+        const row = document.createElement("div");
+        row.className = "right-now-entry";
+        const message = document.createElement("span");
+        message.textContent = text;
+        const time = document.createElement("span");
+        time.style.cssText = "font-size:.8rem;color:var(--text-muted);white-space:nowrap";
+        time.textContent = formatTimeAgo(timestamp);
+        row.append(message, time);
+        container.append(row);
+      }
+
+      function renderUnreadAttentionBadge(activities = null) {
+        const badge = document.getElementById("overview-unread-count");
+        if (!badge) return;
+        if (!activities) {
+          const child = getActiveChild();
+          activities = child ? getActivities(child.id) : [];
+        }
+        const count = activities.filter(item =>
+          item && item.priority === "attention" && !item.ackAt
+        ).length;
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+        badge.setAttribute("aria-label", `${count} unread needs-attention items`);
+      }
+
+      function renderRightNow() {
+        const child = getActiveChild();
+        const moodEl = document.getElementById("right-now-latest-mood");
+        const communicationsEl = document.getElementById("right-now-communications");
+        const attentionEl = document.getElementById("right-now-attention");
+        if (!moodEl || !communicationsEl || !attentionEl) return;
+
+        const activities = child ? getActivities(child.id) : [];
+        const latestMood = activities.find(item => item.type === "mood");
+        moodEl.textContent = latestMood
+          ? `${latestMood.value.emoji || "🙂"} Feeling ${latestMood.value.moodName || "checked in"} · ${new Date(latestMood.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+          : "No mood check-in yet.";
+
+        communicationsEl.replaceChildren();
+        const communications = activities.filter(item =>
+          item.type === "aac" ||
+          (item.type === "attention" && item.value && item.value.action === ATTENTION_EVENTS.breakButtonAction)
+        ).slice(0, 5);
+        if (!communications.length) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = "No messages yet.";
+          communicationsEl.append(empty);
+        } else {
+          communications.forEach(item => {
+            const message = item.type === "aac"
+              ? String(item.value || "")
+              : getAttentionLabel(item);
+            appendRightNowEntry(communicationsEl, message, item.timestamp);
+          });
+        }
+
+        attentionEl.replaceChildren();
+        const needsAttention = activities.filter(item =>
+          item.priority === "attention" && !item.ackAt
+        );
+        if (!needsAttention.length) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = "Nothing needs attention right now.";
+          attentionEl.append(empty);
+        } else {
+          needsAttention.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "right-now-entry";
+            const message = document.createElement("span");
+            message.textContent = `${getAttentionLabel(item)} · ${formatTimeAgo(item.timestamp)}`;
+            const actions = document.createElement("div");
+            actions.className = "right-now-entry-actions";
+            [
+              ["Got it", null],
+              ["I'm coming", "coming"]
+            ].forEach(([label, reply]) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "btn-lock-pill";
+              button.textContent = label;
+              button.addEventListener("click", () => {
+                if (!acknowledgeActivity(item.id, reply)) return;
+                renderCommunicationPanels();
+                renderActivityFeeds();
+              });
+              actions.append(button);
+            });
+            row.append(message, actions);
+            attentionEl.append(row);
+          });
+        }
+        renderUnreadAttentionBadge(activities);
+      }
+
+      function renderCaregiverMessageStatus() {
+        const container = document.getElementById("caregiver-note-status-list");
+        const child = getActiveChild();
+        if (!container) return;
+        container.replaceChildren();
+        const messages = child ? getChildMessages(child.id).slice(0, 5) : [];
+        if (!messages.length) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = "No notes sent yet.";
+          container.append(empty);
+          return;
+        }
+        messages.forEach(message => {
+          const row = document.createElement("div");
+          row.className = "right-now-entry";
+          const text = document.createElement("span");
+          text.textContent = `${message.emoji || "💛"} ${message.text}`;
+          const status = document.createElement("span");
+          status.style.cssText = "font-size:.8rem;color:var(--text-muted);white-space:nowrap";
+          status.textContent = message.seenAt
+            ? `Seen · ${formatTimeAgo(message.seenAt)}`
+            : "Not seen yet";
+          row.append(text, status);
+          container.append(row);
+        });
+      }
+
+      function renderCommunicationPanels() {
+        renderRightNow();
+        renderCaregiverMessageStatus();
       }
 
       let editingAppointmentId = null;
@@ -2575,6 +2836,19 @@
             </div>
           </div>
         `;
+        } else if (item.type === "attention") {
+          return `
+          <div class="activity-item-row">
+            <div class="activity-icon-badge">🛋️</div>
+            <div class="activity-row-content">
+              <div class="activity-row-header">
+                <span class="activity-type-pill pill-aac">Needs a break</span>
+                <span class="activity-time">${timeStr}</span>
+              </div>
+              <div class="activity-val-text">${getAttentionLabel(item)}</div>
+            </div>
+          </div>
+        `;
         }
         return "";
       }
@@ -2762,6 +3036,8 @@
           !Array.isArray(storedSettings)
             ? storedSettings
             : {};
+        const attentionAlerts = document.getElementById("show-attention-alerts");
+        if (attentionAlerts) attentionAlerts.checked = settings.showAttentionAlerts !== false;
 
         childSelect.innerHTML = children
           .map(
@@ -2823,6 +3099,29 @@
         updateSpeechVoiceNote();
       }
 
+      document.getElementById("caregiver-note-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const feedback = document.getElementById("caregiver-note-feedback");
+        const child = getActiveChild();
+        const [emoji, presetText] = document.getElementById("caregiver-note-preset").value.split("|");
+        const customText = document.getElementById("caregiver-note-custom").value.trim();
+        if (!child) {
+          feedback.textContent = "Choose a child profile before sending a note.";
+          return;
+        }
+        if (customText.length > 60) {
+          feedback.textContent = "Please keep the note to 60 characters or fewer.";
+          return;
+        }
+        if (!sendChildMessage(child.id, customText || presetText, emoji)) {
+          feedback.textContent = "We could not save this note. Please try again.";
+          return;
+        }
+        document.getElementById("caregiver-note-custom").value = "";
+        feedback.textContent = "Your note was sent.";
+        renderCaregiverMessageStatus();
+      });
+
       function requestedSpeechLanguage() {
         const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
         if (settings && settings.childSpeechLanguage !== "auto" &&
@@ -2856,6 +3155,7 @@
         STORAGE_KEYS.CHILDREN,
         STORAGE_KEYS.ACTIVE_CHILD,
         STORAGE_KEYS.ACTIVITY,
+        STORAGE_KEYS.MESSAGES,
         STORAGE_KEYS.SETTINGS,
         STORAGE_KEYS.CONTACTS,
         STORAGE_KEYS.WELLBEING,
@@ -2883,6 +3183,7 @@
         });
         if (!Array.isArray(data[STORAGE_KEYS.CHILDREN])) data[STORAGE_KEYS.CHILDREN] = [];
         if (!Array.isArray(data[STORAGE_KEYS.ACTIVITY])) data[STORAGE_KEYS.ACTIVITY] = [];
+        if (!Array.isArray(data[STORAGE_KEYS.MESSAGES])) data[STORAGE_KEYS.MESSAGES] = [];
         if (!Array.isArray(data[STORAGE_KEYS.CONTACTS])) data[STORAGE_KEYS.CONTACTS] = [];
         if (!data[STORAGE_KEYS.SETTINGS] || typeof data[STORAGE_KEYS.SETTINGS] !== "object") data[STORAGE_KEYS.SETTINGS] = {};
         if (!data[STORAGE_KEYS.WELLBEING] || typeof data[STORAGE_KEYS.WELLBEING] !== "object") data[STORAGE_KEYS.WELLBEING] = { journal: [] };
@@ -2902,6 +3203,7 @@
         const children = data[STORAGE_KEYS.CHILDREN];
         const contacts = data[STORAGE_KEYS.CONTACTS];
         const activities = data[STORAGE_KEYS.ACTIVITY];
+        const messages = data[STORAGE_KEYS.MESSAGES];
         const settings = data[STORAGE_KEYS.SETTINGS];
         const wellbeing = data[STORAGE_KEYS.WELLBEING];
         const routines = data[STORAGE_KEYS.ROUTINES];
@@ -2926,8 +3228,18 @@
           (contact.isPrimary === undefined || typeof contact.isPrimary === "boolean")
         )) return false;
         if (!Array.isArray(activities) || !activities.every(item =>
-          item && typeof item === "object" && ["mood", "routine", "aac"].includes(item.type)
+          item && typeof item === "object" && ["mood", "routine", "aac", "attention"].includes(item.type) &&
+          (item.priority === undefined || ["normal", "attention"].includes(item.priority)) &&
+          (item.ackAt === undefined || item.ackAt === null || Number.isFinite(item.ackAt)) &&
+          (item.reply === undefined || item.reply === null || item.reply === "coming")
         )) return false;
+        if (messages !== undefined && (!Array.isArray(messages) || !messages.every(message =>
+          message && typeof message === "object" && typeof message.id === "string" &&
+          typeof message.childId === "string" && typeof message.text === "string" &&
+          message.text.length > 0 && message.text.length <= 60 &&
+          typeof message.emoji === "string" && Number.isFinite(message.createdAt) &&
+          (message.seenAt === null || Number.isFinite(message.seenAt))
+        ))) return false;
         if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
         if (!wellbeing || typeof wellbeing !== "object" || Array.isArray(wellbeing)) return false;
         if (!routines || typeof routines !== "object" || Array.isArray(routines) ||
@@ -3061,6 +3373,28 @@
         }
         const feedback = document.getElementById("child-settings-feedback");
         if (feedback) feedback.textContent = "Child view preference saved.";
+        return true;
+      }
+
+      function saveAttentionAlertsSetting(enabled) {
+        const storedSettings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        const settings =
+          storedSettings &&
+          typeof storedSettings === "object" &&
+          !Array.isArray(storedSettings)
+            ? storedSettings
+            : {};
+        const previous = settings.showAttentionAlerts !== false;
+        settings.showAttentionAlerts = Boolean(enabled);
+        if (!setStorage(STORAGE_KEYS.SETTINGS, settings)) {
+          const toggle = document.getElementById("show-attention-alerts");
+          if (toggle) toggle.checked = previous;
+          return false;
+        }
+        const feedback = document.getElementById("attention-alerts-feedback");
+        if (feedback) feedback.textContent = enabled
+          ? "Needs-attention alerts are on."
+          : "Needs-attention alerts are off.";
         return true;
       }
 
@@ -3347,9 +3681,37 @@
         checkPinStatus();
       });
 
+      const knownAttentionActivityIds = new Set(
+        getActivities()
+          .filter(item => item && item.priority === "attention" && item.id)
+          .map(item => item.id)
+      );
+
+      function notifyForNewAttentionActivities() {
+        const fresh = getActivities().filter(item =>
+          item && item.priority === "attention" && item.id &&
+          !knownAttentionActivityIds.has(item.id)
+        );
+        fresh.forEach(item => knownAttentionActivityIds.add(item.id));
+        if (!fresh.length ||
+            !window.location.pathname.toLowerCase().includes("caregiver.html") ||
+            typeof Notification === "undefined" ||
+            Notification.permission !== "granted") return;
+        const settings = getStorage(STORAGE_KEYS.SETTINGS, {});
+        if (settings && settings.showAttentionAlerts === false) return;
+        fresh.forEach(() => {
+          try {
+            new Notification("New message from the child view", { silent: true });
+          } catch (error) {
+            console.warn("[AutiSense Notifications] Could not show a needs-attention alert:", error);
+          }
+        });
+      }
+
       window.addEventListener("storage", event => {
         if (!event.key || [
           STORAGE_KEYS.ACTIVITY,
+          STORAGE_KEYS.MESSAGES,
           STORAGE_KEYS.ROUTINES,
           STORAGE_KEYS.APPOINTMENTS,
           STORAGE_KEYS.ACTIVE_CHILD,
@@ -3358,8 +3720,10 @@
           STORAGE_KEYS.WELLBEING,
           STORAGE_KEYS.SETTINGS
         ].includes(event.key)) {
+          if (event.key === STORAGE_KEYS.ACTIVITY) notifyForNewAttentionActivities();
           if (event.key === STORAGE_KEYS.SETTINGS || !event.key) loadSoundSettings();
           if (isDashboardUnlocked) renderAllCaregiverViews();
+          else renderUnreadAttentionBadge();
         }
       });
     </script>

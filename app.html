@@ -6,7 +6,7 @@
     <title>AutiSense - Sensory-Friendly Autism Support App Prototype</title>
     <meta
       name="description"
-      content="Interactive prototype of AutiSense, an accessible, sensory-friendly autism support application featuring AAC communication, calming toolkit, visual routines, and caregiver telemetry."
+      content="Interactive prototype of AutiSense, a sensory-friendly child support application featuring AAC communication, calming tools, and visual routines."
     />
 
     <!-- Sensory-friendly Typography: Lexend (dyslexia-friendly) and Nunito (soft rounded) -->
@@ -526,80 +526,6 @@
         border-radius: 50%;
       }
 
-      /* Simulated Telemetry Live Pill */
-      .telemetry-banner {
-        background: var(--cream-warm);
-        border-bottom: 1px solid var(--card-border);
-        padding: 6px 12px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-around;
-        gap: 4px 8px;
-        font-size: 0.68rem;
-        color: var(--text-muted);
-        z-index: 35;
-      }
-
-      .telemetry-banner[hidden] {
-        display: none;
-      }
-
-      .telemetry-demo-label {
-        color: var(--sage-800);
-        background: var(--sage-100);
-        border-radius: var(--radius-full);
-        padding: 2px 6px;
-        font-size: 0.58rem;
-        font-weight: 800;
-        letter-spacing: 0.4px;
-        white-space: nowrap;
-      }
-
-      .telemetry-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-weight: 600;
-      }
-
-      .pulse-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #55a874;
-        display: inline-block;
-        animation: gentle-pulse 2s infinite ease-in-out;
-      }
-
-      .pulse-dot.elevated {
-        background: #d9534f;
-        animation: alert-pulse 0.8s infinite ease-in-out;
-      }
-
-      @keyframes gentle-pulse {
-        0%,
-        100% {
-          transform: scale(0.9);
-          opacity: 0.7;
-        }
-        50% {
-          transform: scale(1.3);
-          opacity: 1;
-        }
-      }
-      @keyframes alert-pulse {
-        0%,
-        100% {
-          transform: scale(1);
-          opacity: 0.8;
-        }
-        50% {
-          transform: scale(1.4);
-          opacity: 1;
-        }
-      }
-
       /* Main Viewport Content */
       .app-screen-viewport {
         flex: 1;
@@ -826,6 +752,48 @@
         padding: 14px 16px;
         margin-bottom: 20px;
         box-shadow: var(--shadow-soft);
+      }
+
+      .child-message-card,
+      .grown-up-coming-card {
+        background: var(--sage-50);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        color: var(--text-main);
+      }
+
+      body.theme-twilight .child-message-card,
+      body.theme-twilight .grown-up-coming-card {
+        background: var(--accent-soft);
+      }
+
+      .child-message-card[hidden],
+      .grown-up-coming-card[hidden] {
+        display: none;
+      }
+
+      .child-message-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--card-border);
+      }
+
+      .child-message-item:first-child {
+        border-top: 0;
+      }
+
+      .child-message-dismiss {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        background: var(--card-bg);
       }
 
       .mood-title {
@@ -1905,25 +1873,6 @@
         justify-content: space-between;
       }
 
-      .telemetry-cards-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-
-      .device-shell.view-expanded .telemetry-cards-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-
-      .telemetry-stat-card {
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        border-radius: var(--radius-md);
-        padding: 12px;
-        box-shadow: var(--shadow-soft);
-        position: relative;
-      }
-
       .stat-label {
         font-size: 0.72rem;
         color: var(--text-muted);
@@ -2329,6 +2278,13 @@
       </div>
 
       <div class="presenter-actions" id="presenter-actions" hidden>
+        <a
+          class="pres-btn"
+          href="select.html"
+          data-preserve-demo
+          >👤 Switch person</a
+        >
+
         <!-- Quick Presentation Tour Guide -->
         <button
           class="pres-btn"
@@ -2336,15 +2292,6 @@
           title="View 3-Minute Presentation Walkthrough"
         >
           📋 Presentation Script
-        </button>
-
-        <!-- Simulated Caregiver Alert Trigger -->
-        <button
-          class="pres-btn alert-trigger"
-          onclick="simulateThresholdAlert()"
-          title="Demonstrate Caregiver Telemetry Alert"
-        >
-          🚨 Test Sensory Alert
         </button>
 
         <!-- Viewport Toggle: Mobile Phone Frame vs Expanded Web View -->
@@ -2377,10 +2324,9 @@
           🕊️ Reduced Motion
         </button>
 
-        <label class="pres-switch">
-          <input type="checkbox" id="toggle-sensor-strip" />
-          <span>Show sensor strip</span>
-        </label>
+        <p style="font-size:.78rem;color:var(--text-muted);padding:4px 8px">
+          Your grown-up can see your feelings and messages.
+        </p>
 
         <!-- Sound On/Off Toggle (Defaults to OFF) -->
         <button
@@ -2462,25 +2408,6 @@
         </div>
 
         <!-- Simulated Hardware Status Bar (DEMO DATA) -->
-        <div class="telemetry-banner" id="telemetry-banner" hidden>
-          <span class="telemetry-demo-label">DEMO DATA</span>
-          <div class="telemetry-item" title="Simulated Heart Rate Telemetry">
-            <span class="pulse-dot" id="pulse-dot-indicator"></span>
-            <span>HR: <strong id="telemetry-hr-val">82 BPM</strong></span>
-          </div>
-          <div class="telemetry-item" title="Simulated Ambient Noise Level">
-            <span
-              >🎧 Noise:
-              <strong id="telemetry-noise-val">38 dB (Calm)</strong></span
-            >
-          </div>
-          <div class="telemetry-item" title="Simulated Geofence Status">
-            <span
-              >📍 <strong id="telemetry-gps-val">School Safe Zone</strong></span
-            >
-          </div>
-        </div>
-
         <!-- Spoken Message Banner (TTS Visual Feedback) -->
         <div class="toast-speech-banner" id="speech-toast">
           <span style="font-size: 1.3rem">🗣️</span>
@@ -2524,8 +2451,10 @@
                   <a
                     href="caregiver.html"
                     class="grown-up-lock-btn"
-                    title="Grown-up Area - Caregiver Hub"
-                    >🔒 Grown-up area</a
+                    title="Open the PIN-protected caregiver view"
+                    aria-label="Grown-ups. Open the PIN-protected caregiver view."
+                    data-preserve-demo
+                    >🔒 Grown-ups</a
                   >
                 </div>
               </div>
@@ -2569,6 +2498,26 @@
                 </div>
               </div>
             </div>
+
+            <div
+              class="grown-up-coming-card"
+              id="child-coming-banner"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <span>A grown-up knows and is coming 💛</span>
+                <button type="button" class="child-message-dismiss" id="dismiss-coming-banner">Dismiss</button>
+              </div>
+            </div>
+
+            <div
+              class="child-message-card"
+              id="child-caregiver-messages"
+              aria-label="Notes from your grown-up"
+              hidden
+            ></div>
 
             <!-- Emotional Check-in Quick Bar -->
             <div class="mood-checkin-card">
@@ -2615,7 +2564,7 @@
               <!-- 1. I Need a Break (Opens Calming Screen) -->
               <button
                 class="hero-action-card card-break"
-                onclick="navigateToScreen('calming')"
+                onclick="requestBreak()"
                 aria-label="I Need a Break - Opens calming screen"
               >
                 <div class="card-icon-box">
@@ -3277,70 +3226,6 @@
     </main>
 
     <!-- ==========================================================================
-       MODAL 1: SIMULATED SENSORY OVERLOAD CAREGIVER ALERT
-       ========================================================================== -->
-    <div class="modal-overlay" id="alert-modal">
-      <div class="modal-box">
-        <div class="modal-header-alert">
-          <div class="alert-icon-ring">🚨</div>
-          <div>
-            <h3 style="color: #c95b67; font-size: 1.15rem">
-              Caregiver Telemetry Alert
-            </h3>
-            <span
-              style="
-                font-size: 0.78rem;
-                color: var(--text-muted);
-                font-weight: 700;
-              "
-              >DEMONSTRATION SIMULATION</span
-            >
-          </div>
-        </div>
-
-        <div
-          style="
-            background: var(--app-bg);
-            border-radius: var(--radius-sm);
-            padding: 12px;
-            font-size: 0.84rem;
-            line-height: 1.45;
-            border: 1px solid var(--card-border);
-          "
-        >
-          <p>
-            <strong>Trigger Condition:</strong> Elevated Heart Rate (<strong
-              >118 BPM</strong
-            >) detected simultaneously with High Ambient Cafeteria Noise
-            (<strong>86 dB</strong>).
-          </p>
-          <p style="margin-top: 6px; color: var(--text-muted)">
-            Sensor trigger is demo data. No location is included.
-          </p>
-        </div>
-
-        <div style="margin-top:12px">
-          <strong>DEMO DATA:</strong> This sensor trigger is simulated and is not a real alert.
-          <div id="demo-alert-contact-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-          <p id="demo-alert-contact-note" style="font-size:.85rem;color:var(--text-muted);margin-top:6px"></p>
-        </div>
-
-        <div class="modal-actions">
-          <button
-            class="modal-btn-primary"
-            id="calming-send-btn"
-            onclick="acceptCalmingPromptForChild()"
-          >
-            🌸 Send Calming Mode
-          </button>
-          <button class="modal-btn-secondary" onclick="closeAlertModal()">
-            Dismiss
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==========================================================================
        MODAL 2: 3-MINUTE PRESENTATION WALKTHROUGH GUIDE
        ========================================================================== -->
     <div class="modal-overlay" id="pres-guide-modal">
@@ -3402,11 +3287,8 @@
           <p>
             1. Tap <strong>"My Daily Routine"</strong> to showcase First/Then
             visual schedule support and interactive task completion.<br />
-            2. Switch to <strong>"Caregiver Mode"</strong>: Show simulated
-            wearable telemetry (82 BPM, dB monitoring, Geofence map).<br />
-            3. Click <strong>"Test Sensory Alert"</strong> in the top toolbar to
-            demonstrate proactive threshold detection and remote calming
-            intervention!
+            2. Use the <strong>Grown-ups</strong> link to open the caregiver
+            area. Your grown-up can manage routines and messages there.
           </p>
         </div>
 
@@ -3445,9 +3327,6 @@
         audioCtx: null,
         oscillatorNode: null,
         noiseNode: null,
-        heartRate: 82,
-        noiseDb: 38,
-        stressState: "normal",
         isTwilight: false,
         isReducedMotion: false,
         isExpandedView: false,
@@ -3855,7 +3734,6 @@
       function handleAACCardClick(text, emoji) {
         state.selectedAACCards.push({ text, emoji });
         renderSentenceStrip();
-        playGentleChime(587.33, 0.14); // gentle D note feedback
       }
 
       function renderSentenceStrip() {
@@ -4251,13 +4129,92 @@
           .querySelectorAll(".mood-btn")
           .forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
-        const childName = getActiveDisplayChild().name;
         if (typeof logActivity === "function" &&
             !logActivity("mood", { moodName, emoji })) return;
-        showToastSpeech(
-          `${childName} checked in: Feeling ${moodName} ${emoji}`,
+      }
+
+      function requestBreak() {
+        logActivity("attention", {
+          action: ATTENTION_EVENTS.breakButtonAction,
+          label: "I need a break",
+          emoji: "🛋️"
+        });
+        navigateToScreen("calming");
+      }
+
+      const dismissedComingReplies = new Set();
+      let comingBannerTimeout = null;
+
+      function renderComingBanner() {
+        const banner = document.getElementById("child-coming-banner");
+        const child = typeof getActiveChild === "function" ? getActiveChild() : null;
+        if (!banner || !child) return;
+        clearTimeout(comingBannerTimeout);
+
+        const latestReply = getActivities(child.id).find(item =>
+          item.priority === "attention" && item.reply === "coming" &&
+          Number.isFinite(item.ackAt)
         );
-        playGentleChime(523.25, 0.16);
+        if (!latestReply || dismissedComingReplies.has(latestReply.id)) {
+          banner.hidden = true;
+          return;
+        }
+
+        const remaining = 120000 - (Date.now() - latestReply.ackAt);
+        if (remaining <= 0) {
+          banner.hidden = true;
+          return;
+        }
+        banner.dataset.activityId = latestReply.id;
+        banner.hidden = false;
+        comingBannerTimeout = setTimeout(() => {
+          if (banner.dataset.activityId === latestReply.id) banner.hidden = true;
+        }, remaining);
+      }
+
+      function renderCaregiverMessages() {
+        const container = document.getElementById("child-caregiver-messages");
+        const child = typeof getActiveChild === "function" ? getActiveChild() : null;
+        if (!container || !child) return;
+        const unseen = getChildMessages(child.id).filter(message => !message.seenAt);
+        container.replaceChildren();
+        if (!unseen.length) {
+          container.hidden = true;
+          return;
+        }
+
+        const heading = document.createElement("h3");
+        heading.textContent = "A note from your grown-up";
+        container.append(heading);
+        unseen.forEach(message => {
+          const row = document.createElement("div");
+          row.className = "child-message-item";
+          const emoji = document.createElement("span");
+          emoji.setAttribute("aria-hidden", "true");
+          emoji.textContent = message.emoji || "💛";
+          const text = document.createElement("p");
+          text.style.flex = "1";
+          text.textContent = message.text;
+          const dismiss = document.createElement("button");
+          dismiss.type = "button";
+          dismiss.className = "child-message-dismiss";
+          dismiss.textContent = "Got it";
+          dismiss.setAttribute("aria-label", `Dismiss note: ${message.text}`);
+          dismiss.addEventListener("click", () => {
+            if (markChildMessageSeen(message.id, child.id)) renderCaregiverMessages();
+          });
+          row.append(emoji, text, dismiss);
+          container.append(row);
+        });
+        container.hidden = false;
+      }
+
+      function dismissComingBanner() {
+        const banner = document.getElementById("child-coming-banner");
+        if (!banner) return;
+        if (banner.dataset.activityId) dismissedComingReplies.add(banner.dataset.activityId);
+        clearTimeout(comingBannerTimeout);
+        banner.hidden = true;
       }
 
       // --- Presentation Controls & Demonstrations ---
@@ -4282,21 +4239,6 @@
         toggle.setAttribute("aria-expanded", String(expanded));
       }
 
-      function applySensorStripSetting() {
-        const settings = getChildViewSettings();
-        const sensorToggle = document.getElementById("toggle-sensor-strip");
-        const sensorStrip = document.getElementById("telemetry-banner");
-        if (!sensorToggle || !sensorStrip) return;
-
-        const visible = settings.sensorStripVisible === true;
-        sensorToggle.checked = visible;
-        sensorStrip.hidden = !visible;
-        sensorToggle.addEventListener("change", () => {
-          sensorStrip.hidden = !sensorToggle.checked;
-          saveChildViewSetting("sensorStripVisible", sensorToggle.checked);
-        });
-      }
-
       function toggleSensoryTheme() {
         state.isTwilight = !state.isTwilight;
         document.body.classList.toggle("theme-twilight", state.isTwilight);
@@ -4318,34 +4260,6 @@
             ? "🕊️ Motion OFF"
             : "🕊️ Reduced Motion";
         }
-      }
-
-      // Simulated Caregiver Threshold Alert
-      function simulateThresholdAlert() {
-        // Simulate elevated heart rate and alert modal
-        state.heartRate = 118;
-        state.noiseDb = 86;
-        state.stressState = "elevated";
-
-        const hrEl = document.getElementById("telemetry-hr-val");
-        const cardHr = document.getElementById("card-hr-val");
-        const cardHrSub = document.getElementById("card-hr-sub");
-        const pulseDot = document.getElementById("pulse-dot-indicator");
-        const alertModal = document.getElementById("alert-modal");
-
-        if (hrEl) hrEl.textContent = "118 BPM (Elevated)";
-        if (cardHr)
-          cardHr.innerHTML =
-            '118 <span style="font-size:0.8rem; font-weight:500;">BPM</span>';
-        if (cardHrSub) {
-          cardHrSub.textContent = "▲ Elevated Stress Pattern";
-          cardHrSub.style.color = "#D9534F";
-        }
-        if (pulseDot) pulseDot.classList.add("elevated");
-
-        renderDemoAlertContactActions();
-        if (alertModal) alertModal.classList.add("active");
-        playGentleChime(440, 0.4);
       }
 
       function getPrimaryContactForChild() {
@@ -4372,68 +4286,6 @@
         link.href = `tel:${String(contact.phone).replace(/[^\d+]/g, "")}`;
         link.textContent = `📞 Call ${contact.name || "primary contact"}`;
         container.append(link);
-      }
-
-      function renderDemoAlertContactActions() {
-        const actions = document.getElementById("demo-alert-contact-actions");
-        const note = document.getElementById("demo-alert-contact-note");
-        if (!actions || !note) return;
-        actions.replaceChildren();
-        const contact = getPrimaryContactForChild();
-        const digits = contact && contact.phone ? contact.phone.replace(/\D/g, "") : "";
-        if (!contact || !digits) {
-          note.textContent = "Ask a grown-up to add a primary contact before sending a message.";
-          return;
-        }
-        const childName = getActiveDisplayChild().name;
-        const message = `AutiSense demo alert: the sensor trigger is demo data. Please check in with ${childName}.`;
-        const sms = document.createElement("a");
-        sms.className = "modal-btn-secondary";
-        sms.href = `sms:${contact.phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(message)}`;
-        sms.textContent = "Message primary contact";
-        actions.append(sms);
-        const whatsapp = document.createElement("a");
-        whatsapp.className = "modal-btn-secondary";
-        whatsapp.href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
-        whatsapp.target = "_blank";
-        whatsapp.rel = "noopener";
-        whatsapp.textContent = "Message on WhatsApp";
-        actions.append(whatsapp);
-        note.textContent = "This simulated sensor trigger is demo data; the message includes no location.";
-      }
-
-      function closeAlertModal() {
-        const alertModal = document.getElementById("alert-modal");
-        if (alertModal) alertModal.classList.remove("active");
-      }
-
-      function acceptCalmingPromptForChild() {
-        closeAlertModal();
-        navigateToScreen("calming");
-        const childName = getActiveDisplayChild().name;
-        showToastSpeech(
-          `Caregiver protocol active: Guided Calming Mode displayed for ${childName}.`,
-        );
-
-        // Gradually restore telemetry to simulate calming effect
-        setTimeout(() => {
-          state.heartRate = 82;
-          state.noiseDb = 38;
-          const hrEl = document.getElementById("telemetry-hr-val");
-          const cardHr = document.getElementById("card-hr-val");
-          const cardHrSub = document.getElementById("card-hr-sub");
-          const pulseDot = document.getElementById("pulse-dot-indicator");
-
-          if (hrEl) hrEl.textContent = "82 BPM";
-          if (cardHr)
-            cardHr.innerHTML =
-              '82 <span style="font-size:0.8rem; font-weight:500;">BPM</span>';
-          if (cardHrSub) {
-            cardHrSub.textContent = "● Normal Baseline Restored";
-            cardHrSub.style.color = "#557564";
-          }
-          if (pulseDot) pulseDot.classList.remove("elevated");
-        }, 5000);
       }
 
       function openPresentationGuide() {
@@ -4607,10 +4459,13 @@
       window.addEventListener("DOMContentLoaded", () => {
         loadAudioSettings();
         applyChildProfileDefaults();
-        applySensorStripSetting();
         updateClock();
         setInterval(updateClock, 10000);
         renderRoutine();
+        renderComingBanner();
+        renderCaregiverMessages();
+        document.getElementById("dismiss-coming-banner")
+          .addEventListener("click", dismissComingBanner);
         updateAACCategoryCounts();
         scheduleRoutineMidnightRefresh();
       });
@@ -4630,11 +4485,14 @@
           "autisense_routines",
           "autisense_activeChild",
           "autisense_settings",
-          "autisense_contacts"
+          "autisense_contacts",
+          "autisense_messages"
         ].includes(event.key)) {
           if (event.key === "autisense_settings" || !event.key) loadAudioSettings();
           applyChildProfileDefaults();
           renderRoutine();
+          renderComingBanner();
+          renderCaregiverMessages();
           updateAudioUI();
         }
       });
