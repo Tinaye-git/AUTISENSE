@@ -56,7 +56,7 @@ app.config.update(
 )
 
 if not app.config["SECRET_KEY"]:
-    raise RuntimeError("SECRET_KEY must be configured in backend/.env")
+    raise RuntimeError("SECRET_KEY must be configured in app/backend/.env")
 
 CORS(
     app,

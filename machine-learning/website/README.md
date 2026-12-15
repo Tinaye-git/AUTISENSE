@@ -9,8 +9,11 @@ This directory contains the responsive React and TypeScript website for the Auti
 
 ## Install dependencies
 
+Run all npm commands from the repository root, entering the website directory
+first:
+
 ```powershell
-cd website
+Set-Location machine-learning\website
 npm install
 ```
 
@@ -28,7 +31,7 @@ Vite prints the local URL, normally `http://localhost:5173`.
 npm run build
 ```
 
-The production files are written to `website/dist/`.
+The production files are written to `dist/`.
 
 To preview the build locally:
 

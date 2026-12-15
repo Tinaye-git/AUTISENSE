@@ -41,14 +41,14 @@ This file records the current state of the existing workspace. It is based on fi
 
 | Dataset | Location | Purpose | Status |
 |---|---|---|---|
-| Raw dataset | `autism_assistive_monitoring_raw.csv` | Source data | Present |
-| Data dictionary | `data_dictionary.csv` | Column documentation | Present |
-| Cleaned dataset | `Cleaned and model ready dataset/autism_assistive_monitoring_cleaned.csv` | Cleaned phase-1 output | Present |
-| Model-ready dataset | `Cleaned and model ready dataset/autism_assistive_monitoring_model_ready.csv` | 24,192-row, 27-column training input | Present |
+| Raw dataset | `autism_assistive_monitoring_raw.csv` | Source data | Local only; excluded from Git |
+| Data dictionary | `data_dictionary.csv` | Column documentation | Local only; excluded from Git |
+| Cleaned dataset | `Cleaned and model ready dataset/autism_assistive_monitoring_cleaned.csv` | Cleaned phase-1 output | Local only; excluded from Git |
+| Model-ready dataset | `Cleaned and model ready dataset/autism_assistive_monitoring_model_ready.csv` | 24,192-row, 27-column training input | Local only; excluded from Git |
 | Preprocessing notebook | `02_Data_Preprocessing.ipynb` | Phase-1 preprocessing implementation | Present |
-| Preprocessing archive | `Phase1_Preprocessing_Outputs.zip` | Bundled phase-1 outputs | Present |
+| Preprocessing archive | `Phase1_Preprocessing_Outputs.zip` | Bundled phase-1 outputs | Local only; excluded from Git |
 
-The model-ready data has 19,152 training rows / 19 participants and 5,040 test rows / 5 participants. The project reports zero participant overlap.
+The dataset files are available in the local working copy under `machine-learning/` but are intentionally not included in the public repository. The model-ready data has 19,152 training rows / 19 participants and 5,040 test rows / 5 participants. The project reports zero participant overlap.
 
 ## 3. Completed Components
 

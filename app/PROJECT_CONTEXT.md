@@ -1,6 +1,6 @@
 # AutiSense
 
-AutiSense is a sensory-friendly, ML-assisted support app for autistic children and teens (3-17) and their caregivers.
+AutiSense is a sensory-friendly support app for autistic children and teens (3-17) and their caregivers. It does not currently integrate the separate AAMS research models in `machine-learning/`.
 
 ## Current status
 
@@ -13,7 +13,7 @@ AutiSense is a sensory-friendly, ML-assisted support app for autistic children a
 | Caregiver overview, activity, routines, contacts, sensory journal, and appointments | Done | Available behind the caregiver PIN screen. |
 | Feelings mirror | Planned | Feelings appear in AAC and mood check-ins; no separate mirror/practice screen was found. |
 | Behaviour assistant | In progress | No assistant implementation found yet; intended guidance should use fixed safety rules, not ML. |
-| Emotion-recognition ML | In progress | No model, dataset, or ML dependency is currently in the project. |
+| Emotion-recognition ML | Not integrated | Research models are maintained separately in `machine-learning/`; the app does not load or use them. |
 
 ## Features
 
@@ -78,7 +78,7 @@ backend/README.md        Backend setup and email notes
 
 ## How to run
 
-Use two PowerShell windows from the project root (`H:\AUTISENSE`).
+Use two PowerShell windows from the `app` folder. This app runs independently of the research project in `machine-learning/`.
 
 **1. Start the static front end**
 
@@ -124,7 +124,7 @@ The API listens on `http://127.0.0.1:5000`. Create and verify an account at `htt
 
 ## ML status
 
-- Emotion recognition and the behaviour assistant are in development/planning; no model or ML library is present in the current code.
+- Emotion recognition and the behaviour assistant are not implemented in this app; its code does not load or use the separate research models.
 - Planned datasets: **FER-2013** and **FER-Autism**. No dataset files are included in the repository.
 - TODO: confirm dataset suitability, permissions, and intended use before collecting or training on data.
 
