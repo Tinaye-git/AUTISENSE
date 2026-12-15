@@ -1,0 +1,13 @@
+{
+  "model_name": "knn",
+  "best_params": {
+    "n_neighbors": 3,
+    "weights": "uniform",
+    "metric": "euclidean",
+    "p": 1
+  },
+  "best_score": 0.025398588525474986,
+  "optimization_metric": "recall",
+  "n_splits": 5,
+  "random_state": 42
+}

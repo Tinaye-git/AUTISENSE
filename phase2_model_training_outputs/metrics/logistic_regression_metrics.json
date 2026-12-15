@@ -1,0 +1,20 @@
+{
+  "model_name": "logistic_regression",
+  "accuracy": 0.7998015873015873,
+  "precision_class_0": 0.9840039990002499,
+  "recall_class_0": 0.8064317902498975,
+  "f1_class_0": 0.8864122481143758,
+  "precision_class_1": 0.0904716073147257,
+  "recall_class_1": 0.5949367088607594,
+  "f1_class_1": 0.1570593149540518,
+  "roc_auc": 0.7527302568463846,
+  "pr_auc": 0.3154618725000037,
+  "confusion_matrix": {
+    "tn": 3937,
+    "fp": 945,
+    "fn": 64,
+    "tp": 94
+  },
+  "support_class_0": 4882,
+  "support_class_1": 158
+}

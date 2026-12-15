@@ -1,3 +1,4 @@
+
 .env
 backend/.env
 backend/accounts.db
@@ -6,3 +7,35 @@ backend/accounts.db-wal
 backend/.venv/
 __pycache__/
 *.py[cod]
+
+# Python environments
+.venv/
+.venv-1/
+.venv-compat/
+__pycache__/
+*.py[cod]
+
+# Node and website build output
+website/node_modules/
+website/dist/
+
+# Dataset privacy: keep private/participant-level data out of source control
+*.csv
+*.npy
+*.npz
+*.parquet
+
+# Keep aggregate experimental result files in version control
+!phase2_model_training_outputs/models/random_forest_feature_importance.csv
+!phase3_model_optimization/results/**/*.csv
+
+# Serialized model and archive artifacts
+*.pkl
+*.joblib
+*.zip
+
+# Local logs and editor state
+*.log
+.vscode/
+.idea/
+

@@ -1,0 +1,9 @@
+{
+  "model_name": "knn",
+  "n_neighbors": 5,
+  "metric": "minkowski",
+  "class_weight_support": false,
+  "training_timestamp": "2026-12-15T12:52:12.277842",
+  "n_samples": 19152,
+  "n_features": 23
+}

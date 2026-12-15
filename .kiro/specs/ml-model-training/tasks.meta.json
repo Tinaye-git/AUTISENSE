@@ -1,0 +1,283 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Set up project structure and dependencies": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318058273
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318074513
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318117833
+      }
+    ],
+    "2.1 Create DataLoader class in src/data_loader.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318058586
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318123265
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318171992
+      }
+    ],
+    "3.1 Create FeaturePreprocessor class in src/preprocessing.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318059462
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318172392
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318554204
+      }
+    ],
+    "4.1 Create LogisticRegressionTrainer class in src/logistic_regression.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318059843
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318562150
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318646639
+      }
+    ],
+    "5.1 Create RandomForestTrainer class in src/random_forest.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318059960
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318647204
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318647837
+      }
+    ],
+    "6.1 Create DecisionTreeTrainer class in src/decision_tree.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060067
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318648467
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318649037
+      }
+    ],
+    "7.1 Create KNNTrainer class in src/knn.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060170
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318649683
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318649935
+      }
+    ],
+    "8. Checkpoint - Ensure core modules are complete": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060270
+      },
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318657660
+      }
+    ],
+    "9.1 Create ModelEvaluator class in src/evaluation.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060439
+      }
+    ],
+    "9.2 Add confusion matrix visualization methods": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060532
+      }
+    ],
+    "9.3 Add ROC and PR curve visualization methods": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060642
+      }
+    ],
+    "9.4 Add feature importance visualization method": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318060828
+      }
+    ],
+    "9.5 Add comparison report generation methods": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061037
+      }
+    ],
+    "10.1 Create TrainingPipeline class in src/train_all.py": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061123
+      }
+    ],
+    "10.2 Implement pipeline orchestration methods": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061235
+      }
+    ],
+    "10.3 Create main() entry point function": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061354
+      }
+    ],
+    "11.1 Generate data leakage resolution documentation": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061552
+      }
+    ],
+    "11.2 Generate SMOTE exploration guidance": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061689
+      }
+    ],
+    "12.1 Write comprehensive README.md": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061827
+      }
+    ],
+    "13.1 Run complete training pipeline": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318061947
+      }
+    ],
+    "13.2 Validate all output artifacts": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318062070
+      }
+    ],
+    "13.3 Verify correctness and reproducibility": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318062234
+      }
+    ],
+    "14. Final checkpoint - Review and documentation": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318062520
+      }
+    ],
+    "2. Implement Data Loader Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318172150
+      }
+    ],
+    "3. Implement Feature Preprocessing Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318554333
+      }
+    ],
+    "4. Implement Logistic Regression Trainer Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318646790
+      }
+    ],
+    "5. Implement Random Forest Trainer Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318648009
+      }
+    ],
+    "6. Implement Decision Tree Trainer Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318649148
+      }
+    ],
+    "7. Implement KNN Trainer Module": [
+      {
+        "executionId": "ccafaeac-84f5-447f-bdd0-1396ebd7878f",
+        "chatSessionId": "sess_f6388ff0-ba97-4f7f-ac1d-b25eefc590e9",
+        "timestamp": 1797318650025
+      }
+    ]
+  }
+}

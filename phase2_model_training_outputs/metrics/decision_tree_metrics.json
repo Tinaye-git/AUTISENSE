@@ -1,0 +1,20 @@
+{
+  "model_name": "decision_tree",
+  "accuracy": 0.7898809523809524,
+  "precision_class_0": 0.9768021950611125,
+  "recall_class_0": 0.802130274477673,
+  "f1_class_0": 0.880890788437746,
+  "precision_class_1": 0.06304558680892337,
+  "recall_class_1": 0.41139240506329117,
+  "f1_class_1": 0.10933557611438183,
+  "roc_auc": 0.6304987580313111,
+  "pr_auc": 0.11730097576965959,
+  "confusion_matrix": {
+    "tn": 3916,
+    "fp": 966,
+    "fn": 93,
+    "tp": 65
+  },
+  "support_class_0": 4882,
+  "support_class_1": 158
+}
