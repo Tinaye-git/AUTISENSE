@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify your email - AutiSense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body { font-family: Nunito, system-ui, sans-serif; background: var(--bg-canvas); color: var(--text-main); min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    main { width: min(100%, 560px); padding: 32px; border: 1px solid var(--card-border); border-radius: var(--radius-lg); background: var(--card-bg); box-shadow: var(--shadow-soft); }
+    h1 { font-family: Lexend, sans-serif; margin-bottom: 12px; }
+    p { margin: 10px 0; color: var(--text-muted); }
+    .message { min-height: 48px; margin: 16px 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--sage-50); }
+    .form-group { margin: 16px 0; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; border: 1px solid var(--card-border); border-radius: var(--radius-sm); font: inherit; background: var(--card-bg); color: var(--text-main); }
+    button { width: 100%; padding: 14px; border-radius: var(--radius-full); background: var(--accent-primary); color: white; font: inherit; font-weight: 800; cursor: pointer; }
+    a { color: var(--accent-primary); font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content">
+    <a href="index.html">🌿 AutiSense</a>
+    <h1>Email verification</h1>
+    <p id="verify-message" class="message" role="status" aria-live="polite">Checking your verification link…</p>
+    <form id="resend-form" hidden>
+      <p>You can request a fresh verification link below.</p>
+      <div class="form-group">
+        <label for="verify-email">Email address</label>
+        <input id="verify-email" type="email" autocomplete="email" required>
+      </div>
+      <button id="resend-button" type="submit">Resend verification email</button>
+    </form>
+    <p><a href="login.html">Go to log in</a></p>
+    <p><a href="select.html?demo=1">Try the demo</a></p>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    const message = document.getElementById('verify-message');
+    const resendForm = document.getElementById('resend-form');
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+
+    async function verifyEmail() {
+      if (!token) {
+        message.textContent = 'This verification link is not valid. Request a new one.';
+        resendForm.hidden = false;
+        return;
+      }
+      try {
+        const result = await accountApiRequest(`/api/verify/${encodeURIComponent(token)}`);
+        message.textContent = result.message;
+      } catch (error) {
+        message.textContent = error.data && error.data.message
+          ? error.data.message
+          : error.status
+            ? error.message
+            : 'We could not reach the account service. You can still try the demo.';
+        if (error.data && ['expired', 'invalid'].includes(error.data.state)) {
+          resendForm.hidden = false;
+        }
+      }
+    }
+
+    resendForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('resend-button');
+      button.disabled = true;
+      try {
+        const result = await accountApiRequest('/api/resend-verification', {
+          method: 'POST',
+          body: JSON.stringify({ email: document.getElementById('verify-email').value })
+        });
+        message.textContent = result.message;
+        button.textContent = 'Please wait one minute before resending';
+        window.setTimeout(() => {
+          button.disabled = false;
+          button.textContent = 'Resend verification email';
+        }, 60000);
+      } catch (error) {
+        message.textContent = error.status ? error.message : 'We could not reach the account service. You can still try the demo.';
+        button.disabled = false;
+      }
+    });
+
+    verifyEmail();
+  </script>
+</body>
+</html>

@@ -17,6 +17,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="shared.css" />
+    <link rel="stylesheet" href="calls.css" />
 
     <script>
       (function () {
@@ -24,16 +25,17 @@
         const protectedPage =
           path.includes("select.html") ||
           path.includes("app.html") ||
-          path.includes("caregiver.html");
+          path.includes("caregiver.html") ||
+          path.includes("profile.html");
         if (!protectedPage) return;
 
         const demoRequested =
           new URLSearchParams(window.location.search).get("demo") === "1";
-        let accountValue = null;
+        let authenticatedMarker = null;
         let sessionDemoFlag = false;
         let storageBlocked = false;
         try {
-          accountValue = localStorage.getItem("autisense_account");
+          authenticatedMarker = JSON.parse(localStorage.getItem("autisense_session") || "null");
           sessionDemoFlag = sessionStorage.getItem("autisense_demo") === "1";
           if (demoRequested) sessionStorage.setItem("autisense_demo", "1");
         } catch (error) {
@@ -45,11 +47,12 @@
         }
 
         const demoFlag = demoRequested || sessionDemoFlag;
-        const shouldRedirect = !accountValue && !demoFlag;
-        console.log(
-          "[AutiSense Guard] autisense_account:",
-          accountValue === null ? null : "present",
-        );
+        const hasAuthenticatedSession =
+          authenticatedMarker &&
+          (typeof authenticatedMarker.userId === "string" ||
+            Number.isInteger(authenticatedMarker.userId)) &&
+          typeof authenticatedMarker.email === "string";
+        const shouldRedirect = !hasAuthenticatedSession && !demoFlag;
         console.log("[AutiSense Guard] demo flag:", demoFlag);
         console.log(
           "[AutiSense Guard] decision:",
@@ -2232,6 +2235,70 @@
         display: flex;
       }
 
+      .location-sharing-notice {
+        position: sticky;
+        top: 0;
+        z-index: 15;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+        padding: 10px 12px;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .location-sharing-notice[hidden] {
+        display: none;
+      }
+
+      .location-sharing-notice button {
+        min-width: 48px;
+        min-height: 44px;
+        margin-left: auto;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: transparent;
+        color: var(--accent-primary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .location-sharing-explanation {
+        max-width: min(92vw, 420px);
+        padding: 20px;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        background: var(--card-bg);
+        color: var(--text-main);
+      }
+
+      .location-sharing-explanation::backdrop {
+        background: rgba(15, 24, 19, 0.45);
+      }
+
+      .location-sharing-explanation button {
+        min-height: 44px;
+        margin-top: 12px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: var(--accent-primary);
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      #child-location-sharing-status {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+      }
+
       /* Responsive adjustments */
       @media (max-width: 480px) {
         body {
@@ -2250,7 +2317,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-autisense-role="child">
     <!-- ==========================================================================
        PRESENTER TOOLBAR (ACADEMIC DEMONSTRATION CONTROLS)
        ========================================================================== -->
@@ -2325,7 +2392,7 @@
         </button>
 
         <p style="font-size:.78rem;color:var(--text-muted);padding:4px 8px">
-          Your grown-up can see your feelings and messages.
+          Your grown-up can see your feelings and messages. If location sharing is on, a notice stays visible while your app is open.
         </p>
 
         <!-- Sound On/Off Toggle (Defaults to OFF) -->
@@ -2418,6 +2485,17 @@
            SCREENS VIEWPORT
            ====================================================================== -->
         <div class="app-screen-viewport">
+          <div id="location-sharing-notice" class="location-sharing-notice" role="status" aria-live="polite" hidden>
+            <span aria-hidden="true">📍</span>
+            <span>Your grown-up can see where you are</span>
+            <button id="location-sharing-why" type="button" aria-haspopup="dialog">Why?</button>
+          </div>
+          <p id="child-location-sharing-status" role="status" aria-live="polite" hidden></p>
+          <dialog id="location-sharing-explanation" class="location-sharing-explanation" aria-labelledby="location-sharing-explanation-title">
+            <h2 id="location-sharing-explanation-title">Why can my grown-up see me?</h2>
+            <p>Your grown-up turned on location sharing. Your app shares your location only while it is open. It does not save where you go. You can ask your grown-up to stop sharing any time.</p>
+            <button id="location-sharing-explanation-close" type="button">Got it</button>
+          </dialog>
           <!-- ====================================================================
              SCREEN 1: CHILD-FRIENDLY HOME SCREEN
              ==================================================================== -->
@@ -2644,6 +2722,34 @@
                   <p id="home-routine-description">Check what is happening now and what comes next.</p>
                 </div>
               </button>
+            </div>
+
+            <section class="call-card child-call-card" aria-labelledby="child-call-title">
+              <div>
+                <h3 id="child-call-title">Call my grown-up</h3>
+                <p>Free internet call (both devices must have AutiSense open).</p>
+              </div>
+              <p class="call-status-line" id="child-call-status" role="status" aria-live="polite">Checking call setup…</p>
+              <div class="call-actions child-call-actions">
+                <button class="call-action-button" type="button" data-call-type="audio" disabled>
+                  <span aria-hidden="true">📞</span><span>Call my grown-up</span>
+                </button>
+                <button class="call-action-button" type="button" data-call-type="video" disabled>
+                  <span aria-hidden="true">📷</span><span>Video</span>
+                </button>
+              </div>
+              <button class="call-help-button" id="child-call-help-button" type="button">
+                I need help
+              </button>
+              <button class="call-backup-button" type="button" data-call-backup hidden>Use backup room</button>
+            </section>
+
+            <div class="call-overlay" id="child-pairing-result" hidden>
+              <section class="call-panel" role="status" aria-live="polite">
+                <h2 id="child-pairing-result-title">Paired!</h2>
+                <p id="child-pairing-result-message">This device is ready to call your grown-up.</p>
+                <button class="call-answer-button" id="child-pairing-result-dismiss" type="button">Continue</button>
+              </section>
             </div>
 
             <!-- Quick Routine Status Pill -->
@@ -4481,14 +4587,14 @@
 
       window.addEventListener("storage", event => {
         if (!event.key || [
-          "autisense_activity",
-          "autisense_routines",
-          "autisense_activeChild",
-          "autisense_settings",
-          "autisense_contacts",
-          "autisense_messages"
+          storageKey(STORAGE_KEYS.ACTIVITY),
+          storageKey(STORAGE_KEYS.ROUTINES),
+          storageKey(STORAGE_KEYS.ACTIVE_CHILD),
+          storageKey(STORAGE_KEYS.SETTINGS),
+          storageKey(STORAGE_KEYS.CONTACTS),
+          storageKey(STORAGE_KEYS.MESSAGES)
         ].includes(event.key)) {
-          if (event.key === "autisense_settings" || !event.key) loadAudioSettings();
+          if (event.key === storageKey(STORAGE_KEYS.SETTINGS) || !event.key) loadAudioSettings();
           applyChildProfileDefaults();
           renderRoutine();
           renderComingBanner();
@@ -4498,5 +4604,7 @@
       });
     </script>
     <script src="shared.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="calls.js"></script>
   </body>
 </html>

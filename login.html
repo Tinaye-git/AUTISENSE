@@ -248,6 +248,12 @@
       justify-content: center;
       gap: 8px;
     }
+    #login-demo-banner[hidden],
+    #legacy-account-notice[hidden],
+    #resend-verification-button[hidden],
+    #legacy-data-migration[hidden] {
+      display: none !important;
+    }
 
     body.theme-twilight .demo-notice-banner {
       background: #2E2514;
@@ -483,7 +489,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Top Demo Status Banner -->
-  <aside class="demo-notice-banner" role="status" aria-label="Demo status banner">
+  <aside class="demo-notice-banner" id="login-demo-banner" role="status" aria-label="Demo status banner" hidden>
     <span class="demo-pill" aria-hidden="true">Demo</span>
     <span>Demo: no real account is created. Information stays in your own browser.</span>
   </aside>
@@ -515,6 +521,9 @@
 
       <!-- Feedback Area (Accessible Live Region) -->
       <div id="login-feedback" class="feedback-message" role="alert" aria-live="polite"></div>
+      <div id="legacy-account-notice" class="feedback-message success" role="status" aria-live="polite" hidden>
+        A saved local-only account was found on this device. Create a real account to use email verification; your child profiles remain on this device.
+      </div>
 
       <!-- Form -->
       <form class="auth-form" id="login-form" novalidate>
@@ -527,6 +536,7 @@
         <div class="form-group">
           <label for="login-password" class="form-label">Password</label>
           <input type="password" id="login-password" class="form-input" autocomplete="current-password" placeholder="Enter your password" required aria-required="true">
+          <a href="forgot-password.html" style="font-size: 0.9rem; font-weight: 700;">Forgot password?</a>
         </div>
 
         <button type="submit" class="btn-submit" id="btn-login">
@@ -535,14 +545,25 @@
         </button>
 
       </form>
+      <button type="button" class="btn-demo-pill" id="resend-verification-button" hidden>Resend verification email</button>
+
+      <section class="demo-quickfill-box" id="legacy-data-migration" aria-labelledby="legacy-data-title" hidden>
+        <strong id="legacy-data-title">We found saved data from before accounts. Is it yours?</strong>
+        <p id="legacy-data-feedback" role="status" aria-live="polite"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn-demo-pill" id="add-legacy-data">Add it to this account</button>
+          <button type="button" class="btn-demo-pill" id="delete-legacy-data">Delete it</button>
+          <button type="button" class="btn-demo-pill" id="defer-legacy-data">Decide later</button>
+        </div>
+      </section>
 
       <!-- Demo Quick Help -->
-      <div class="demo-quickfill-box">
+      <div class="demo-quickfill-box" id="demo-quick-help">
         <strong>Exploring the student prototype?</strong>
         <p>If you haven't created an account yet, you can create one in 60 seconds or jump straight into the demo views.</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
           <a href="select.html?demo=1" class="btn-demo-pill">✨ Try the demo directly</a>
-          <button type="button" class="btn-demo-pill" style="cursor: pointer;" onclick="quickFillExistingDemo()">📝 Auto-fill saved account</button>
+          <button type="button" class="btn-demo-pill" style="cursor: pointer;" onclick="quickFillExistingDemo()">📝 Use saved email</button>
         </div>
       </div>
 
@@ -555,8 +576,9 @@
     </section>
   </main>
 
+  <script src="shared.js"></script>
   <!-- ==========================================================================
-       VANILLA JAVASCRIPT: AUTHENTICATION & WEBCRYPTO VERIFICATION
+       VANILLA JAVASCRIPT: SERVER-SIDE AUTHENTICATION
        ========================================================================== -->
   <script>
     // Theme Switcher
@@ -566,7 +588,9 @@
       if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
       try {
         setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
-      } catch (err) {}
+      } catch (err) {
+        console.warn('[AutiSense Theme] Could not update theme preference:', err);
+      }
     }
 
     try {
@@ -580,35 +604,14 @@
       }
     } catch (err) {}
 
-    /* ==========================================================================
-       CLIENT-SIDE SALTED SHA-256 HASHING (WEB CRYPTO API)
-       NOTE: A Flask backend with secure server-side authentication will replace
-       this client-side demo verification in production.
-       ========================================================================== */
-    function hexToBytes(hex) {
-      const bytes = new Uint8Array(hex.length / 2);
-      for (let i = 0; i < hex.length; i += 2) {
-        bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
-      }
-      return bytes;
-    }
-
-    async function hashPasswordWithSalt(password, saltHex) {
-      const enc = new TextEncoder();
-      const saltBytes = hexToBytes(saltHex);
-      const passBytes = enc.encode(password);
-      const combined = new Uint8Array(saltBytes.length + passBytes.length);
-      combined.set(saltBytes, 0);
-      combined.set(passBytes, saltBytes.length);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', combined);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
     const loginFeedback = document.getElementById('login-feedback');
+    const resendButton = document.getElementById('resend-verification-button');
+    let resendEmail = '';
+    let resendCooldown = false;
 
     function showFeedback(message, type = 'error') {
       loginFeedback.className = `feedback-message ${type}`;
-      loginFeedback.innerHTML = `<span aria-hidden="true">${type === 'error' ? '⚠️' : '🌿'}</span> <span>${message}</span>`;
+      loginFeedback.textContent = message;
       loginFeedback.style.display = 'flex';
       loginFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -618,15 +621,64 @@
       loginFeedback.innerHTML = '';
     }
 
-    // Helper: auto-fill stored account if present
+    function routeAfterLogin() {
+      window.location.href = getChildren().length === 0 ? 'profile.html' : 'select.html';
+    }
+
+    function offerLegacyDataChoice() {
+      const alreadyDecided = getStorage(STORAGE_KEYS.LEGACY_DATA_CHOICE, false) === true;
+      if (alreadyDecided || !hasUnscopedLegacyData()) {
+        routeAfterLogin();
+        return false;
+      }
+      document.getElementById('legacy-data-migration').hidden = false;
+      document.getElementById('login-form').hidden = true;
+      document.getElementById('resend-verification-button').hidden = true;
+      document.getElementById('demo-quick-help').hidden = true;
+      return true;
+    }
+
+    function completeLegacyDataChoice(action) {
+      const succeeded = action === 'add'
+        ? addLegacyDataToCurrentAccount()
+        : deleteUnscopedLegacyData();
+      if (!succeeded) {
+        document.getElementById('legacy-data-feedback').textContent =
+          'We could not update the saved data. Please check your browser storage and try again.';
+        return;
+      }
+      routeAfterLogin();
+    }
+
+    document.getElementById('add-legacy-data').addEventListener('click', () => {
+      completeLegacyDataChoice('add');
+    });
+    document.getElementById('delete-legacy-data').addEventListener('click', () => {
+      completeLegacyDataChoice('delete');
+    });
+    document.getElementById('defer-legacy-data').addEventListener('click', routeAfterLogin);
+
+    // Help identify accounts created by the original local-only prototype.
+    try {
+      const localAccount = getAccount();
+      const noticed = getStorage('autisense_legacy_account_notice_seen', false);
+      if (localAccount && (localAccount.passwordHash || localAccount.salt) && !noticed) {
+        document.getElementById('legacy-account-notice').hidden = false;
+        setStorage('autisense_legacy_account_notice_seen', true);
+      }
+    } catch (err) {
+      console.warn('[AutiSense Auth] Could not check for a local-only account:', err);
+    }
+
+    // Helper: auto-fill the email from account metadata saved on this device.
     function quickFillExistingDemo() {
       clearFeedback();
       const account = getStorage('autisense_account', null);
       if (account) {
         document.getElementById('login-email').value = account.email || '';
-        showFeedback(`Found saved caregiver account for "${account.name}". Please enter your password or create a new password on the sign up page.`, 'success');
+        showFeedback(`Email filled for ${account.name || 'your account'}. Enter your password to continue.`, 'success');
       } else {
-        showFeedback('No saved demo account found on this device yet. Click "Create an account" to begin.');
+        showFeedback('No saved email found on this device. Create an account or try the demo.', 'success');
       }
     }
 
@@ -657,47 +709,61 @@
         return;
       }
 
-      // Check against stored demo account
-      const storedAccount = getStorage('autisense_account', null);
-      if (!storedAccount) {
-        showFeedback('We couldn\'t find a saved caregiver account in this browser. You can create one easily on the sign up page, or explore the prototype via "Try the demo directly".');
-        return;
-      }
-
       try {
-        // Verify email match (case-insensitive)
-        if (typeof storedAccount.email !== 'string' ||
-            storedAccount.email.toLowerCase() !== email.toLowerCase()) {
-          showFeedback('We couldn\'t find an account matching that email and password. Please check your details and try again.');
-          return;
-        }
-
-        // Compute salted hash using stored salt
-        const computedHash = await hashPasswordWithSalt(password, storedAccount.salt);
-
-        if (computedHash === storedAccount.passwordHash) {
-          showFeedback(`Welcome back, ${storedAccount.name}! Loading your views...`, 'success');
-
-          setTimeout(() => {
-            // Check if children exist
-            const children = getChildren();
-            if (children.length === 0) {
-              window.location.href = 'profile.html';
-            } else {
-              window.location.href = 'select.html';
-            }
-          }, 500);
-
-        } else {
-          showFeedback('We couldn\'t find an account matching that email and password. Please check your details and try again.');
-        }
-
+        const result = await accountApiRequest('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: email.toLowerCase(), password })
+        });
+        const account = setAuthenticatedAccount(result.user);
+        showFeedback(`Welcome back, ${account.name}! Loading your views...`, 'success');
+        window.setTimeout(offerLegacyDataChoice, 500);
       } catch (err) {
-        console.error('Authentication error:', err);
-        showFeedback('A problem occurred while verifying your details. Please try again.');
+        if (err.data && err.data.code === 'email_not_verified') {
+          resendEmail = email.toLowerCase();
+          resendButton.hidden = false;
+          showFeedback(`${err.message} You can request another verification email below.`);
+        } else if (err.status) {
+          showFeedback(err.message);
+        } else if (err.message && err.message.startsWith('Could not save')) {
+          showFeedback(err.message);
+        } else {
+          showFeedback('We could not reach the account service. You can still try the demo.');
+        }
       }
     });
+
+    resendButton.addEventListener('click', async () => {
+      if (resendCooldown || !resendEmail) return;
+      resendButton.disabled = true;
+      try {
+        const result = await accountApiRequest('/api/resend-verification', {
+          method: 'POST',
+          body: JSON.stringify({ email: resendEmail })
+        });
+        showFeedback(result.message, 'success');
+        resendCooldown = true;
+        let seconds = 60;
+        resendButton.textContent = `Resend available in ${seconds}s`;
+        const timer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds <= 0) {
+            window.clearInterval(timer);
+            resendCooldown = false;
+            resendButton.disabled = false;
+            resendButton.textContent = 'Resend verification email';
+          } else {
+            resendButton.textContent = `Resend available in ${seconds}s`;
+          }
+        }, 1000);
+      } catch (err) {
+        resendButton.disabled = false;
+        showFeedback(err.status ? err.message : 'We could not reach the account service. You can still try the demo.');
+      }
+    });
+
+    if (checkIsDemo()) {
+      document.getElementById('login-demo-banner').hidden = false;
+    }
   </script>
-  <script src="shared.js"></script>
 </body>
 </html>

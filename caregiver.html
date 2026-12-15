@@ -10,6 +10,9 @@
     />
 
     <link rel="stylesheet" href="shared.css" />
+    <link rel="stylesheet" href="calls.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
       (function () {
@@ -18,14 +21,19 @@
           const protectedPage =
             path.includes("select.html") ||
             path.includes("app.html") ||
-            path.includes("caregiver.html");
+            path.includes("caregiver.html") ||
+            path.includes("profile.html");
           if (!protectedPage) return;
           const demoMode =
             new URLSearchParams(window.location.search).get("demo") === "1" ||
             sessionStorage.getItem("autisense_demo") === "1";
           if (demoMode) sessionStorage.setItem("autisense_demo", "1");
-          const hasAccount = !!localStorage.getItem("autisense_account");
-          if (!hasAccount && !demoMode) {
+          const marker = JSON.parse(localStorage.getItem("autisense_session") || "null");
+          const isAuthenticated =
+            marker &&
+            (typeof marker.userId === "string" || Number.isInteger(marker.userId)) &&
+            typeof marker.email === "string";
+          if (!isAuthenticated && !demoMode) {
             window.location.replace("index.html");
           }
         } catch (e) {
@@ -229,6 +237,130 @@
 
       .hub-nav-inner::-webkit-scrollbar {
         display: none;
+      }
+
+      .child-switcher-bar {
+        background: var(--app-bg);
+        border-bottom: 1px solid var(--card-border);
+        padding: 8px 20px;
+      }
+
+      .child-switcher {
+        max-width: 1040px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding: 2px 0;
+      }
+
+      .child-switcher-chip {
+        flex: 0 0 auto;
+        min-height: 52px;
+        padding: 6px 14px 6px 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-full);
+        background: var(--card-bg);
+        color: var(--text-main);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .child-switcher-chip[aria-pressed="true"] {
+        color: var(--accent-primary);
+        border-color: var(--accent-primary);
+        background: var(--accent-soft);
+      }
+
+      .child-switcher-avatar {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--app-bg);
+        font-size: 1.15rem;
+      }
+
+      .child-attention-dot {
+        width: 10px;
+        height: 10px;
+        flex: 0 0 10px;
+        border-radius: 50%;
+        background: var(--accent-primary);
+        border: 2px solid var(--card-bg);
+      }
+
+      .child-attention-dot.needs-attention {
+        background: #c95b67;
+      }
+
+      .child-switcher-chip:focus-visible,
+      .all-child-summary-card:focus-visible {
+        outline: 3px solid var(--accent-primary);
+        outline-offset: 3px;
+      }
+
+      .all-children-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+
+      .all-child-summary-card {
+        min-height: 180px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        text-align: left;
+        color: var(--text-main);
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-soft);
+        cursor: pointer;
+      }
+
+      .all-child-summary-card:hover {
+        border-color: var(--accent-primary);
+      }
+
+      .all-child-summary-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .all-child-summary-header strong {
+        flex: 1;
+        font-family: "Lexend", sans-serif;
+        font-size: 1.05rem;
+      }
+
+      .all-child-attention {
+        color: #a93226;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tab-panel {
+          animation: none;
+        }
+
+        .child-switcher-chip,
+        .all-child-summary-card {
+          transition: none;
+          animation: none;
+        }
       }
 
       .tab-btn {
@@ -473,6 +605,81 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
+      }
+
+      .child-location-card .hub-card-header {
+        align-items: flex-start;
+      }
+
+      .child-location-disclosure,
+      .child-location-status,
+      .child-location-meta {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .child-location-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin: 12px 0;
+      }
+
+      .child-location-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        font-weight: 700;
+      }
+
+      .child-location-map {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        background-color: #e8eee9;
+        background-image:
+          linear-gradient(rgba(85, 117, 100, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(85, 117, 100, 0.1) 1px, transparent 1px);
+        background-size: 32px 32px;
+      }
+
+      body.theme-twilight .child-location-map {
+        background-color: #1c2721;
+        background-image:
+          linear-gradient(rgba(180, 205, 190, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(180, 205, 190, 0.08) 1px, transparent 1px);
+      }
+
+      .child-location-map .leaflet-control-attribution {
+        color: var(--text-muted);
+        background: var(--card-bg);
+      }
+
+      .child-location-map .leaflet-control-attribution a {
+        color: var(--accent-primary);
+      }
+
+      .child-location-muted {
+        color: var(--text-muted);
+      }
+
+      .child-location-pin-label {
+        display: inline-block;
+        padding: 3px 7px;
+        border-radius: var(--radius-full);
+        background: var(--card-bg);
+        color: var(--text-main);
+        font-weight: 700;
+        box-shadow: var(--shadow-soft);
+        white-space: nowrap;
+      }
+
+      .demo-simulate-toggle {
+        min-height: 44px;
       }
 
       /* Activity Feed Items */
@@ -866,7 +1073,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-autisense-role="caregiver">
     <!-- Accessible Skip Link -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -994,6 +1201,10 @@
       </nav>
     </header>
 
+    <div class="child-switcher-bar">
+      <nav class="child-switcher" id="child-switcher" aria-label="Choose child profile"></nav>
+    </div>
+
     <!-- ==========================================================================
        MAIN DASHBOARD PANELS
        ========================================================================== -->
@@ -1027,11 +1238,70 @@
             >
           </div>
         </div>
+        <section class="hub-card" id="all-children-overview" hidden aria-labelledby="all-children-title">
+          <div class="hub-card-header">
+            <div>
+              <h2 id="all-children-title">All children</h2>
+              <p style="font-size:.9rem;color:var(--text-muted)">A simple snapshot of each child's latest activity.</p>
+            </div>
+          </div>
+          <div class="all-children-summary" id="all-children-summary-cards"></div>
+        </section>
+
+        <section class="hub-card call-card" aria-labelledby="caregiver-call-title">
+          <div>
+            <h2 id="caregiver-call-title">Call your child</h2>
+            <p>Free internet call (both devices must have AutiSense open).</p>
+            <p class="call-consent">Calls use your device's camera and microphone and are not recorded.</p>
+          </div>
+          <p class="call-status-line" id="caregiver-call-status" role="status" aria-live="polite">Checking call setup…</p>
+          <div class="call-actions">
+            <button class="call-action-button" type="button" data-call-type="audio" disabled>
+              <span aria-hidden="true">📞</span><span>Talk</span>
+            </button>
+            <button class="call-action-button" type="button" data-call-type="video" disabled>
+              <span aria-hidden="true">📷</span><span>See and talk</span>
+            </button>
+          </div>
+          <button class="call-backup-button" type="button" data-call-backup hidden>Use backup room</button>
+        </section>
+
+        <section class="hub-card child-location-card" id="child-location-card" aria-labelledby="child-location-title">
+          <div class="hub-card-header">
+            <div>
+              <h2 id="child-location-title">Where is your child?</h2>
+              <p class="child-location-disclosure">
+                Prototype: location is shared peer-to-peer, only while both apps are open.
+                Location is shared only while the child's AutiSense app is open. It is not stored.
+              </p>
+            </div>
+          </div>
+          <div class="child-location-controls">
+            <label class="child-location-toggle" for="share-location-toggle">
+              <input id="share-location-toggle" type="checkbox">
+              <span>Share this child's location</span>
+            </label>
+            <button class="btn-lock-pill" id="stop-location-sharing" type="button" disabled>Stop sharing location</button>
+            <button class="btn-lock-pill demo-simulate-toggle" id="simulate-location-toggle" type="button" hidden aria-pressed="false">DEMO · Simulate location</button>
+          </div>
+          <p id="child-location-status" class="child-location-status" role="status" aria-live="polite">
+            Location sharing is off for this child.
+          </p>
+          <div id="child-location-map" class="child-location-map" aria-label="Map showing the active child's reported location">
+            <p id="child-location-empty" class="child-location-meta child-location-muted" style="position:absolute;inset:40% 12px auto;text-align:center;z-index:500">
+              No location yet. Make sure the child's app is open.
+            </p>
+          </div>
+          <p id="child-location-last-updated" class="child-location-meta child-location-muted">Location is not available.</p>
+          <p id="child-location-accuracy" class="child-location-meta"></p>
+          <button class="btn-lock-pill" id="copy-child-coordinates" type="button" hidden>Copy coordinates</button>
+          <p class="child-location-meta">Map tiles are provided by OpenStreetMap. Location is shared only while the child's AutiSense app is open.</p>
+        </section>
 
         <div class="hub-card right-now-section" id="right-now-card">
           <div class="hub-card-header">
             <div>
-              <h2>Right now</h2>
+              <h2 id="right-now-title">Right now</h2>
               <p style="font-size:.9rem;color:var(--text-muted)">Recent feelings and messages from the active child.</p>
             </div>
           </div>
@@ -1052,7 +1322,7 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Send a note</h2>
+              <h2 id="caregiver-note-title">Send a note</h2>
               <p style="font-size:.9rem;color:var(--text-muted)">A gentle note will appear in the child view.</p>
             </div>
           </div>
@@ -1084,7 +1354,7 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Upcoming</h2>
+              <h2 id="upcoming-title">Upcoming</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
                 Today, tomorrow, and this week.
               </p>
@@ -1222,13 +1492,13 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Child Activity Log</h2>
+              <h2 id="activity-section-title">Child Activity Log</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
                 Real activity recorded when your child interacts with the child
                 dashboard.
               </p>
             </div>
-            <div style="display: flex; gap: 6px">
+            <div style="display: flex; gap: 6px; flex-wrap:wrap">
               <button class="btn-lock-pill" onclick="filterActivityLog('all')">
                 All
               </button>
@@ -1244,8 +1514,18 @@
               <button class="btn-lock-pill" onclick="filterActivityLog('aac')">
                 AAC Sentences
               </button>
+              <button class="btn-lock-pill" onclick="filterActivityLog('call')">
+                Calls
+              </button>
             </div>
           </div>
+          <label class="hub-label" for="activity-date-filter">Date range</label>
+          <select class="hub-select" id="activity-date-filter">
+            <option value="today">Today</option>
+            <option value="7days">7 days</option>
+            <option value="all" selected>All</option>
+          </select>
+          <p id="activity-count-summary" style="font-size:.9rem;color:var(--text-muted)" aria-live="polite"></p>
 
           <div class="activity-feed-list" id="full-activity-feed">
             <!-- Populated from autisense_activity -->
@@ -1263,7 +1543,7 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Visual Schedule &amp; Routine Editor</h2>
+              <h2 id="routine-section-title">Visual Schedule &amp; Routine Editor</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
                 Customize the daily first-then schedules and tasks displayed in
                 the child view.
@@ -1348,6 +1628,12 @@
               <input id="contact-primary" type="checkbox">
               Primary contact for the child
             </label>
+            <div class="hub-form-group">
+              <label class="hub-label" for="contact-child">For this child (optional)</label>
+              <select class="hub-select" id="contact-child">
+                <option value="">All children</option>
+              </select>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="submit" class="btn-child-view-pill" id="contact-save">Save contact</button>
               <button type="button" class="btn-lock-pill" id="contact-cancel">Cancel</button>
@@ -1374,7 +1660,7 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Sensory Trigger Journal</h2>
+              <h2 id="journal-section-title">Sensory Trigger Journal</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
                 Keep notes on sensory events to track what triggers overload and
                 what calms best.
@@ -1396,7 +1682,7 @@
         <div class="hub-card">
           <div class="hub-card-header">
             <div>
-              <h2>Appointments</h2>
+              <h2 id="appointments-section-title">Appointments</h2>
               <p style="font-size: 0.9rem; color: var(--text-muted)">
                 Add and manage appointments in your device's local time zone.
               </p>
@@ -1474,6 +1760,26 @@
         <div class="hub-card">
           <h2>Caregiver &amp; Child Settings</h2>
 
+          <div class="hub-form-group" style="padding-top:14px;border-top:1px solid var(--card-border)">
+            <h3>Set up child's device</h3>
+            <p class="call-consent">Open this pairing link on your child's device to set up calls without entering a code.</p>
+            <p class="call-consent">Demo only: anyone with this link or code can call this family. Do not share it.</p>
+            <div id="child-device-pairing-qr" role="img" aria-label="QR code for the child device pairing link"></div>
+            <label class="hub-label" for="child-device-pairing-link">Pairing link</label>
+            <input class="hub-input" id="child-device-pairing-link" type="url" readonly>
+            <div class="call-actions">
+              <button class="call-link-button" id="copy-child-pairing-link" type="button">Copy link</button>
+              <button class="call-answer-button call-decline-button" id="unpair-child-device" type="button">Unpair this child device</button>
+            </div>
+            <p class="call-status-line" id="child-device-pairing-status" role="status" aria-live="polite"></p>
+            <label class="hub-label" for="caregiver-family-code">Family code</label>
+            <input class="hub-input" id="caregiver-family-code" readonly aria-describedby="family-call-code-help">
+            <p id="family-call-code-help" style="font-size:.85rem;color:var(--text-muted)">This code is used privately to connect family calls.</p>
+            <label class="hub-label" for="backup-video-room">Backup video room (optional)</label>
+            <input class="hub-input" id="backup-video-room" type="url" readonly>
+            <p class="call-consent">Calls use your device's camera and microphone and are not recorded.</p>
+          </div>
+
           <!-- Active Child Details -->
           <div class="hub-form-group">
             <label class="hub-label">Active Child Profile</label>
@@ -1485,8 +1791,13 @@
               >
                 <!-- Populated by JS -->
               </select>
-              <a href="profile.html" class="btn-lock-pill">+ Add Child</a>
+              <a href="profile.html?return=caregiver" class="btn-lock-pill" data-preserve-demo>+ Add Child</a>
             </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button type="button" class="btn-lock-pill" id="edit-active-child" onclick="editActiveChildProfile()">Edit active profile</button>
+              <button type="button" class="btn-lock-pill" id="delete-active-child" onclick="deleteActiveChildProfile()">Delete active profile</button>
+            </div>
+            <p id="child-profile-feedback" aria-live="polite" style="font-size:.85rem;color:var(--text-muted)"></p>
             <a href="select.html" class="switch-person-link" data-preserve-demo>Switch person</a>
           </div>
 
@@ -1667,9 +1978,9 @@
               type="button"
               class="btn-logout-pill"
               style="width: fit-content; margin-top: 6px"
-              onclick="handleLogOut()"
+              onclick="handleRemoveDataAndLogOut()"
             >
-              Log Out &amp; Clear Demo Data
+              Log out and remove my data from this device
             </button>
           </div>
         </div>
@@ -2044,7 +2355,7 @@
       function showForgotPin() {
         pinFlow = "forgot-password";
         document.getElementById("pin-title").textContent = "Verify your account password";
-        document.getElementById("pin-subtitle").textContent = "Use the password for the account saved on this device to set a new PIN.";
+        document.getElementById("pin-subtitle").textContent = "Enter your account password to set a new PIN.";
         document.getElementById("pin-feedback").textContent = "";
         document.querySelector(".pin-keypad").hidden = true;
         document.querySelector(".pin-dots-display").hidden = true;
@@ -2056,13 +2367,19 @@
       async function verifyPasswordForPinReset() {
         const passwordInput = document.getElementById("pin-account-password");
         const account = getAccount();
-        if (!account || !account.salt || !account.passwordHash || !passwordInput.value) {
-          document.getElementById("pin-feedback").textContent = "Enter the account password saved on this device.";
+        if (!account || !account.email || !passwordInput.value) {
+          document.getElementById("pin-feedback").textContent = "Enter the password for your signed-in account.";
           return;
         }
-        const computed = await hashStringWithSalt(passwordInput.value, account.salt);
-        if (computed !== account.passwordHash) {
-          document.getElementById("pin-feedback").textContent = "That password did not match. Please try again.";
+        try {
+          await accountApiRequest("/api/login", {
+            method: "POST",
+            body: JSON.stringify({ email: account.email, password: passwordInput.value }),
+          });
+        } catch (error) {
+          document.getElementById("pin-feedback").textContent = error.status
+            ? error.message
+            : "We could not reach the account service. Please try again.";
           passwordInput.value = "";
           passwordInput.focus();
           return;
@@ -2083,6 +2400,7 @@
       // TAB NAVIGATION
       // ========================================================================
       function switchTab(tabName) {
+        if (tabName !== "overview" && allChildrenSelected) setAllChildrenMode(false);
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.id === `tab-${tabName}`);
           btn.setAttribute(
@@ -2095,20 +2413,430 @@
           panel.classList.toggle("active", panel.id === `panel-${tabName}`);
         });
 
+        if (tabName === "overview") invalidateChildLocationMap();
         window.location.hash = tabName;
       }
 
       // ========================================================================
       // DATA RENDERING (CONNECTING TO LIVE AUTISENSE_ACTIVITY)
       // ========================================================================
+      let allChildrenSelected = false;
+      let activityLogType = "all";
+
+      function getChildAttentionState(childId) {
+        return getActivities(childId).some(item =>
+          item && !item.ackAt &&
+          (item.priority === "attention" || isAttentionActivity(item.type, item.value))
+        );
+      }
+
+      function renderChildSwitcher() {
+        const switcher = document.getElementById("child-switcher");
+        if (!switcher) return;
+        switcher.replaceChildren();
+        const allButton = document.createElement("button");
+        allButton.type = "button";
+        allButton.className = "child-switcher-chip";
+        allButton.setAttribute("aria-pressed", String(allChildrenSelected));
+        allButton.textContent = "All children";
+        allButton.addEventListener("click", () => {
+          switchTab("overview");
+          setAllChildrenMode(true);
+        });
+        switcher.append(allButton);
+
+        getChildren().forEach(child => {
+          const childId = child.childId || child.id;
+          const activeChild = getActiveChild();
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "child-switcher-chip";
+          button.setAttribute("aria-pressed", String(!allChildrenSelected && activeChild && (activeChild.childId || activeChild.id) === childId));
+          button.setAttribute("aria-label", `${child.name}${getChildAttentionState(childId) ? ", needs attention" : ""}`);
+          const avatar = document.createElement("span");
+          avatar.className = "child-switcher-avatar";
+          avatar.textContent = child.avatar || "🙂";
+          const name = document.createElement("span");
+          name.textContent = child.name || "Child";
+          const dot = document.createElement("span");
+          dot.className = `child-attention-dot${getChildAttentionState(childId) ? " needs-attention" : ""}`;
+          dot.setAttribute("aria-hidden", "true");
+          button.append(avatar, name, dot);
+          button.addEventListener("click", () => handleChildSwitcherSelect(childId));
+          switcher.append(button);
+        });
+
+        const addButton = document.createElement("a");
+        addButton.className = "child-switcher-chip";
+        addButton.href = "profile.html?return=caregiver";
+        addButton.dataset.preserveDemo = "";
+        addButton.setAttribute("aria-label", "Add child profile");
+        addButton.textContent = "+ Add child";
+        switcher.append(addButton);
+        if (typeof preserveDemoFlagInNavigation === "function") preserveDemoFlagInNavigation();
+      }
+
+      function handleChildSwitcherSelect(childId) {
+        resetChildScopedEditors();
+        if (!setActiveChild(childId)) return;
+        setAllChildrenMode(false);
+        renderAllCaregiverViews();
+        if (window.autisenseCallController) window.autisenseCallController.setChildId(childId);
+      }
+
+      function resetChildScopedEditors() {
+        if (typeof resetRoutineTaskForm === "function") resetRoutineTaskForm();
+        if (typeof resetAppointmentForm === "function") resetAppointmentForm();
+        if (typeof editingContactId !== "undefined" && editingContactId) {
+          editingContactId = null;
+          document.getElementById("contact-form").reset();
+          document.getElementById("contact-form").hidden = true;
+        }
+      }
+
+      function setAllChildrenMode(enabled) {
+        allChildrenSelected = Boolean(enabled);
+        const overview = document.getElementById("panel-overview");
+        const cards = document.getElementById("all-children-overview");
+        if (overview && cards) {
+          Array.from(overview.children).forEach(element => {
+            if (element !== cards) element.style.display = allChildrenSelected ? "none" : "";
+          });
+          cards.hidden = !allChildrenSelected;
+        }
+        renderChildSwitcher();
+        if (allChildrenSelected) renderAllChildrenOverview();
+      }
+
+      function renderAllChildrenOverview() {
+        const container = document.getElementById("all-children-summary-cards");
+        if (!container) return;
+        container.replaceChildren();
+        getChildren().forEach(child => {
+          const childId = child.childId || child.id;
+          const activities = getActivities(childId);
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "all-child-summary-card";
+          card.setAttribute("aria-label", `Open ${child.name}'s overview`);
+          const header = document.createElement("span");
+          header.className = "all-child-summary-header";
+          const avatar = document.createElement("span");
+          avatar.className = "child-switcher-avatar";
+          avatar.textContent = child.avatar || "🙂";
+          const name = document.createElement("strong");
+          name.textContent = child.name || "Child";
+          header.append(avatar, name);
+          if (getChildAttentionState(childId)) {
+            const attention = document.createElement("span");
+            attention.className = "all-child-attention";
+            attention.textContent = "Needs attention";
+            header.append(attention);
+          }
+
+          const latestMood = activities.find(item => item.type === "mood");
+          const moodLine = document.createElement("span");
+          moodLine.textContent = latestMood
+            ? `Latest mood: ${latestMood.value.emoji || "🙂"} ${latestMood.value.moodName || "Checked in"} · ${formatTimeAgo(latestMood.timestamp)}`
+            : "Latest mood: No check-in yet";
+
+          const tasks = getRoutine(childId);
+          const today = new Date();
+          const completedTasks = new Map();
+          activities.filter(item => item.type === "routine" && item.value &&
+            new Date(item.timestamp).toDateString() === today.toDateString()
+          ).forEach(item => {
+            const taskKey = item.value.taskId || item.value.taskTitle || item.id;
+            const latest = completedTasks.get(taskKey);
+            if (!latest || item.timestamp > latest.timestamp) completedTasks.set(taskKey, item);
+          });
+          const currentTaskKeys = new Set(tasks.map(task => task.id || task.title));
+          const completedCount = [...completedTasks.entries()].filter(([taskKey, item]) =>
+            currentTaskKeys.has(taskKey) && item.value.completed !== false
+          ).length;
+          const routineLine = document.createElement("span");
+          routineLine.textContent = `Routines completed today: ${completedCount}/${tasks.length}`;
+
+          const lastActivityMessage = activities.find(item =>
+            item.type === "aac" || (item.type === "attention" && item.value && item.value.action === ATTENTION_EVENTS.breakButtonAction)
+          );
+          const lastCaregiverMessage = getChildMessages(childId)[0];
+          const lastMessage = !lastActivityMessage ? lastCaregiverMessage
+            : !lastCaregiverMessage || lastActivityMessage.timestamp >= lastCaregiverMessage.createdAt
+              ? { text: lastActivityMessage.type === "aac" ? String(lastActivityMessage.value || "") : getAttentionLabel(lastActivityMessage), timestamp: lastActivityMessage.timestamp }
+              : { text: `${lastCaregiverMessage.emoji || ""} ${lastCaregiverMessage.text || ""}`.trim(), timestamp: lastCaregiverMessage.createdAt };
+          const messageLine = document.createElement("span");
+          messageLine.textContent = lastMessage
+            ? `Last communicated: ${lastMessage.text} · ${formatTimeAgo(lastMessage.timestamp)}`
+            : "Last communicated: No messages yet";
+
+          const locationLine = document.createElement("span");
+          locationLine.dataset.locationChildId = childId;
+          card.append(header, moodLine, routineLine, messageLine, locationLine);
+          card.addEventListener("click", () => handleChildSwitcherSelect(childId));
+          container.append(card);
+        });
+        if (!container.childElementCount) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = "Add a child profile to get started.";
+          container.append(empty);
+        }
+        updateAllChildLocationLines();
+      }
+
+      function getChildLocationSnapshot(childId) {
+        return window.autisenseCallController &&
+          typeof window.autisenseCallController.getLatestLocation === "function"
+          ? window.autisenseCallController.getLatestLocation(childId)
+          : null;
+      }
+
+      function formatLocationLastSeen(timestamp) {
+        const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+        if (minutes < 1) return "just now";
+        return `${minutes} min${minutes === 1 ? "" : "s"} ago`;
+      }
+
+      function updateAllChildLocationLines() {
+        document.querySelectorAll("[data-location-child-id]").forEach(line => {
+          const childId = line.dataset.locationChildId;
+          const child = getChildren().find(item => (item.childId || item.id) === childId);
+          const location = getChildLocationSnapshot(childId);
+          if (location) {
+            line.textContent = `Location: Last seen ${formatLocationLastSeen(location.timestamp)}${location.simulated ? " · Simulated" : ""}`;
+          } else if (!child || child.locationSharingEnabled !== true) {
+            line.textContent = "Location: Sharing off";
+          } else {
+            line.textContent = "Location: No location yet";
+          }
+          line.classList.toggle("child-location-muted", !location);
+        });
+      }
+
+      let childLocationMap = null;
+      let childLocationMarker = null;
+      let childLocationAccuracyCircle = null;
+      let childLocationIsStale = false;
+      let childLocationTileError = false;
+
+      function invalidateChildLocationMap() {
+        window.requestAnimationFrame(() => {
+          if (childLocationMap) childLocationMap.invalidateSize();
+        });
+      }
+
+      function renderChildLocationCard() {
+        const child = getActiveChild();
+        const childId = child && (child.childId || child.id);
+        const toggle = document.getElementById("share-location-toggle");
+        const stopButton = document.getElementById("stop-location-sharing");
+        const demoButton = document.getElementById("simulate-location-toggle");
+        const status = document.getElementById("child-location-status");
+        const lastUpdated = document.getElementById("child-location-last-updated");
+        const accuracy = document.getElementById("child-location-accuracy");
+        const copyButton = document.getElementById("copy-child-coordinates");
+        const empty = document.getElementById("child-location-empty");
+        const mapContainer = document.getElementById("child-location-map");
+        if (!toggle || !status || !mapContainer) return;
+
+        const enabled = Boolean(child && child.locationSharingEnabled === true);
+        toggle.checked = enabled;
+        toggle.disabled = !child;
+        stopButton.disabled = !enabled;
+        demoButton.hidden = !checkIsDemo() || !child;
+        if (demoButton && window.autisenseCallController) {
+          const simulated = window.autisenseCallController.isLocationSimulationActive();
+          demoButton.setAttribute("aria-pressed", String(simulated));
+          demoButton.textContent = simulated ? "DEMO · Stop simulation" : "DEMO · Simulate location";
+        }
+
+        const controller = window.autisenseCallController;
+        const location = childId ? getChildLocationSnapshot(childId) : null;
+        const controllerStatus = childId && controller && controller.getLocationStatus(childId);
+        status.textContent = childLocationTileError
+          ? "Map tiles could not load. Check your internet connection."
+          : controllerStatus || (
+          enabled ? "Waiting for the child's app to connect…" : "Location sharing is off for this child."
+        );
+        if (typeof window.L !== "undefined" && !childLocationMap) {
+          try {
+            childLocationMap = window.L.map(mapContainer, {
+              attributionControl: true,
+              scrollWheelZoom: false
+            }).setView([28.4506, 77.2832], 16);
+            window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              maxZoom: 19,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(childLocationMap);
+            childLocationMap.on("tileerror", () => {
+              childLocationTileError = true;
+              status.textContent = "Map tiles could not load. Check your internet connection.";
+            });
+          } catch (error) {
+            console.warn("[AutiSense Location] The map could not be initialized:", error);
+            status.textContent = "The map could not be initialized.";
+          }
+        }
+        if (!location) {
+          lastUpdated.textContent = enabled
+            ? "No location yet. Make sure the child's app is open."
+            : "No location received. Sharing is off.";
+          lastUpdated.classList.add("child-location-muted");
+          accuracy.textContent = "";
+          copyButton.hidden = true;
+          empty.hidden = false;
+          empty.textContent = enabled
+            ? "No location yet. Make sure the child's app is open."
+            : "Location sharing is off for this child.";
+          if (childLocationMarker && childLocationMap) childLocationMap.removeLayer(childLocationMarker);
+          if (childLocationAccuracyCircle && childLocationMap) childLocationMap.removeLayer(childLocationAccuracyCircle);
+          childLocationMarker = null;
+          childLocationAccuracyCircle = null;
+          childLocationIsStale = false;
+          if (childLocationMap) childLocationMap.setView([28.4506, 77.2832], 16, { animate: false });
+          invalidateChildLocationMap();
+          updateAllChildLocationLines();
+          return;
+        }
+
+        if (childLocationMap && window.L) {
+          const stale = Date.now() - location.timestamp > 120_000;
+          childLocationIsStale = stale;
+          const color = stale ? "#778078" : "#35764b";
+          if (!childLocationAccuracyCircle) {
+            childLocationAccuracyCircle = window.L.circle([location.lat, location.lng], {
+              radius: location.accuracy,
+              color,
+              fillColor: color,
+              fillOpacity: 0.12,
+              weight: 2
+            }).addTo(childLocationMap);
+          } else {
+            childLocationAccuracyCircle.setLatLng([location.lat, location.lng]);
+            childLocationAccuracyCircle.setRadius(location.accuracy);
+            childLocationAccuracyCircle.setStyle({ color, fillColor: color });
+          }
+          if (!childLocationMarker) {
+            childLocationMarker = window.L.circleMarker([location.lat, location.lng], {
+              radius: 9,
+              color,
+              fillColor: color,
+              fillOpacity: 0.95,
+              weight: 2
+            }).addTo(childLocationMap);
+            childLocationMarker.bindTooltip(child.name || "Child", {
+              permanent: true,
+              direction: "top",
+              className: "child-location-pin-label"
+            });
+          } else {
+            childLocationMarker.setLatLng([location.lat, location.lng]);
+            childLocationMarker.setStyle({ color, fillColor: color });
+            childLocationMarker.setTooltipContent(child.name || "Child");
+          }
+          childLocationMap.setView([location.lat, location.lng], childLocationMap.getZoom(), { animate: false });
+          invalidateChildLocationMap();
+        } else if (typeof window.L === "undefined") {
+          status.textContent = "The map could not load.";
+        }
+        empty.hidden = true;
+        copyButton.hidden = false;
+        const ageMs = Math.max(0, Date.now() - location.timestamp);
+        const isStale = ageMs > 120_000;
+        if (isStale) {
+          const minutes = Math.max(2, Math.floor(ageMs / 60_000));
+          lastUpdated.textContent = `Last seen ${minutes} minutes ago${location.simulated ? " · Simulated" : ""}.`;
+          lastUpdated.classList.add("child-location-muted");
+        } else {
+          const seconds = Math.floor(ageMs / 1000);
+          lastUpdated.textContent = `Updated ${seconds} second${seconds === 1 ? "" : "s"} ago${location.simulated ? " · Simulated" : ""}.`;
+          lastUpdated.classList.remove("child-location-muted");
+        }
+        accuracy.textContent = `Accurate to about ${Math.round(location.accuracy)} m.`;
+        updateAllChildLocationLines();
+      }
+
+      function updateChildLocationAge() {
+        const child = getActiveChild();
+        const location = child && getChildLocationSnapshot(child.childId || child.id);
+        const lastUpdated = document.getElementById("child-location-last-updated");
+        if (location && lastUpdated) {
+          const ageMs = Math.max(0, Date.now() - location.timestamp);
+          const stale = ageMs > 120_000;
+          if (stale) {
+            const minutes = Math.max(2, Math.floor(ageMs / 60_000));
+            lastUpdated.textContent = `Last seen ${minutes} minutes ago${location.simulated ? " · Simulated" : ""}.`;
+            lastUpdated.classList.add("child-location-muted");
+          } else {
+            const seconds = Math.floor(ageMs / 1000);
+            lastUpdated.textContent = `Updated ${seconds} second${seconds === 1 ? "" : "s"} ago${location.simulated ? " · Simulated" : ""}.`;
+            lastUpdated.classList.remove("child-location-muted");
+          }
+          if (stale !== childLocationIsStale) {
+            childLocationIsStale = stale;
+            const color = stale ? "#778078" : "#35764b";
+            if (childLocationMarker) childLocationMarker.setStyle({ color, fillColor: color });
+            if (childLocationAccuracyCircle) childLocationAccuracyCircle.setStyle({ color, fillColor: color });
+          }
+        }
+        updateAllChildLocationLines();
+      }
+
+      function setChildLocationSharing(enabled) {
+        const child = getActiveChild();
+        if (!child) return;
+        const childId = child.childId || child.id;
+        const children = getChildren();
+        const index = children.findIndex(item => (item.childId || item.id) === childId);
+        if (index < 0) return;
+        children[index] = { ...children[index], locationSharingEnabled: Boolean(enabled) };
+        if (!setChildren(children)) {
+          const status = document.getElementById("child-location-status");
+          status.textContent = "We could not save this setting. Check browser storage and try again.";
+          document.getElementById("share-location-toggle").checked = !enabled;
+          return;
+        }
+        if (window.autisenseCallController) {
+          window.autisenseCallController.setLocationSharingEnabled(childId, Boolean(enabled));
+        }
+        renderChildLocationCard();
+      }
+
       function renderAllCaregiverViews() {
+        renderChildSwitcher();
         renderChildHero();
+        renderAllChildrenOverview();
+        renderChildLocationCard();
+        renderActiveChildTitles();
         renderCommunicationPanels();
         renderActivityFeeds();
         renderRoutineEditor();
         renderContacts();
         renderWellbeing();
         renderSettingsTab();
+      }
+
+      function renderActiveChildTitles() {
+        const child = getActiveChild();
+        const name = child && child.name ? child.name : "Child";
+        const titles = {
+          "caregiver-call-title": `Call ${name}`,
+          "child-location-title": `Where is ${name}?`,
+          "right-now-title": `${name}'s latest activity`,
+          "caregiver-note-title": `Send ${name} a note`,
+          "upcoming-title": `${name}'s upcoming appointments`,
+          "activity-section-title": `${name}'s activity`,
+          "routine-section-title": `${name}'s Routine Editor`,
+          "journal-section-title": `${name}'s journal`,
+          "appointments-section-title": `${name}'s appointments`
+        };
+        Object.entries(titles).forEach(([id, title]) => {
+          const element = document.getElementById(id);
+          if (element) element.textContent = title;
+        });
+        const hero = document.getElementById("hero-child-name");
+        if (hero && child) hero.textContent = `${name}'s Status Overview`;
       }
 
       function getAttentionLabel(item) {
@@ -2207,7 +2935,7 @@
               button.className = "btn-lock-pill";
               button.textContent = label;
               button.addEventListener("click", () => {
-                if (!acknowledgeActivity(item.id, reply)) return;
+                if (!acknowledgeActivity(item.id, reply, child && (child.childId || child.id))) return;
                 renderCommunicationPanels();
                 renderActivityFeeds();
               });
@@ -2256,8 +2984,8 @@
       let editingAppointmentId = null;
 
       function getAppointments() {
-        const appointments = getStorage(STORAGE_KEYS.APPOINTMENTS, []);
-        return Array.isArray(appointments) ? appointments : [];
+        const child = getActiveChild();
+        return child ? getChildAppointments(child.childId || child.id) : [];
       }
 
       function appointmentStart(appointment) {
@@ -2583,7 +3311,8 @@
       function deleteAppointment(id) {
         if (!confirm("Delete this appointment?")) return;
         const appointments = getAppointments().filter(item => item.id !== id);
-        if (!setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) return;
+        const child = getActiveChild();
+        if (!child || !setChildAppointments(child.childId || child.id, appointments)) return;
         renderAppointmentViews();
       }
 
@@ -2619,7 +3348,8 @@
         const index = appointments.findIndex(item => item.id === appointment.id);
         if (index >= 0) appointments[index] = appointment;
         else appointments.push(appointment);
-        if (!setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) {
+        const child = getActiveChild();
+        if (!child || !setChildAppointments(child.childId || child.id, appointments)) {
           feedback.textContent = "We could not save this appointment. Please try again.";
           return;
         }
@@ -2649,7 +3379,7 @@
       function downloadWeeklyRoutineCalendar() {
         const child = getActiveChild();
         const feedback = document.getElementById("routine-calendar-feedback");
-        const tasks = child ? getRoutine(child.id).filter(task => task.time) : [];
+        const tasks = child ? getRoutine(child.childId || child.id).filter(task => task.time) : [];
         if (!tasks.length) {
           feedback.textContent = "Add a time to at least one routine task first.";
           return;
@@ -2677,11 +3407,16 @@
 
       function renderRoutineEditor() {
         const child = getActiveChild();
-        if (!child || !ensureDefaultRoutine(child.id)) return;
         const list = document.getElementById("routine-editor-list");
         if (!list) return;
         list.replaceChildren();
-        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        if (!child) {
+          list.textContent = "Add a child profile to create a routine.";
+          return;
+        }
+        const childId = child.childId || child.id;
+        if (!ensureDefaultRoutine(childId)) return;
+        const tasks = getRoutine(childId).slice().sort((a, b) => a.order - b.order);
         tasks.forEach((task, index) => {
           const row = document.createElement("div");
           row.className = "routine-edit-item";
@@ -2724,14 +3459,15 @@
 
       function saveRoutineTasks(tasks) {
         const child = getActiveChild();
-        if (!child || !saveRoutine(child.id, tasks)) return false;
+        if (!child || !saveRoutine(child.childId || child.id, tasks)) return false;
         renderRoutineEditor();
         return true;
       }
 
       function moveRoutineTask(index, offset) {
         const child = getActiveChild();
-        const tasks = getRoutine(child.id).slice().sort((a, b) => a.order - b.order);
+        if (!child) return;
+        const tasks = getRoutine(child.childId || child.id).slice().sort((a, b) => a.order - b.order);
         const target = index + offset;
         if (target < 0 || target >= tasks.length) return;
         [tasks[index], tasks[target]] = [tasks[target], tasks[index]];
@@ -2741,7 +3477,8 @@
 
       function editRoutineTask(taskId) {
         const child = getActiveChild();
-        const task = getRoutine(child.id).find(item => item.id === taskId);
+        if (!child) return;
+        const task = getRoutine(child.childId || child.id).find(item => item.id === taskId);
         if (!task) return;
         editingRoutineTaskId = task.id;
         document.getElementById("routine-task-title").value = task.title;
@@ -2762,20 +3499,26 @@
       function deleteRoutineTask(taskId) {
         if (!confirm("Delete this routine task?")) return;
         const child = getActiveChild();
-        const tasks = getRoutine(child.id).filter(task => task.id !== taskId);
+        if (!child) return;
+        const tasks = getRoutine(child.childId || child.id).filter(task => task.id !== taskId);
         tasks.forEach((task, order) => task.order = order);
         saveRoutineTasks(tasks);
       }
 
       function renderChildHero() {
         const activeChild = getActiveChild();
-        if (!activeChild) return;
 
         const avatarEl = document.getElementById("hero-child-avatar");
         const nameEl = document.getElementById("hero-child-name");
         const metaEl = document.getElementById("hero-child-meta");
 
-        if (avatarEl) avatarEl.textContent = activeChild.avatar || "🦁";
+        if (!activeChild) {
+          if (avatarEl) avatarEl.textContent = "🙂";
+          if (nameEl) nameEl.textContent = "No child profile selected";
+          if (metaEl) metaEl.textContent = "Add a child profile to get started.";
+          return;
+        }
+        if (avatarEl) avatarEl.textContent = activeChild.avatar || "🙂";
         if (nameEl)
           nameEl.textContent = `${activeChild.name}'s Status Overview`;
         if (metaEl) {
@@ -2836,6 +3579,39 @@
             </div>
           </div>
         `;
+        } else if (item.type === "call" && item.value && item.value.action === "help-request") {
+          return `
+          <div class="activity-item-row">
+            <div class="activity-icon-badge">🆘</div>
+            <div class="activity-row-content">
+              <div class="activity-row-header">
+                <span class="activity-type-pill pill-aac">Help request</span>
+                <span class="activity-time">${timeStr}</span>
+              </div>
+              <div class="activity-val-text">Your child asked for help.</div>
+            </div>
+          </div>
+        `;
+        } else if (item.type === "call" && item.value &&
+            ["missed-call", "deferred-call"].includes(item.value.action)) {
+          const callLabel = item.value.callType === "video" ? "video call" : "voice call";
+          const callText = item.value.action === "deferred-call"
+            ? `Incoming ${callLabel} from your child was deferred while you were on another call.`
+            : item.value.direction === "outgoing"
+              ? `Your child did not answer the ${callLabel}.`
+              : `Missed incoming ${callLabel} from your child.`;
+          return `
+          <div class="activity-item-row">
+            <div class="activity-icon-badge">📞</div>
+            <div class="activity-row-content">
+              <div class="activity-row-header">
+                <span class="activity-type-pill pill-aac">${item.value.action === "deferred-call" ? "Deferred call" : "Missed call"}</span>
+                <span class="activity-time">${timeStr}</span>
+              </div>
+              <div class="activity-val-text">${callText}</div>
+            </div>
+          </div>
+        `;
         } else if (item.type === "attention") {
           return `
           <div class="activity-item-row">
@@ -2853,18 +3629,42 @@
         return "";
       }
 
-      function renderActivityFeeds(filter = "all") {
+      function renderActivityFeeds(filter = activityLogType) {
         const overviewContainer = document.getElementById(
           "overview-recent-activity",
         );
         const fullContainer = document.getElementById("full-activity-feed");
 
-        const all = getActivities();
+        const child = getActiveChild();
+        let all = child ? getActivities(child.childId || child.id) : [];
+        const dateFilter = document.getElementById("activity-date-filter")?.value || "all";
+        const now = new Date();
+        let dateCutoff = null;
+        if (dateFilter === "today") {
+          dateCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          all = all.filter(item => item.timestamp >= dateCutoff);
+        } else if (dateFilter === "7days") {
+          const cutoff = new Date(now);
+          cutoff.setDate(cutoff.getDate() - 6);
+          cutoff.setHours(0, 0, 0, 0);
+          dateCutoff = cutoff.getTime();
+          all = all.filter(item => item.timestamp >= cutoff.getTime());
+        }
 
         let filtered = all;
         if (filter !== "all") {
           filtered = all.filter((a) => a.type === filter);
         }
+        const moodCount = all.filter(item => item.type === "mood").length;
+        const caregiverMessages = child
+          ? getChildMessages(child.childId || child.id).filter(message =>
+            dateCutoff === null || message.createdAt >= dateCutoff
+          )
+          : [];
+        const messageCount = all.filter(item => item.type === "aac" || item.type === "attention").length +
+          caregiverMessages.length;
+        const countSummary = document.getElementById("activity-count-summary");
+        if (countSummary) countSummary.textContent = `${moodCount} ${moodCount === 1 ? "mood" : "moods"} · ${messageCount} ${messageCount === 1 ? "message" : "messages"} in this range`;
 
         if (overviewContainer) {
           const top5 = all.slice(0, 5);
@@ -2893,6 +3693,7 @@
       }
 
       function filterActivityLog(type) {
+        activityLogType = type;
         renderActivityFeeds(type);
       }
 
@@ -2924,7 +3725,9 @@
       function renderContacts() {
         const container = document.getElementById("contacts-container");
         if (!container) return;
-        const contacts = getContacts();
+        const child = getActiveChild();
+        const childId = child && (child.childId || child.id);
+        const contacts = getContacts().filter(contact => !contact.childId || contact.childId === childId);
         container.replaceChildren();
         if (contacts.length === 0) {
           const empty = document.createElement("p");
@@ -2997,13 +3800,12 @@
       }
 
       function renderWellbeing() {
-        const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, {
-          journal: []
-        });
+        const child = getActiveChild();
+        const journal = child ? getChildJournal(child.childId || child.id) : [];
         const journalContainer = document.getElementById("journal-container");
 
-        if (journalContainer && wellbeing.journal) {
-          journalContainer.innerHTML = wellbeing.journal
+        if (journalContainer) {
+          journalContainer.innerHTML = journal
             .map(
               (j) => `
           <div class="journal-box ${j.severity === "high" ? "high-severity" : ""}">
@@ -3042,12 +3844,17 @@
         childSelect.innerHTML = children
           .map(
             (c) => `
-        <option value="${c.id}" ${activeChild && activeChild.id === c.id ? "selected" : ""}>
+        <option value="${c.childId || c.id}" ${activeChild && (activeChild.childId || activeChild.id) === (c.childId || c.id) ? "selected" : ""}>
           ${c.avatar || "🌟"} ${c.name} (${c.ageRange || "Child"})
         </option>
       `,
           )
           .join("");
+        const editButton = document.getElementById("edit-active-child");
+        const deleteButton = document.getElementById("delete-active-child");
+        if (editButton) editButton.disabled = !activeChild;
+        if (deleteButton) deleteButton.disabled = !activeChild;
+        renderContactChildOptions();
 
         const ageLayout = document.getElementById("child-age-layout");
         if (ageLayout) ageLayout.value = settings.childAgeLayout || "auto";
@@ -3097,6 +3904,87 @@
             : "🔇 Sound: OFF";
         }
         updateSpeechVoiceNote();
+      }
+
+      function renderContactChildOptions() {
+        const select = document.getElementById("contact-child");
+        if (!select) return;
+        const selected = select.value;
+        select.replaceChildren(new Option("All children", ""));
+        getChildren().forEach(child => {
+          const option = new Option(child.name || "Child", child.childId || child.id);
+          select.append(option);
+        });
+        if ([...select.options].some(option => option.value === selected)) select.value = selected;
+      }
+
+      async function verifyChildManagementPin(action) {
+        const stored = getStorage(STORAGE_KEYS.PIN_HASH, null);
+        if (!stored || !stored.pinHash || !stored.salt) {
+          alert("Set a caregiver PIN before managing child profiles.");
+          return false;
+        }
+        const enteredPin = window.prompt(`Enter the caregiver PIN to ${action}.`);
+        if (enteredPin === null) return false;
+        if (!/^\d{4}$/.test(enteredPin) ||
+            await hashStringWithSalt(enteredPin, stored.salt) !== stored.pinHash) {
+          alert("The caregiver PIN was not correct.");
+          return false;
+        }
+        return true;
+      }
+
+      async function editActiveChildProfile() {
+        const child = getActiveChild();
+        if (!child || !await verifyChildManagementPin("edit this child profile")) return;
+        const childId = child.childId || child.id;
+        try {
+          sessionStorage.setItem("autisense_child_edit_authorized", childId);
+        } catch (error) {
+          console.warn("[AutiSense Profile] Could not authorize profile editing:", error);
+          document.getElementById("child-profile-feedback").textContent = "Profile editing could not be opened. Check browser storage.";
+          return;
+        }
+        const url = new URL("profile.html", window.location.href);
+        url.searchParams.set("edit", childId);
+        if (checkIsDemo()) url.searchParams.set("demo", "1");
+        window.location.href = url.toString();
+      }
+
+      async function deleteActiveChildProfile() {
+        const child = getActiveChild();
+        if (!child || !await verifyChildManagementPin("delete this child profile")) return;
+        const childId = child.childId || child.id;
+        const confirmed = confirm(
+          `Delete ${child.name}'s profile and their mood logs, AAC messages, routine, journal entries, appointments, alerts, and caregiver call target? This cannot be undone. Your caregiver account, PIN, and care-team contacts will remain. The child device may need to be unpaired separately using its pairing link.`
+        );
+        if (!confirmed) return;
+        if (!deleteChildData(childId)) {
+          document.getElementById("child-profile-feedback").textContent =
+            "Some child data could not be removed. The profile was kept; check browser storage and try again.";
+          return;
+        }
+        const children = getChildren().filter(item => (item.childId || item.id) !== childId);
+        if (!setChildren(children)) {
+          document.getElementById("child-profile-feedback").textContent =
+            "Child activity was removed, but the profile could not be updated. Check browser storage.";
+          return;
+        }
+        if (window.autisenseCallController) {
+          window.autisenseCallController.forgetLocation(childId);
+        }
+        const contacts = getContacts().map(contact =>
+          contact.childId === childId ? { ...contact, childId: null } : contact
+        );
+        if (!setStorage(STORAGE_KEYS.CONTACTS, contacts)) {
+          document.getElementById("child-profile-feedback").textContent =
+            "The profile was removed, but a shared contact tag could not be cleared.";
+        }
+        const activeChild = children[0];
+        if (activeChild) setActiveChild(activeChild.childId || activeChild.id);
+        else removeStorage(STORAGE_KEYS.ACTIVE_CHILD);
+        if (window.autisenseCallController) window.autisenseCallController.setChildId(activeChild ? activeChild.childId || activeChild.id : "");
+        renderAllCaregiverViews();
       }
 
       document.getElementById("caregiver-note-form").addEventListener("submit", event => {
@@ -3161,8 +4049,10 @@
         STORAGE_KEYS.WELLBEING,
         STORAGE_KEYS.ROUTINES,
         STORAGE_KEYS.APPOINTMENTS,
+        STORAGE_KEYS.ALERTS,
         "autisense_theme"
       ];
+      const CHILD_BACKUP_DATA_KEY = "childData";
       let validatedBackup = null;
 
       function makeAutiSenseBackup() {
@@ -3170,8 +4060,8 @@
         BACKUP_STORAGE_KEYS.forEach(key => {
           const value = getStorage(key, null);
           if (key === STORAGE_KEYS.ACCOUNT && value && typeof value === "object") {
-            const { name, relationship, email, language, phone } = value;
-            data[key] = { name, relationship, email, language, phone };
+            const { name, relationship, email, language } = value;
+            data[key] = { name, relationship, email, language };
           } else if (key === STORAGE_KEYS.CONTACTS && Array.isArray(value)) {
             data[key] = value.map(contact => ({
               ...contact,
@@ -3190,6 +4080,17 @@
         if (!Array.isArray(data[STORAGE_KEYS.WELLBEING].journal)) data[STORAGE_KEYS.WELLBEING].journal = [];
         if (!data[STORAGE_KEYS.ROUTINES] || typeof data[STORAGE_KEYS.ROUTINES] !== "object") data[STORAGE_KEYS.ROUTINES] = {};
         if (!Array.isArray(data[STORAGE_KEYS.APPOINTMENTS])) data[STORAGE_KEYS.APPOINTMENTS] = [];
+        data[CHILD_BACKUP_DATA_KEY] = Object.fromEntries(getChildren().map(child => {
+          const childId = child.childId || child.id;
+          return [childId, {
+            activity: getActivities(childId),
+            messages: getChildMessages(childId),
+            routines: getRoutine(childId),
+            journal: getChildJournal(childId),
+            appointments: getChildAppointments(childId),
+            alerts: getChildStorage(STORAGE_KEYS.ALERTS, childId, [])
+          }];
+        }));
         return { format: "autisense-backup", version: 1, exportedAt: new Date().toISOString(), data };
       }
 
@@ -3199,6 +4100,7 @@
             Array.isArray(backup.data)) return false;
         const data = backup.data;
         const allowed = new Set(BACKUP_STORAGE_KEYS);
+        allowed.add(CHILD_BACKUP_DATA_KEY);
         if (Object.keys(data).some(key => !allowed.has(key))) return false;
         const children = data[STORAGE_KEYS.CHILDREN];
         const contacts = data[STORAGE_KEYS.CONTACTS];
@@ -3219,14 +4121,26 @@
         ];
         if (requiredKeys.some(key => !Object.hasOwn(data, key))) return false;
         if (!Array.isArray(children) || !children.every(child =>
-          child && typeof child === "object" && typeof child.id === "string" && typeof child.name === "string"
-        )) return false;
+          child && typeof child === "object" &&
+          typeof (child.childId || child.id) === "string" && typeof child.name === "string"
+        ) || new Set(children.map(child => child.childId || child.id)).size !== children.length) return false;
         if (!Array.isArray(contacts) || !contacts.every(contact =>
           contact && typeof contact === "object" && typeof contact.name === "string" &&
           typeof contact.phone === "string" && /^[0-9+ -]+$/.test(contact.phone) &&
           (contact.email === undefined || typeof contact.email === "string") &&
           (contact.isPrimary === undefined || typeof contact.isPrimary === "boolean")
         )) return false;
+        if (Object.hasOwn(data, CHILD_BACKUP_DATA_KEY)) {
+          const childData = data[CHILD_BACKUP_DATA_KEY];
+          const childIds = new Set(children.map(child => child.childId || child.id));
+          if (!childData || typeof childData !== "object" || Array.isArray(childData) ||
+              Object.keys(childData).some(childId => !childIds.has(childId))) return false;
+          for (const scoped of Object.values(childData)) {
+            if (!scoped || typeof scoped !== "object" || Array.isArray(scoped) ||
+                Object.keys(scoped).some(key => !["activity", "messages", "routines", "journal", "appointments", "alerts"].includes(key)) ||
+                !["activity", "messages", "routines", "journal", "appointments", "alerts"].every(key => Array.isArray(scoped[key]))) return false;
+          }
+        }
         if (!Array.isArray(activities) || !activities.every(item =>
           item && typeof item === "object" && ["mood", "routine", "aac", "attention"].includes(item.type) &&
           (item.priority === undefined || ["normal", "attention"].includes(item.priority)) &&
@@ -3312,21 +4226,36 @@
         }
         if (!confirm("Import this backup? It will replace the saved app data on this device. Your current login and PIN will be kept.")) return;
 
+        if (window.autisenseCallController) {
+          window.autisenseCallController.clearLocationData();
+        }
         const incoming = { ...validatedBackup.data };
+        const existingChildIds = getChildren().map(child => child.childId || child.id);
+        const incomingChildIds = (incoming[STORAGE_KEYS.CHILDREN] || []).map(child => child.childId || child.id);
+        for (const childId of new Set(existingChildIds.concat(incomingChildIds))) {
+          if (!deleteChildData(childId)) {
+            feedback.textContent = "Import stopped because existing child data could not be replaced.";
+            return;
+          }
+        }
         const currentAccount = getAccount();
-        if (incoming[STORAGE_KEYS.ACCOUNT] && currentAccount) {
-          incoming[STORAGE_KEYS.ACCOUNT] = {
-            ...currentAccount,
-            ...incoming[STORAGE_KEYS.ACCOUNT],
-            passwordHash: currentAccount.passwordHash,
-            salt: currentAccount.salt
+        if (incoming[STORAGE_KEYS.ACCOUNT] || currentAccount) {
+          const restoredAccount = {
+            ...(currentAccount || {}),
+            ...(incoming[STORAGE_KEYS.ACCOUNT] || {}),
           };
-        } else if (currentAccount) {
-          incoming[STORAGE_KEYS.ACCOUNT] = currentAccount;
+          incoming[STORAGE_KEYS.ACCOUNT] = {
+            name: restoredAccount.name,
+            relationship: restoredAccount.relationship,
+            email: restoredAccount.email,
+            language: restoredAccount.language
+          };
         }
         const children = incoming[STORAGE_KEYS.CHILDREN];
-        if (children.length && !children.some(child => child.id === incoming[STORAGE_KEYS.ACTIVE_CHILD])) {
-          incoming[STORAGE_KEYS.ACTIVE_CHILD] = children[0].id;
+        if (children.length && !children.some(child =>
+          (child.childId || child.id) === incoming[STORAGE_KEYS.ACTIVE_CHILD]
+        )) {
+          incoming[STORAGE_KEYS.ACTIVE_CHILD] = children[0].childId || children[0].id;
         }
 
         for (const key of BACKUP_STORAGE_KEYS) {
@@ -3335,10 +4264,40 @@
             return;
           }
         }
+        if (!setChildren(children)) {
+          feedback.textContent = "Import stopped because the child profiles could not be saved.";
+          return;
+        }
+        if (Object.hasOwn(incoming, CHILD_BACKUP_DATA_KEY)) {
+          for (const [childId, scoped] of Object.entries(incoming[CHILD_BACKUP_DATA_KEY])) {
+            const childStores = [
+              [STORAGE_KEYS.ACTIVITY, scoped.activity],
+              [STORAGE_KEYS.MESSAGES, scoped.messages],
+              [STORAGE_KEYS.ROUTINES, scoped.routines],
+              [STORAGE_KEYS.WELLBEING, { journal: scoped.journal }],
+              [STORAGE_KEYS.APPOINTMENTS, scoped.appointments],
+              [STORAGE_KEYS.ALERTS, scoped.alerts]
+            ];
+            for (const [base, value] of childStores) {
+              if (!setChildStorage(base, childId, value)) {
+                feedback.textContent = "Import stopped because child-specific data could not be saved.";
+                return;
+              }
+            }
+          }
+        }
+        if (!migrateLegacyAppointments() || !migrateLegacyChildData()) {
+          feedback.textContent = "Import stopped because the legacy child data could not be migrated.";
+          return;
+        }
         validatedBackup = null;
         document.getElementById("import-data-file").value = "";
         document.getElementById("import-data-button").disabled = true;
         feedback.textContent = "Backup imported. Your current login and PIN are unchanged.";
+        const activeChild = getActiveChild();
+        if (window.autisenseCallController) {
+          window.autisenseCallController.setChildId(activeChild ? activeChild.childId || activeChild.id : "");
+        }
         renderAllCaregiverViews();
       }
 
@@ -3348,9 +4307,9 @@
           feedback.textContent = "Type DELETE exactly to confirm data removal.";
           return;
         }
-        if (!confirm("Delete all AutiSense data from this browser? This cannot be undone.")) return;
-        if (clearAllAutiSenseData()) window.location.href = "index.html";
-        else feedback.textContent = "We could not remove all data. Please check your browser storage settings.";
+        if (!confirm("Delete all data for this account from this browser? This cannot be undone.")) return;
+        if (clearCurrentAccountData()) window.location.href = "index.html";
+        else feedback.textContent = "We could not remove all account data. Please check your browser storage settings.";
       }
 
       function saveChildViewPreference(key, value) {
@@ -3419,8 +4378,11 @@
       }
 
       function handleSettingsChildSwitch(childId) {
+        resetChildScopedEditors();
         if (!setActiveChild(childId)) return;
+        setAllChildrenMode(false);
         renderAllCaregiverViews();
+        if (window.autisenseCallController) window.autisenseCallController.setChildId(childId);
         playGentleSharedChime(520, 0.12);
       }
 
@@ -3429,13 +4391,45 @@
         renderSettingsTab();
       }
 
-      function handleLogOut() {
+      async function handleLogOut() {
         if (
           confirm(
-            "Log out of AutiSense? This will clear browser session data and return to the home page.",
+            "Log out of AutiSense? Your saved data will stay on this device for next time.",
           )
         ) {
-          if (clearAllAutiSenseData()) window.location.href = "index.html";
+          try {
+            await accountApiRequest("/api/logout", { method: "POST" });
+          } catch (error) {
+            if (!error.status) showAccountServiceOfflineNotice();
+          } finally {
+            clearAuthenticatedMarker();
+            window.location.href = "index.html";
+          }
+        }
+      }
+
+      async function handleRemoveDataAndLogOut() {
+        if (
+          !confirm(
+            "Log out and permanently remove this account's saved data from this device? This cannot be undone.",
+          )
+        ) return;
+        try {
+          await accountApiRequest("/api/logout", { method: "POST" });
+        } catch (error) {
+          if (!error.status) showAccountServiceOfflineNotice();
+        } finally {
+          const removed = clearCurrentAccountData();
+          clearAuthenticatedMarker();
+          if (removed) {
+            window.location.href = "index.html";
+          } else {
+            document.getElementById("data-feedback").textContent =
+              "Some saved data could not be removed. Check your browser storage settings.";
+            window.setTimeout(() => {
+              window.location.href = "index.html?storage=blocked";
+            }, 1600);
+          }
         }
       }
 
@@ -3505,6 +4499,47 @@
         document.getElementById("appointment-feedback").textContent = "";
       });
       document.getElementById("enable-notifications").addEventListener("click", enableAppointmentNotifications);
+      document.getElementById("activity-date-filter").addEventListener("change", () => renderActivityFeeds());
+      document.getElementById("share-location-toggle").addEventListener("change", event => {
+        setChildLocationSharing(event.target.checked);
+      });
+      document.getElementById("stop-location-sharing").addEventListener("click", () => {
+        setChildLocationSharing(false);
+      });
+      document.getElementById("simulate-location-toggle").addEventListener("click", event => {
+        const controller = window.autisenseCallController;
+        if (!controller || !checkIsDemo()) return;
+        const enabled = !controller.isLocationSimulationActive();
+        controller.setLocationSimulation(enabled);
+        event.currentTarget.setAttribute("aria-pressed", String(enabled));
+        event.currentTarget.textContent = enabled ? "DEMO · Stop simulation" : "DEMO · Simulate location";
+        renderChildLocationCard();
+      });
+      document.getElementById("copy-child-coordinates").addEventListener("click", async () => {
+        const child = getActiveChild();
+        const location = child && getChildLocationSnapshot(child.childId || child.id);
+        if (!location) return;
+        try {
+          await navigator.clipboard.writeText(`${location.lat},${location.lng}`);
+          document.getElementById("child-location-status").textContent =
+            "Coordinates copied on this device. They have not been sent to a map provider.";
+        } catch (error) {
+          console.warn("[AutiSense Location] Could not copy coordinates:", error);
+          document.getElementById("child-location-status").textContent =
+            "Coordinates could not be copied. They remain on this device.";
+        }
+      });
+      window.addEventListener("autisense-location-update", event => {
+        const child = getActiveChild();
+        if (child && event.detail && event.detail.childId === (child.childId || child.id)) {
+          renderChildLocationCard();
+        } else {
+          updateAllChildLocationLines();
+        }
+      });
+      window.setInterval(() => {
+        updateChildLocationAge();
+      }, 1000);
       document.getElementById("print-emergency-card-button").addEventListener("click", printEmergencyCard);
       document.getElementById("export-data-button").addEventListener("click", exportAutiSenseData);
       document.getElementById("import-data-file").addEventListener("change", event => {
@@ -3538,6 +4573,7 @@
         document.getElementById("contact-email").value = contact.email || "";
         document.getElementById("contact-notes").value = contact.notes || "";
         document.getElementById("contact-primary").checked = contact.isPrimary === true;
+        document.getElementById("contact-child").value = contact.childId || "";
         document.getElementById("contact-save").textContent = "Save changes";
         document.getElementById("contact-feedback").textContent = "";
         document.getElementById("contact-form").hidden = false;
@@ -3586,7 +4622,8 @@
           email,
           notes: document.getElementById("contact-notes").value.trim(),
           avatar: existing && existing.avatar ? existing.avatar : "👤",
-          isPrimary: primary || (!getPrimaryContact() && Boolean(existing && existing.isPrimary))
+          isPrimary: primary || (!getPrimaryContact() && Boolean(existing && existing.isPrimary)),
+          childId: document.getElementById("contact-child").value || null
         };
         const updated = contacts.map(item => ({
           ...item,
@@ -3634,16 +4671,20 @@
       }
 
       function showAddJournalModal() {
+        const child = getActiveChild();
+        if (!child) {
+          document.getElementById("journal-container").textContent = "Add a child profile to record observations.";
+          return;
+        }
         const trigger = prompt("What was the sensory trigger?");
         if (!trigger) return;
         const intervention =
           prompt("What calming intervention was used?") || "Guided breathing";
         const outcome = prompt("What was the outcome?") || "Calm restored";
 
-        const wb = getStorage(STORAGE_KEYS.WELLBEING, {
-          journal: []
-        });
-        wb.journal.unshift({
+        const childId = child.childId || child.id;
+        const journal = getChildJournal(childId);
+        journal.unshift({
           id: "j_" + Date.now(),
           date:
             "Today, " +
@@ -3657,7 +4698,10 @@
           intervention,
           outcome,
         });
-        setStorage(STORAGE_KEYS.WELLBEING, wb);
+        if (!setChildJournal(childId, journal)) {
+          document.getElementById("journal-container").textContent = "We could not save this observation. Please try again.";
+          return;
+        }
         renderWellbeing();
       }
 
@@ -3709,23 +4753,37 @@
       }
 
       window.addEventListener("storage", event => {
-        if (!event.key || [
-          STORAGE_KEYS.ACTIVITY,
-          STORAGE_KEYS.MESSAGES,
-          STORAGE_KEYS.ROUTINES,
-          STORAGE_KEYS.APPOINTMENTS,
-          STORAGE_KEYS.ACTIVE_CHILD,
-          STORAGE_KEYS.CHILDREN,
-          STORAGE_KEYS.CONTACTS,
-          STORAGE_KEYS.WELLBEING,
-          STORAGE_KEYS.SETTINGS
-        ].includes(event.key)) {
-          if (event.key === STORAGE_KEYS.ACTIVITY) notifyForNewAttentionActivities();
-          if (event.key === STORAGE_KEYS.SETTINGS || !event.key) loadSoundSettings();
+        const childDataChanged = !event.key || [
+          storageKey(STORAGE_KEYS.ACTIVITY),
+          storageKey(STORAGE_KEYS.MESSAGES),
+          storageKey(STORAGE_KEYS.ROUTINES),
+          storageKey(STORAGE_KEYS.APPOINTMENTS),
+          storageKey(STORAGE_KEYS.ACTIVE_CHILD),
+          storageKey(STORAGE_KEYS.CHILDREN),
+          storageKey(STORAGE_KEYS.CONTACTS),
+          storageKey(STORAGE_KEYS.SETTINGS)
+        ].includes(event.key) || [
+          storageKey(STORAGE_KEYS.ACTIVITY),
+          storageKey(STORAGE_KEYS.MESSAGES),
+          storageKey(STORAGE_KEYS.ROUTINES),
+          storageKey(STORAGE_KEYS.APPOINTMENTS),
+          storageKey(STORAGE_KEYS.WELLBEING),
+          storageKey(STORAGE_KEYS.ALERTS)
+        ].some(prefix => event.key && event.key.startsWith(`${prefix}:`));
+        if (childDataChanged) {
+          if (!event.key || event.key.startsWith(`${storageKey(STORAGE_KEYS.ACTIVITY)}:`)) notifyForNewAttentionActivities();
+          if (event.key === storageKey(STORAGE_KEYS.SETTINGS) || !event.key) loadSoundSettings();
+          if (event.key === storageKey(STORAGE_KEYS.ACTIVE_CHILD) && window.autisenseCallController) {
+            const child = getActiveChild();
+            window.autisenseCallController.setChildId(child ? child.childId || child.id : "");
+          }
           if (isDashboardUnlocked) renderAllCaregiverViews();
           else renderUnreadAttentionBadge();
         }
       });
     </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="calls.js"></script>
   </body>
 </html>

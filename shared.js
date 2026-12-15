@@ -9,7 +9,7 @@
 const STORAGE_KEYS = {
   ACCOUNT: 'autisense_account',
   CHILDREN: 'autisense_children',
-  ACTIVE_CHILD: 'autisense_activeChild',
+  ACTIVE_CHILD: 'autisense_activeChildId',
   PIN_HASH: 'autisense_pinHash',
   ACTIVITY: 'autisense_activity',
   MESSAGES: 'autisense_messages',
@@ -17,8 +17,60 @@ const STORAGE_KEYS = {
   CONTACTS: 'autisense_contacts',
   WELLBEING: 'autisense_wellbeing',
   ROUTINES: 'autisense_routines',
-  APPOINTMENTS: 'autisense_appointments'
+  APPOINTMENTS: 'autisense_appointments',
+  ALERTS: 'autisense_alerts',
+  LEGACY_DATA_CHOICE: 'autisense_legacy_data_choice'
 };
+const PREVIOUS_ACTIVE_CHILD_KEY = 'autisense_activeChild';
+
+const SCOPED_STORAGE_KEYS = new Set([
+  STORAGE_KEYS.CHILDREN,
+  STORAGE_KEYS.ACTIVE_CHILD,
+  STORAGE_KEYS.PIN_HASH,
+  STORAGE_KEYS.ACTIVITY,
+  STORAGE_KEYS.MESSAGES,
+  STORAGE_KEYS.SETTINGS,
+  STORAGE_KEYS.CONTACTS,
+  STORAGE_KEYS.WELLBEING,
+  STORAGE_KEYS.ROUTINES,
+  STORAGE_KEYS.APPOINTMENTS,
+  STORAGE_KEYS.ALERTS,
+  STORAGE_KEYS.LEGACY_DATA_CHOICE
+]);
+const LEGACY_DATA_KEYS = [
+  STORAGE_KEYS.CHILDREN,
+  STORAGE_KEYS.ACTIVE_CHILD,
+  STORAGE_KEYS.ROUTINES,
+  STORAGE_KEYS.ACTIVITY,
+  STORAGE_KEYS.SETTINGS,
+  STORAGE_KEYS.CONTACTS,
+  STORAGE_KEYS.WELLBEING,
+  STORAGE_KEYS.APPOINTMENTS,
+  STORAGE_KEYS.MESSAGES,
+  STORAGE_KEYS.ALERTS,
+  STORAGE_KEYS.PIN_HASH,
+  PREVIOUS_ACTIVE_CHILD_KEY
+];
+
+function storageKey(base) {
+  if (!SCOPED_STORAGE_KEYS.has(base)) return base;
+  let userId = 'anonymous';
+  try {
+    const demoRequested = new URLSearchParams(window.location.search).get('demo') === '1';
+    if (demoRequested || sessionStorage.getItem('autisense_demo') === '1') {
+      userId = 'demo';
+    } else {
+      const marker = JSON.parse(localStorage.getItem('autisense_session') || 'null');
+      if (marker && (typeof marker.userId === 'string' || Number.isInteger(marker.userId))) {
+        userId = String(marker.userId);
+      }
+    }
+  } catch (error) {
+    console.warn('[AutiSense Storage] Could not resolve the account storage scope:', error);
+    showStorageWarning();
+  }
+  return `${base}:${userId}`;
+}
 
 const ATTENTION_EVENTS = Object.freeze({
   aacPhrases: Object.freeze([
@@ -30,9 +82,88 @@ const ATTENTION_EVENTS = Object.freeze({
   breakButtonAction: 'break-button',
   lowMoodNames: Object.freeze(['Overwhelmed', 'Need Help'])
 });
-
 const STORAGE_WARNING = 'We could not save this. Your browser may be blocking or out of storage. Changes will be lost when you close this page.';
+const API_BASE_URL = 'http://127.0.0.1:5000';
+const ACCOUNT_API_TIMEOUT_MS = 10000;
 const firedAppointmentReminderKeys = new Set();
+
+async function accountApiRequest(path, options = {}) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), ACCOUNT_API_TIMEOUT_MS);
+  const requestOptions = {
+    ...options,
+    credentials: 'include',
+    signal: controller.signal,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    }
+  };
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error('The account service returned an unexpected response.');
+    }
+    if (!response.ok) {
+      const requestError = new Error(data.message || 'The request could not be completed.');
+      requestError.status = response.status;
+      requestError.data = data;
+      throw requestError;
+    }
+    return data;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
+function setAuthenticatedAccount(account) {
+  if (!account || !Number.isInteger(account.id) || account.id <= 0 ||
+      typeof account.email !== 'string' || !account.email) {
+    throw new Error('The account service returned an invalid sign-in identity.');
+  }
+  const safeAccount = {
+    name: account.name,
+    relationship: account.relationship,
+    language: account.language,
+    email: account.email,
+    familyCode: typeof account.familyCode === 'string' ? account.familyCode : ''
+  };
+  if (!setStorage(STORAGE_KEYS.ACCOUNT, safeAccount)) {
+    throw new Error('Could not save the account profile in this browser.');
+  }
+  if (!setStorage('autisense_session', { userId: account.id, email: account.email })) {
+    throw new Error('Could not save the sign-in state in this browser.');
+  }
+  removeStorage('autisense_authenticated');
+  try {
+    sessionStorage.removeItem('autisense_demo');
+  } catch (error) {
+    console.warn('[AutiSense Auth] Could not clear the demo state after login:', error);
+  }
+  return safeAccount;
+}
+
+function clearAuthenticatedMarker() {
+  const markerCleared = removeStorage('autisense_session');
+  removeStorage('autisense_authenticated');
+  clearDemoFlag();
+  clearInMemoryAccountState();
+  return markerCleared;
+}
+
+function showAccountServiceOfflineNotice() {
+  if (!document.body || document.getElementById('account-service-offline')) return;
+  const notice = document.createElement('div');
+  notice.id = 'account-service-offline';
+  notice.className = 'demo-mode-ribbon';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live', 'polite');
+  notice.textContent = 'We could not reach the account service. You can still try the demo.';
+  document.body.insertBefore(notice, document.body.firstChild);
+}
 
 // ============================================================================
 // 1. SAFE LOCALSTORAGE HELPERS (ALL WRAPPED IN TRY / CATCH)
@@ -40,8 +171,9 @@ const firedAppointmentReminderKeys = new Set();
 
 function getStorage(key, defaultValue = null) {
   let raw;
+  const resolvedKey = storageKey(key);
   try {
-    raw = localStorage.getItem(key);
+    raw = localStorage.getItem(resolvedKey);
     if (raw === null || raw === undefined) return defaultValue;
     return JSON.parse(raw);
   } catch (err) {
@@ -54,7 +186,7 @@ function getStorage(key, defaultValue = null) {
 
 function setStorage(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(storageKey(key), JSON.stringify(value));
     return true;
   } catch (err) {
     console.warn(`[AutiSense Storage] Error writing key "${key}":`, err);
@@ -65,7 +197,7 @@ function setStorage(key, value) {
 
 function removeStorage(key) {
   try {
-    localStorage.removeItem(key);
+    localStorage.removeItem(storageKey(key));
     return true;
   } catch (err) {
     console.warn(`[AutiSense Storage] Error removing key "${key}":`, err);
@@ -76,7 +208,7 @@ function removeStorage(key) {
 
 function hasStorageKey(key) {
   try {
-    return localStorage.getItem(key) !== null;
+    return localStorage.getItem(storageKey(key)) !== null;
   } catch (err) {
     console.warn(`[AutiSense Storage] Error checking key "${key}":`, err);
     showStorageWarning();
@@ -84,19 +216,184 @@ function hasStorageKey(key) {
   }
 }
 
-function clearAllAutiSenseData() {
+function clearDemoFlag() {
   try {
     sessionStorage.removeItem('autisense_demo');
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('autisense_')) localStorage.removeItem(key);
-    }
     return true;
   } catch (err) {
-    console.warn('[AutiSense Storage] Error clearing data:', err);
+    console.warn('[AutiSense Auth] Could not clear the demo state:', err);
+    return false;
+  }
+}
+
+function clearAutiSenseBrowserData() {
+  let succeeded = true;
+  for (const storageName of ['localStorage', 'sessionStorage']) {
+    try {
+      const storage = window[storageName];
+      const appKeys = [];
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+        if (key && key.startsWith('autisense_')) appKeys.push(key);
+      }
+      appKeys.forEach(key => storage.removeItem(key));
+    } catch (error) {
+      console.warn('[AutiSense Reset] Could not clear app data from browser storage:', error);
+      succeeded = false;
+    }
+  }
+  return succeeded;
+}
+
+async function resetDemoData() {
+  let backendReset = false;
+  try {
+    await accountApiRequest('/api/reset-demo', {
+      method: 'POST',
+      body: JSON.stringify({})
+    });
+    backendReset = true;
+  } catch (error) {
+    console.warn('[AutiSense Reset] Backend demo reset was not available:', error);
+  }
+
+  const browserReset = clearAutiSenseBrowserData();
+  const resultMessage = [
+    browserReset
+      ? 'AutiSense data in this browser has been cleared.'
+      : 'Some AutiSense data could not be cleared from this browser.',
+    backendReset
+      ? 'Demo backend accounts have also been deleted.'
+      : 'Backend accounts were not cleared. To enable demo resets, set ENABLE_DEMO_RESET=true in backend/.env and restart Flask.'
+  ].join('\n\n');
+  window.alert(resultMessage);
+  window.location.replace('index.html');
+}
+
+function initializeDemoReset() {
+  const resetLink = document.getElementById('reset-demo-data-link');
+  const resetRequested = new URLSearchParams(window.location.search).get('reset') === '1';
+
+  const confirmReset = () => {
+    if (window.confirm(
+      'Reset AutiSense demo data? This removes AutiSense data saved in this browser and, when demo reset is enabled, deletes all caregiver accounts from the demo backend.'
+    )) {
+      resetDemoData();
+    }
+  };
+
+  if (resetLink) {
+    resetLink.addEventListener('click', event => {
+      event.preventDefault();
+      confirmReset();
+    });
+  }
+
+  if (resetRequested) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('reset');
+    window.history.replaceState(null, '', url);
+    confirmReset();
+  }
+}
+
+function clearInMemoryAccountState() {
+  if (soundState.audioCtx) {
+    try {
+      soundState.audioCtx.close();
+    } catch (error) {
+      console.warn('[AutiSense Audio] Could not close the audio context:', error);
+    }
+  }
+  soundState.soundEnabled = false;
+  soundState.soundVolume = 0.7;
+  soundState.speechVolume = 1.0;
+  soundState.audioCtx = null;
+  firedAppointmentReminderKeys.clear();
+}
+
+function clearCurrentAccountData() {
+  let succeeded = true;
+  SCOPED_STORAGE_KEYS.forEach(key => {
+    if (!removeStorage(key)) succeeded = false;
+    try {
+      const prefix = `${storageKey(key)}:`;
+      const childKeys = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const storedKey = localStorage.key(index);
+        if (storedKey && storedKey.startsWith(prefix)) childKeys.push(storedKey);
+      }
+      childKeys.forEach(storedKey => localStorage.removeItem(storedKey));
+    } catch (error) {
+      console.warn('[AutiSense Reset] Could not remove child-scoped account data:', error);
+      succeeded = false;
+    }
+  });
+  try {
+    const previousScopedActiveKey = storageKey(STORAGE_KEYS.ACTIVE_CHILD).replace(
+      STORAGE_KEYS.ACTIVE_CHILD,
+      PREVIOUS_ACTIVE_CHILD_KEY
+    );
+    localStorage.removeItem(previousScopedActiveKey);
+    localStorage.removeItem(PREVIOUS_ACTIVE_CHILD_KEY);
+  } catch (error) {
+    console.warn('[AutiSense Reset] Could not remove the previous active child selection:', error);
+    succeeded = false;
+  }
+  if (!succeeded) return false;
+  if (!removeStorage(STORAGE_KEYS.ACCOUNT)) return false;
+  return clearAuthenticatedMarker();
+}
+
+function hasUnscopedLegacyData() {
+  try {
+    return LEGACY_DATA_KEYS.some(key => localStorage.getItem(key) !== null);
+  } catch (error) {
+    console.warn('[AutiSense Storage] Could not check for saved legacy data:', error);
     showStorageWarning();
     return false;
   }
+}
+
+function finishLegacyDataChoice(removeLegacyData) {
+  try {
+    if (removeLegacyData) {
+      LEGACY_DATA_KEYS.forEach(key => localStorage.removeItem(key));
+    }
+    return setStorage(STORAGE_KEYS.LEGACY_DATA_CHOICE, true);
+  } catch (error) {
+    console.warn('[AutiSense Storage] Could not finish the legacy data choice:', error);
+    showStorageWarning();
+    return false;
+  }
+}
+
+function addLegacyDataToCurrentAccount() {
+  try {
+    const legacyValues = LEGACY_DATA_KEYS
+      .map(key => [key, localStorage.getItem(key)])
+      .filter(([, value]) => value !== null);
+    for (const [key, rawValue] of legacyValues) {
+      let value;
+      try {
+        value = JSON.parse(rawValue);
+      } catch (error) {
+        console.warn(`[AutiSense Storage] Could not read legacy key "${key}":`, error);
+        showStorageWarning();
+        return false;
+      }
+      if (!setStorage(key, value)) return false;
+    }
+    return finishLegacyDataChoice(true);
+  } catch (error) {
+    console.warn('[AutiSense Storage] Could not add saved legacy data:', error);
+    showStorageWarning();
+    return false;
+  }
+}
+
+function deleteUnscopedLegacyData() {
+  return finishLegacyDataChoice(true);
 }
 
 function showStorageWarning() {
@@ -139,24 +436,44 @@ function getChildren() {
 }
 
 function setChildren(childrenList) {
-  return setStorage(STORAGE_KEYS.CHILDREN, childrenList);
+  if (!Array.isArray(childrenList)) return false;
+  const childIds = childrenList.map(child => child && (child.childId || child.id));
+  if (childIds.some(childId => typeof childId !== 'string' || !childId) ||
+      new Set(childIds).size !== childIds.length) return false;
+  const normalized = childrenList.map(child => {
+    if (!child || typeof child !== 'object') return child;
+    const childId = typeof child.childId === 'string' && child.childId
+      ? child.childId
+      : child.id;
+    return { ...child, id: childId, childId };
+  });
+  return setStorage(STORAGE_KEYS.CHILDREN, normalized);
 }
 
 function setActiveChild(childOrId) {
   if (typeof childOrId === 'string') {
-    const match = getChildren().find(c => c.id === childOrId);
-    return match && setStorage(STORAGE_KEYS.ACTIVE_CHILD, match.id) ? match : null;
+    const match = getChildren().find(c => (c.childId || c.id) === childOrId);
+    return match && setStorage(STORAGE_KEYS.ACTIVE_CHILD, match.childId || match.id) ? match : null;
   }
   if (childOrId && typeof childOrId === 'object' &&
-      childOrId.id && setStorage(STORAGE_KEYS.ACTIVE_CHILD, childOrId.id)) return childOrId;
+      (childOrId.childId || childOrId.id) &&
+      setStorage(STORAGE_KEYS.ACTIVE_CHILD, childOrId.childId || childOrId.id)) return childOrId;
   return null;
 }
 
 function getActiveChild() {
   const children = getChildren();
   if (children.length === 0) {
+    if (document.body && document.body.dataset.autisenseRole === 'caregiver') return null;
+    let pairedChildId = '';
+    try {
+      pairedChildId = localStorage.getItem('autisense_child_id') || '';
+    } catch (error) {
+      console.warn('[AutiSense Pairing] Could not read the paired child profile:', error);
+    }
     return {
-      id: 'default_child',
+      id: pairedChildId || 'default_child',
+      childId: pairedChildId || 'default_child',
       name: 'Friend',
       avatar: '🙂',
       ageRange: '6-9',
@@ -164,20 +481,307 @@ function getActiveChild() {
     };
   }
 
+  if (document.body && document.body.dataset.autisenseRole === 'child') {
+    try {
+      const pairedChildId = localStorage.getItem('autisense_child_id');
+      if (pairedChildId) {
+        const pairedChild = children.find(child => (child.childId || child.id) === pairedChildId);
+        if (pairedChild) return pairedChild;
+        return {
+          id: pairedChildId,
+          childId: pairedChildId,
+          name: 'Friend',
+          avatar: '🙂',
+          ageRange: '6-9',
+          communication: 'a few words'
+        };
+      }
+    } catch (error) {
+      console.warn('[AutiSense Pairing] Could not read the paired child profile:', error);
+    }
+  }
+
   const activeIdOrChild = getStorage(STORAGE_KEYS.ACTIVE_CHILD, null);
   if (activeIdOrChild) {
     if (typeof activeIdOrChild === 'object' && activeIdOrChild.id) {
-      const match = children.find(c => c.id === activeIdOrChild.id);
+      const match = children.find(c => (c.childId || c.id) === (activeIdOrChild.childId || activeIdOrChild.id));
       return match || activeIdOrChild;
     }
     if (typeof activeIdOrChild === 'string') {
-      const match = children.find(c => c.id === activeIdOrChild);
+      const match = children.find(c => (c.childId || c.id) === activeIdOrChild);
       if (match) return match;
     }
   }
 
   // Fallback to first child
   return children[0];
+}
+
+function childStorageKey(base, childId) {
+  if (typeof childId !== 'string' || !childId) return null;
+  return `${storageKey(base)}:${encodeURIComponent(childId)}`;
+}
+
+function getChildStorage(base, childId, defaultValue = null) {
+  const key = childStorageKey(base, childId);
+  return key ? getStorage(key, defaultValue) : defaultValue;
+}
+
+function setChildStorage(base, childId, value) {
+  const key = childStorageKey(base, childId);
+  return key ? setStorage(key, value) : false;
+}
+
+function removeChildStorage(base, childId) {
+  const key = childStorageKey(base, childId);
+  return key ? removeStorage(key) : false;
+}
+
+function getChildJournal(childId) {
+  const wellbeing = getChildStorage(STORAGE_KEYS.WELLBEING, childId, {});
+  return wellbeing && Array.isArray(wellbeing.journal) ? wellbeing.journal : [];
+}
+
+function setChildJournal(childId, journal) {
+  const wellbeing = getChildStorage(STORAGE_KEYS.WELLBEING, childId, {});
+  const record = wellbeing && typeof wellbeing === 'object' && !Array.isArray(wellbeing)
+    ? wellbeing
+    : {};
+  record.journal = journal;
+  return setChildStorage(STORAGE_KEYS.WELLBEING, childId, record);
+}
+
+function getChildAppointments(childId) {
+  const appointments = getChildStorage(STORAGE_KEYS.APPOINTMENTS, childId, []);
+  return Array.isArray(appointments) ? appointments : [];
+}
+
+function setChildAppointments(childId, appointments) {
+  return setChildStorage(STORAGE_KEYS.APPOINTMENTS, childId, appointments);
+}
+
+function migrateLegacyChildData() {
+  const dataBases = [
+    STORAGE_KEYS.ACTIVITY,
+    STORAGE_KEYS.MESSAGES,
+    STORAGE_KEYS.ROUTINES,
+    STORAGE_KEYS.WELLBEING,
+    STORAGE_KEYS.APPOINTMENTS,
+    STORAGE_KEYS.ALERTS
+  ];
+  try {
+    const activeChildKey = storageKey(STORAGE_KEYS.ACTIVE_CHILD);
+    const previousScopedActiveKey = activeChildKey.replace(
+      STORAGE_KEYS.ACTIVE_CHILD,
+      PREVIOUS_ACTIVE_CHILD_KEY
+    );
+    let previousActive = null;
+    const previousActiveRaw = localStorage.getItem(previousScopedActiveKey) ||
+      localStorage.getItem(PREVIOUS_ACTIVE_CHILD_KEY);
+    if (previousActiveRaw) {
+      try {
+        previousActive = JSON.parse(previousActiveRaw);
+      } catch (error) {
+        console.warn('[AutiSense Storage] Could not read the previous active child selection:', error);
+        showStorageWarning();
+        return false;
+      }
+      if (getStorage(STORAGE_KEYS.ACTIVE_CHILD, null) === null &&
+          typeof previousActive === 'string' &&
+          !setStorage(STORAGE_KEYS.ACTIVE_CHILD, previousActive)) return false;
+      localStorage.removeItem(previousScopedActiveKey);
+      localStorage.removeItem(PREVIOUS_ACTIVE_CHILD_KEY);
+    }
+
+    let children = getChildren();
+    const currentActive = getStorage(STORAGE_KEYS.ACTIVE_CHILD, null);
+    const currentActiveId = typeof currentActive === 'string'
+      ? currentActive
+      : currentActive && (currentActive.childId || currentActive.id);
+    const accountHasChildData = dataBases.some(base => {
+      const value = getStorage(base, null);
+      if (Array.isArray(value)) return value.length > 0;
+      if (base === STORAGE_KEYS.WELLBEING) {
+        return Boolean(value && typeof value === 'object' &&
+          ((Array.isArray(value.journal) && value.journal.length) ||
+            (Array.isArray(value.appointments) && value.appointments.length)));
+      }
+      return Boolean(value && typeof value === 'object' && Object.keys(value).length);
+    });
+    if (!children.length && accountHasChildData) {
+      const childId = typeof currentActiveId === 'string' && currentActiveId
+        ? currentActiveId
+        : `child_${Date.now()}_legacy`;
+      children = [{
+        id: childId,
+        childId,
+        name: 'Friend',
+        avatar: '🙂',
+        ageRange: '',
+        communication: ''
+      }];
+      if (!setChildren(children)) return false;
+      setActiveChild(childId);
+    }
+    if (!children.length) return true;
+
+    const normalizedChildren = children.map(child => ({
+      ...child,
+      id: child.childId || child.id,
+      childId: child.childId || child.id
+    }));
+    if (normalizedChildren.some((child, index) =>
+      child.childId !== children[index].childId || child.id !== children[index].id
+    ) && !setChildren(normalizedChildren)) return false;
+    children = normalizedChildren;
+    const childIds = new Set(children.map(child => child.childId));
+    const defaultChildId = children[0].childId;
+    if (typeof currentActiveId !== 'string' || !childIds.has(currentActiveId)) {
+      if (!setActiveChild(defaultChildId)) return false;
+    }
+
+    const appendUnique = (base, childId, items) => {
+      if (!items.length) return true;
+      const existing = getChildStorage(base, childId, []);
+      const previous = Array.isArray(existing) ? existing : [];
+      const ids = new Set(previous.map(item => item && item.id).filter(Boolean));
+      const merged = previous.concat(items.filter(item => !item || !item.id || !ids.has(item.id)));
+      return setChildStorage(base, childId, merged);
+    };
+
+    const activity = getStorage(STORAGE_KEYS.ACTIVITY, []);
+    if (Array.isArray(activity) && activity.length) {
+      const grouped = new Map();
+      activity.forEach(item => {
+        const childId = item && childIds.has(item.childId) ? item.childId : defaultChildId;
+        const group = grouped.get(childId) || [];
+        group.push({ ...item, childId });
+        grouped.set(childId, group);
+      });
+      for (const [childId, items] of grouped) {
+        if (!appendUnique(STORAGE_KEYS.ACTIVITY, childId, items)) return false;
+      }
+    }
+    if (Array.isArray(activity) && !removeStorage(STORAGE_KEYS.ACTIVITY)) return false;
+
+    const messages = getStorage(STORAGE_KEYS.MESSAGES, []);
+    if (Array.isArray(messages) && messages.length) {
+      const grouped = new Map();
+      messages.forEach(item => {
+        const childId = item && childIds.has(item.childId) ? item.childId : defaultChildId;
+        const group = grouped.get(childId) || [];
+        group.push({ ...item, childId });
+        grouped.set(childId, group);
+      });
+      for (const [childId, items] of grouped) {
+        if (!appendUnique(STORAGE_KEYS.MESSAGES, childId, items)) return false;
+      }
+    }
+    if (Array.isArray(messages) && !removeStorage(STORAGE_KEYS.MESSAGES)) return false;
+
+    const routines = getStorage(STORAGE_KEYS.ROUTINES, null);
+    if (routines && typeof routines === 'object' && !Array.isArray(routines)) {
+      let unassignedRoutine = null;
+      for (const child of children) {
+        if (Array.isArray(routines[child.childId])) {
+          const existing = getChildStorage(STORAGE_KEYS.ROUTINES, child.childId, null);
+          if (existing === null && !setChildStorage(STORAGE_KEYS.ROUTINES, child.childId, routines[child.childId])) return false;
+        }
+      }
+      for (const [legacyChildId, tasks] of Object.entries(routines)) {
+        if (!childIds.has(legacyChildId) && Array.isArray(tasks)) {
+          unassignedRoutine = (unassignedRoutine || []).concat(tasks);
+        }
+      }
+      if (unassignedRoutine) {
+        const existing = getChildStorage(STORAGE_KEYS.ROUTINES, defaultChildId, []);
+        const merged = Array.isArray(existing) ? existing.concat(unassignedRoutine) : unassignedRoutine;
+        if (!setChildStorage(STORAGE_KEYS.ROUTINES, defaultChildId, merged)) return false;
+      }
+      if (!removeStorage(STORAGE_KEYS.ROUTINES)) return false;
+    } else if (Array.isArray(routines) && routines.length) {
+      if (!setChildStorage(STORAGE_KEYS.ROUTINES, defaultChildId, routines)) return false;
+      if (!removeStorage(STORAGE_KEYS.ROUTINES)) return false;
+    }
+
+    const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, null);
+    if (wellbeing && typeof wellbeing === 'object' && !Array.isArray(wellbeing)) {
+      if (Array.isArray(wellbeing.journal) && wellbeing.journal.length) {
+        const grouped = new Map();
+        wellbeing.journal.forEach(item => {
+          const childId = item && childIds.has(item.childId) ? item.childId : defaultChildId;
+          const group = grouped.get(childId) || [];
+          group.push(item);
+          grouped.set(childId, group);
+        });
+        for (const [childId, entries] of grouped) {
+          const journal = getChildJournal(childId);
+          const journalIds = new Set(journal.map(item => item && item.id).filter(Boolean));
+          const merged = journal.concat(entries.filter(item => !item || !item.id || !journalIds.has(item.id)));
+          if (!setChildJournal(childId, merged)) return false;
+        }
+      }
+      delete wellbeing.journal;
+      if (Object.keys(wellbeing).length) {
+        if (!setStorage(STORAGE_KEYS.WELLBEING, wellbeing)) return false;
+      } else if (!removeStorage(STORAGE_KEYS.WELLBEING)) return false;
+    }
+
+    const legacyAppointments = getStorage(STORAGE_KEYS.APPOINTMENTS, null);
+    if (Array.isArray(legacyAppointments) && legacyAppointments.length) {
+      const grouped = new Map();
+      legacyAppointments.forEach(item => {
+        const childId = item && childIds.has(item.childId) ? item.childId : defaultChildId;
+        const group = grouped.get(childId) || [];
+        group.push(item);
+        grouped.set(childId, group);
+      });
+      for (const [childId, entries] of grouped) {
+        const existing = getChildAppointments(childId);
+        const ids = new Set(existing.map(item => item && item.id).filter(Boolean));
+        if (!setChildAppointments(childId, existing.concat(
+          entries.filter(item => !item || !item.id || !ids.has(item.id))
+        ))) return false;
+      }
+    }
+    if (Array.isArray(legacyAppointments) && !removeStorage(STORAGE_KEYS.APPOINTMENTS)) return false;
+
+    const alerts = getStorage(STORAGE_KEYS.ALERTS, null);
+    if (Array.isArray(alerts) && alerts.length) {
+      const grouped = new Map();
+      alerts.forEach(item => {
+        const childId = item && childIds.has(item.childId) ? item.childId : defaultChildId;
+        const group = grouped.get(childId) || [];
+        group.push({ ...item, childId });
+        grouped.set(childId, group);
+      });
+      for (const [childId, items] of grouped) {
+        if (!appendUnique(STORAGE_KEYS.ALERTS, childId, items)) return false;
+      }
+    }
+    if (Array.isArray(alerts) && !removeStorage(STORAGE_KEYS.ALERTS)) return false;
+    return true;
+  } catch (error) {
+    console.warn('[AutiSense Storage] Could not migrate child-specific data:', error);
+    showStorageWarning();
+    return false;
+  }
+}
+
+function deleteChildData(childId) {
+  if (typeof childId !== 'string' || !childId) return false;
+  let succeeded = true;
+  [
+    STORAGE_KEYS.ACTIVITY,
+    STORAGE_KEYS.MESSAGES,
+    STORAGE_KEYS.ROUTINES,
+    STORAGE_KEYS.WELLBEING,
+    STORAGE_KEYS.APPOINTMENTS,
+    STORAGE_KEYS.ALERTS
+  ].forEach(base => {
+    if (!removeChildStorage(base, childId)) succeeded = false;
+  });
+  return succeeded;
 }
 
 // ============================================================================
@@ -218,7 +822,7 @@ function isAttentionActivity(type, value) {
 function logActivity(type, value, childId = null) {
   try {
     const currentActive = getActiveChild();
-    const effectiveChildId = childId || (currentActive ? currentActive.id : 'unknown');
+    const effectiveChildId = childId || (currentActive ? currentActive.childId || currentActive.id : 'unknown');
     
     const activityItem = {
       id: 'act_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
@@ -231,20 +835,21 @@ function logActivity(type, value, childId = null) {
       reply: null
     };
 
-    const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
+    const activities = getActivities(effectiveChildId);
     const list = pruneActivityByDate(Array.isArray(activities) ? activities : []);
     list.unshift(activityItem);
 
-    return setStorage(STORAGE_KEYS.ACTIVITY, list) ? activityItem : null;
+    return setChildStorage(STORAGE_KEYS.ACTIVITY, effectiveChildId, list) ? activityItem : null;
   } catch (err) {
     console.warn('[AutiSense Activity] Error logging activity:', err);
     return null;
   }
 }
 
-function acknowledgeActivity(activityId, reply = null) {
+function acknowledgeActivity(activityId, reply = null, childId = null) {
   if (!activityId || (reply !== null && reply !== 'coming')) return false;
-  const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
+  const activeChild = childId || (getActiveChild() || {}).childId || (getActiveChild() || {}).id;
+  const activities = activeChild ? getActivities(activeChild) : getActivities();
   if (!Array.isArray(activities)) return false;
   const index = activities.findIndex(item => item && item.id === activityId);
   if (index < 0) return false;
@@ -254,28 +859,40 @@ function acknowledgeActivity(activityId, reply = null) {
     ackAt: updated[index].ackAt || Date.now(),
     reply: reply === 'coming' ? 'coming' : (updated[index].reply || null)
   };
-  return setStorage(STORAGE_KEYS.ACTIVITY, updated);
+  return activeChild
+    ? setChildStorage(STORAGE_KEYS.ACTIVITY, activeChild, updated)
+    : false;
 }
 
 function getActivities(filterChildId = null) {
-  const activities = getStorage(STORAGE_KEYS.ACTIVITY, []);
-  if (!Array.isArray(activities)) return [];
-  const recent = pruneActivityByDate(activities);
-  if (recent.length !== activities.length) setStorage(STORAGE_KEYS.ACTIVITY, recent);
-  if (!filterChildId) return recent;
-  return recent.filter(a => a.childId === filterChildId);
+  if (filterChildId) {
+    const activities = getChildStorage(STORAGE_KEYS.ACTIVITY, filterChildId, []);
+    if (!Array.isArray(activities)) return [];
+    const recent = pruneActivityByDate(activities);
+    if (recent.length !== activities.length) setChildStorage(STORAGE_KEYS.ACTIVITY, filterChildId, recent);
+    return recent.slice().sort((first, second) => second.timestamp - first.timestamp);
+  }
+  return getChildren()
+    .flatMap(child => getActivities(child.childId || child.id))
+    .sort((first, second) => second.timestamp - first.timestamp);
 }
 
 function getChildMessages(childId = null) {
-  const messages = getStorage(STORAGE_KEYS.MESSAGES, []);
-  if (!Array.isArray(messages)) return [];
-  return childId ? messages.filter(message => message && message.childId === childId) : messages;
+  if (childId) {
+    const messages = getChildStorage(STORAGE_KEYS.MESSAGES, childId, []);
+    return Array.isArray(messages)
+      ? messages.slice().sort((first, second) => second.createdAt - first.createdAt)
+      : [];
+  }
+  return getChildren()
+    .flatMap(child => getChildMessages(child.childId || child.id))
+    .sort((first, second) => second.createdAt - first.createdAt);
 }
 
 function sendChildMessage(childId, text, emoji) {
   if (!childId || typeof text !== 'string' || !text.trim() ||
       text.trim().length > 60 || typeof emoji !== 'string') return false;
-  const messages = getChildMessages();
+  const messages = getChildMessages(childId);
   messages.unshift({
     id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     childId,
@@ -284,35 +901,32 @@ function sendChildMessage(childId, text, emoji) {
     createdAt: Date.now(),
     seenAt: null
   });
-  return setStorage(STORAGE_KEYS.MESSAGES, messages);
+  return setChildStorage(STORAGE_KEYS.MESSAGES, childId, messages);
 }
 
 function markChildMessageSeen(messageId, childId) {
-  const messages = getChildMessages();
+  const messages = getChildMessages(childId);
   const index = messages.findIndex(message =>
     message && message.id === messageId && message.childId === childId
   );
   if (index < 0 || messages[index].seenAt) return false;
   const updated = messages.slice();
   updated[index] = { ...updated[index], seenAt: Date.now() };
-  return setStorage(STORAGE_KEYS.MESSAGES, updated);
+  return setChildStorage(STORAGE_KEYS.MESSAGES, childId, updated);
 }
 
 function getRoutine(childId) {
-  const routines = getStorage(STORAGE_KEYS.ROUTINES, {});
-  return routines && Array.isArray(routines[childId]) ? routines[childId] : [];
+  const routines = getChildStorage(STORAGE_KEYS.ROUTINES, childId, []);
+  return Array.isArray(routines) ? routines : [];
 }
 
 function saveRoutine(childId, tasks) {
-  const saved = getStorage(STORAGE_KEYS.ROUTINES, {});
-  const routines = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  routines[childId] = tasks;
-  return setStorage(STORAGE_KEYS.ROUTINES, routines);
+  if (!Array.isArray(tasks)) return false;
+  return setChildStorage(STORAGE_KEYS.ROUTINES, childId, tasks);
 }
 
 function ensureDefaultRoutine(childId) {
-  const routines = getStorage(STORAGE_KEYS.ROUTINES, {});
-  if (routines && Array.isArray(routines[childId])) return true;
+  if (getChildStorage(STORAGE_KEYS.ROUTINES, childId, null) !== null) return true;
   const starters = [
     { title: 'Get dressed', icon: '👕', time: '07:30' },
     { title: 'Eat breakfast', icon: '🥣', time: '08:00' },
@@ -526,9 +1140,7 @@ function seedSampleDemoDataIfMissing() {
       relationship: 'parent',
       email: 'demo@autisense.org',
       language: 'English',
-      phone: '(555) 234-5678',
-      passwordHash: 'demopasshash',
-      salt: 'demosalt'
+      phone: '(555) 234-5678'
     };
     setAccount(account);
   }
@@ -538,34 +1150,61 @@ function seedSampleDemoDataIfMissing() {
   if (children.length === 0) {
     children = [
       {
-        id: 'child_leo',
-        name: 'Leo',
+        id: 'child_aarav',
+        childId: 'child_aarav',
+        name: 'Aarav',
+        age: 7,
         ageRange: '6-9',
         avatar: '🦁',
         communication: 'a few words',
         sensory: ['sound', 'crowds'],
-        interests: 'Trains, space, drawing',
-        calmers: 'Paced breathing, quiet tent, bubble popping',
-        overwhelmers: 'Sudden alarms, busy cafeterias',
-        supportNeeds: 'Needs some support (often called Level 1)'
+        interests: 'Trains, space, drawing'
       },
       {
-        id: 'child_maya',
-        name: 'Maya',
+        id: 'child_meera',
+        childId: 'child_meera',
+        name: 'Meera',
+        age: 12,
         ageRange: '10-13',
         avatar: '🐬',
         communication: 'speaks in sentences',
         sensory: ['bright light'],
-        interests: 'Marine biology, ocean sounds',
-        calmers: 'Ocean waves audio, dim lighting',
-        overwhelmers: 'Fluorescent lights',
-        supportNeeds: 'Needs some support (often called Level 1)'
+        interests: 'Marine biology, ocean sounds'
       }
     ];
     setChildren(children);
-    setActiveChild(children[0]);
+    setActiveChild(children[0].childId);
   }
-  children.forEach(child => ensureDefaultRoutine(child.id));
+  children.forEach(child => {
+    const childId = child.childId || child.id;
+    ensureDefaultRoutine(childId);
+    if (!getActivities(childId).length) {
+      const now = Date.now();
+      setChildStorage(STORAGE_KEYS.ACTIVITY, childId, childId === 'child_aarav' ? [
+        { id: 'demo_aarav_mood', type: 'mood', value: { moodName: 'Happy', emoji: '😊' }, childId, timestamp: now - 18 * 60 * 1000, priority: 'normal', ackAt: null },
+        { id: 'demo_aarav_routine', type: 'routine', value: { taskId: `task_${childId}_1`, taskTitle: 'Get dressed', completed: true }, childId, timestamp: now - 12 * 60 * 1000, priority: 'normal', ackAt: null },
+        { id: 'demo_aarav_aac', type: 'aac', value: 'I feel calm now', childId, timestamp: now - 5 * 60 * 1000, priority: 'normal', ackAt: null }
+      ] : [
+        { id: 'demo_meera_mood', type: 'mood', value: { moodName: 'Need Help', emoji: '🫶' }, childId, timestamp: now - 32 * 60 * 1000, priority: 'attention', ackAt: null },
+        { id: 'demo_meera_routine', type: 'routine', value: { taskId: `task_${childId}_1`, taskTitle: 'Get dressed', completed: true }, childId, timestamp: now - 22 * 60 * 1000, priority: 'normal', ackAt: null },
+        { id: 'demo_meera_aac', type: 'aac', value: 'I need a break', childId, timestamp: now - 8 * 60 * 1000, priority: 'attention', ackAt: null }
+      ]);
+    }
+    if (!getChildMessages(childId).length) {
+      sendChildMessage(childId, childId === 'child_aarav' ? 'Well done!' : 'I can help', childId === 'child_aarav' ? '😊' : '🤝');
+    }
+    if (!getChildJournal(childId).length) {
+      setChildJournal(childId, [{
+        id: `demo_journal_${childId}`,
+        date: 'Today',
+        category: 'Daily observation',
+        severity: 'normal',
+        trigger: childId === 'child_aarav' ? 'A busy morning.' : 'A change in the afternoon plan.',
+        intervention: 'Took a quiet break and checked the visual routine.',
+        outcome: 'Returned to the next activity when ready.'
+      }]);
+    }
+  });
 
   // 3. Contacts
   let contacts = getStorage(STORAGE_KEYS.CONTACTS, null);
@@ -596,63 +1235,6 @@ function seedSampleDemoDataIfMissing() {
     setStorage(STORAGE_KEYS.CONTACTS, contacts);
   }
 
-  // 4. Wellbeing (Journal & Appointments)
-  let wellbeing = getStorage(STORAGE_KEYS.WELLBEING, null);
-  if (!wellbeing) {
-    wellbeing = {
-      journal: [
-        {
-          id: 'j1',
-          date: 'Yesterday, 12:15 PM',
-          category: 'Auditory Overload',
-          severity: 'high',
-          trigger: 'Sudden school fire drill alarm test.',
-          intervention: 'Put on noise-cancelling headphones + 4-4 breathing circle.',
-          outcome: 'Calmed down in 7 minutes. Safely returned to class.'
-        },
-        {
-          id: 'j2',
-          date: '2 Days Ago, 10:30 AM',
-          category: 'Visual Flicker',
-          severity: 'normal',
-          trigger: 'Fluorescent lights buzzing in hallway.',
-          intervention: 'Moved to low-sensory annex with dim warm lighting.',
-          outcome: 'Successfully resumed reading activity.'
-        }
-      ]
-    };
-    setStorage(STORAGE_KEYS.WELLBEING, wellbeing);
-  }
-
-  // 5. Activity seed
-  let activities = getStorage(STORAGE_KEYS.ACTIVITY, null);
-  if (!activities || activities.length === 0) {
-    const now = Date.now();
-    activities = [
-      {
-        id: 'act_init_1',
-        type: 'mood',
-        value: { moodName: 'Happy', emoji: '😊' },
-        childId: 'child_leo',
-        timestamp: now - 1000 * 60 * 35
-      },
-      {
-        id: 'act_init_2',
-        type: 'routine',
-        value: { taskTitle: 'Pack Sensory Backpack', completed: true },
-        childId: 'child_leo',
-        timestamp: now - 1000 * 60 * 25
-      },
-      {
-        id: 'act_init_3',
-        type: 'aac',
-        value: 'I feel calm now',
-        childId: 'child_leo',
-        timestamp: now - 1000 * 60 * 10
-      }
-    ];
-    setStorage(STORAGE_KEYS.ACTIVITY, activities);
-  }
 }
 
 function formatLocalDateValue(date) {
@@ -667,7 +1249,8 @@ function migrateLegacyAppointments() {
   const wellbeing = getStorage(STORAGE_KEYS.WELLBEING, null);
   if (!wellbeing || !Array.isArray(wellbeing.appointments)) return true;
 
-  if (existing === null) {
+  if (wellbeing.appointments.length) {
+    if (existing !== null && !Array.isArray(existing)) return false;
     const migrated = wellbeing.appointments.map(entry => {
       const appointment = entry && typeof entry === 'object' ? entry : {};
       const legacyTime = String(appointment.time || '');
@@ -704,6 +1287,7 @@ function migrateLegacyAppointments() {
       const notes = [legacyTime, appointment.details].filter(Boolean).join('\n');
       return {
         id: appointment.id || `appointment_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        ...(typeof appointment.childId === 'string' ? { childId: appointment.childId } : {}),
         title: String(appointment.title || 'Imported appointment'),
         date: formatLocalDateValue(date),
         time,
@@ -716,7 +1300,10 @@ function migrateLegacyAppointments() {
       };
     });
 
-    if (!setStorage(STORAGE_KEYS.APPOINTMENTS, migrated)) return false;
+    const appointments = Array.isArray(existing) ? existing.slice() : [];
+    const appointmentIds = new Set(appointments.map(item => item && item.id).filter(Boolean));
+    appointments.push(...migrated.filter(item => !item.id || !appointmentIds.has(item.id)));
+    if (!setStorage(STORAGE_KEYS.APPOINTMENTS, appointments)) return false;
   }
 
   delete wellbeing.appointments;
@@ -724,7 +1311,10 @@ function migrateLegacyAppointments() {
 }
 
 function seedDemoAppointmentsIfMissing() {
-  if (getStorage(STORAGE_KEYS.APPOINTMENTS, null) !== null) return;
+  const children = getChildren();
+  if (!children.length) return;
+  const childId = children[0].childId || children[0].id;
+  if (getChildAppointments(childId).length) return;
   const makeDate = offset => {
     const date = new Date();
     date.setDate(date.getDate() + offset);
@@ -768,7 +1358,7 @@ function seedDemoAppointmentsIfMissing() {
       firedReminderDates: []
     }
   ];
-  setStorage(STORAGE_KEYS.APPOINTMENTS, appointments);
+  setChildAppointments(childId, appointments);
 }
 
 function getAppointmentReminderOccurrence(appointment, now) {
@@ -803,14 +1393,19 @@ function getAppointmentReminderOccurrence(appointment, now) {
 function checkAppointmentReminders() {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
 
-  const appointments = getStorage(STORAGE_KEYS.APPOINTMENTS, []);
-  if (!Array.isArray(appointments)) return;
+  const appointmentGroups = getChildren().map(child => ({
+    childId: child.childId || child.id,
+    appointments: getChildAppointments(child.childId || child.id)
+  }));
+  const appointments = appointmentGroups.flatMap(group =>
+    group.appointments.map(appointment => ({ ...appointment, childId: group.childId }))
+  );
   const now = new Date();
   const isCaregiver = window.location.pathname.toLowerCase().includes('caregiver.html');
   const caregiverUnlocked = isCaregiver &&
     typeof isDashboardUnlocked !== 'undefined' &&
     isDashboardUnlocked;
-  let changed = false;
+  const changedChildIds = new Set();
 
   appointments.forEach(appointment => {
     const reminderMinutes = Number(appointment.reminder) || 0;
@@ -842,13 +1437,20 @@ function checkAppointmentReminders() {
       if (!caregiverUnlocked) notification.onclick = () => window.focus();
       firedAppointmentReminderKeys.add(occurrenceKey);
       appointment.firedReminderDates = [...fired, firedTimestamp];
-      changed = true;
+      changedChildIds.add(appointment.childId);
     } catch (error) {
       console.warn('[AutiSense Notifications] Could not show appointment reminder:', error);
     }
   });
 
-  if (changed) setStorage(STORAGE_KEYS.APPOINTMENTS, appointments);
+  changedChildIds.forEach(childId => {
+    const updated = appointments
+      .filter(appointment => appointment.childId === childId)
+      .map(({ childId: ignoredChildId, ...appointment }) => appointment);
+    if (!setChildAppointments(childId, updated)) {
+      console.warn('[AutiSense Notifications] Could not save appointment reminder state for a child.');
+    }
+  });
 }
 
 function startSharedAppointmentReminderChecks() {
@@ -857,7 +1459,9 @@ function startSharedAppointmentReminderChecks() {
   checkAppointmentReminders();
   window.setInterval(checkAppointmentReminders, 60000);
   window.addEventListener('storage', event => {
-    if (!event.key || event.key === STORAGE_KEYS.APPOINTMENTS) checkAppointmentReminders();
+    if (!event.key || event.key.startsWith(`${storageKey(STORAGE_KEYS.APPOINTMENTS)}:`)) {
+      checkAppointmentReminders();
+    }
   });
 }
 
@@ -871,7 +1475,7 @@ function renderDemoRibbonIfActive() {
   ribbon.setAttribute('role', 'status');
   ribbon.innerHTML = `
     <span class="demo-pill" aria-hidden="true">Demo Mode</span>
-    <span>Prototype demonstration: all data remains local in your browser.</span>
+    <span>Demo data: fictional example profiles and activity stay local in this browser.</span>
   `;
 
   document.body.insertBefore(ribbon, document.body.firstChild);
@@ -895,32 +1499,119 @@ function preserveDemoFlagInNavigation() {
 
 // ============================================================================
 // 7. GLOBAL AUTH GUARD
-// If there is no account and no demo=1, redirect to index.html on protected pages.
+// The head performs the synchronous marker check; this confirms the server session.
 // ============================================================================
 
 function enforceAuthGuard() {
   const currentPath = window.location.pathname.toLowerCase();
   const isProtectedPage = currentPath.includes('select.html') ||
                           currentPath.includes('app.html') ||
-                          currentPath.includes('caregiver.html');
+                          currentPath.includes('caregiver.html') ||
+                          currentPath.includes('profile.html');
 
   if (!isProtectedPage) return;
 
   let hasDemo = false;
-  let hasAccount = false;
+  let hasMarker = false;
   try {
     hasDemo = checkIsDemo();
-    hasAccount = !!localStorage.getItem('autisense_account');
+    const marker = getStorage('autisense_session', null);
+    hasMarker = Boolean(
+      marker &&
+      (typeof marker.userId === 'string' || Number.isInteger(marker.userId)) &&
+      typeof marker.email === 'string' &&
+      marker.email
+    );
   } catch (err) {
     console.warn('[AutiSense Guard] Browser storage is unavailable; treating the user as logged out.', err);
     window.location.replace('index.html?storage=blocked');
     return;
   }
 
-  if (!hasAccount && !hasDemo) {
-    console.warn('[AutiSense Guard] No autisense_account and no demo=1. Redirecting to index.html.');
+  if (!hasMarker && !hasDemo) {
+    let childDeviceReady = false;
+    try {
+      childDeviceReady =
+        currentPath.includes('app.html') &&
+        localStorage.getItem('autisense_device_mode') === 'child' &&
+        (['unpaired', 'invalid', 'storage-error'].includes(
+          sessionStorage.getItem('autisense_pair_result')
+        ) ||
+          !localStorage.getItem('autisense_child_family_code') ||
+          /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(
+            localStorage.getItem('autisense_child_family_code') || ''
+          ));
+    } catch (error) {
+      console.warn('[AutiSense Guard] Could not check child-device pairing:', error);
+    }
+    if (childDeviceReady) return;
     window.location.replace('index.html');
+    return;
   }
+
+  if (hasMarker && !hasDemo) {
+    accountApiRequest('/api/me')
+      .then(data => {
+        try {
+          setAuthenticatedAccount(data.user);
+        } catch (error) {
+          console.warn('[AutiSense Auth] Could not update saved account details:', error);
+          showStorageWarning();
+        }
+      })
+      .catch(error => {
+        if (error.status === 401) {
+          clearAuthenticatedMarker();
+          window.location.replace('index.html');
+          return;
+        }
+        showAccountServiceOfflineNotice();
+      });
+  }
+}
+
+function processChildDeviceLink() {
+  if (!window.location.pathname.toLowerCase().includes('app.html')) return;
+  const url = new URL(window.location.href);
+  const familyCode = url.searchParams.get('pair');
+  const requestedChildId = url.searchParams.get('child');
+  const unpair = url.searchParams.get('unpair');
+  if (familyCode === null && unpair === null) return;
+
+  try {
+    if (familyCode !== null) {
+      const code = familyCode.toUpperCase();
+      const currentChild = getActiveChild();
+      const childId = requestedChildId ||
+        localStorage.getItem('autisense_child_id') ||
+        (currentChild && (currentChild.childId || currentChild.id)) ||
+        'default_child';
+      if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code) ||
+          !/^[A-Za-z0-9_-]{1,80}$/.test(childId)) {
+        sessionStorage.setItem('autisense_pair_result', 'invalid');
+      } else {
+        localStorage.setItem('autisense_child_family_code', code);
+        localStorage.setItem('autisense_child_id', childId);
+        localStorage.setItem('autisense_device_mode', 'child');
+        localStorage.removeItem('autisense_device_unpaired');
+        sessionStorage.setItem('autisense_pair_result', 'paired');
+      }
+    } else if (unpair === '1') {
+      localStorage.removeItem('autisense_child_family_code');
+      localStorage.removeItem('autisense_child_id');
+      localStorage.setItem('autisense_device_mode', 'child');
+      localStorage.setItem('autisense_device_unpaired', '1');
+      sessionStorage.setItem('autisense_pair_result', 'unpaired');
+    }
+  } catch (error) {
+    console.warn('[AutiSense Pairing] Could not save the child-device pairing:', error);
+    sessionStorage.setItem('autisense_pair_result', 'storage-error');
+  }
+
+  url.searchParams.delete('pair');
+  url.searchParams.delete('child');
+  url.searchParams.delete('unpair');
+  window.history.replaceState(null, '', url.toString());
 }
 
 // ============================================================================
@@ -938,18 +1629,29 @@ function initSensoryTheme() {
 
 // Run shared initialization automatically on DOM load
 window.addEventListener('DOMContentLoaded', () => {
+  const isLandingPage = /(?:^|\/)index\.html$/i.test(window.location.pathname) ||
+    window.location.pathname.endsWith('/');
+  if (isLandingPage) initializeDemoReset();
+
   initSensoryTheme();
   requestPersistentStorage();
   if (new URLSearchParams(window.location.search).get('storage') === 'blocked') showStorageWarning();
   if (localStorageIsBlocked()) showStorageWarning();
   loadSoundSettings();
-  migrateLegacyAppointments();
+  if (!migrateLegacyAppointments()) {
+    console.warn('[AutiSense Storage] Legacy appointments are still present because migration did not complete.');
+    showStorageWarning();
+  }
   preserveDemoFlagInNavigation();
+  processChildDeviceLink();
 
   if (checkIsDemo()) {
     seedSampleDemoDataIfMissing();
     seedDemoAppointmentsIfMissing();
     renderDemoRibbonIfActive();
+  }
+  if (!migrateLegacyChildData()) {
+    console.warn('[AutiSense Storage] Legacy child data is still present because migration did not complete.');
   }
 
   enforceAuthGuard();

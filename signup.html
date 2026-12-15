@@ -263,6 +263,13 @@
       gap: 8px;
       line-height: 1.4;
     }
+    #signup-demo-banner[hidden],
+    #resend-verification-button[hidden],
+    #signup-form[hidden],
+    #demo-signup-message[hidden],
+    #family-code-result[hidden] {
+      display: none !important;
+    }
 
     body.theme-twilight .demo-notice-banner {
       background: #2E2514;
@@ -554,7 +561,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Top Demo Notice Banner -->
-  <aside class="demo-notice-banner" role="status" aria-label="Demo status banner">
+  <aside class="demo-notice-banner" id="signup-demo-banner" role="status" aria-label="Demo status banner" hidden>
     <span class="demo-pill" aria-hidden="true">Demo</span>
     <span>Demo: no real account is created. Information stays in your own browser.</span>
   </aside>
@@ -583,29 +590,27 @@
       <!-- Step 1 Header -->
       <div class="step-header">
         <div class="step-meta">
-          <span class="step-pill">Caregiver &bull; Step 1 of 2</span>
+          <span class="step-pill">Caregiver account</span>
           <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">50% Complete</span>
         </div>
         <div class="step-track" aria-hidden="true">
           <div class="step-fill"></div>
         </div>
         <h1 id="form-title">Create your caregiver account</h1>
-        <p>First, set up your caregiver profile. In the next step, we'll set up your child's calm space.</p>
+        <p>Create your real account and verify your email. Child profiles stay on this device.</p>
       </div>
 
       <!-- Feedback Area (Accessible Live Region) -->
       <div id="form-feedback" class="feedback-message" role="alert" aria-live="polite"></div>
-      <div id="existing-account-choice" class="feedback-message" role="alert" aria-live="polite" hidden>
-        <div>
-          <strong>An account already exists on this device.</strong>
-          <p>Log in, or replace it (this removes the existing account and its data).</p>
-          <p><a href="login.html">Go to log in</a></p>
-          <label for="replace-account-confirm">Type REPLACE to continue</label>
-          <input id="replace-account-confirm" class="form-input" autocomplete="off">
-          <button type="button" class="btn-submit" id="replace-account-button">Replace account and continue</button>
-        </div>
+      <div id="family-code-result" class="feedback-message success" role="status" aria-live="polite" hidden>
+        <strong>Your family call code:</strong>
+        <code id="family-code-value"></code>
+        <span>Share this six-character code privately with your child's device to link calls.</span>
       </div>
-
+      <p id="demo-signup-message" class="feedback-message success" role="status" aria-live="polite" hidden>
+        Account creation is turned off in demo mode. Return to the demo or open sign-up without demo mode to create a real account.
+        <a href="select.html?demo=1">Continue to the demo</a>
+      </p>
       <!-- Form -->
       <form class="auth-form" id="signup-form" novalidate>
         
@@ -641,7 +646,7 @@
             <span class="required-tag">Required</span>
           </label>
           <input type="email" id="caregiver-email" class="form-input" autocomplete="email" placeholder="name@example.com" required aria-required="true">
-          <span class="form-hint">Used for your local browser login session.</span>
+          <span class="form-hint">Used to verify and access your account.</span>
         </div>
 
         <!-- 4. Preferred Language -->
@@ -675,16 +680,6 @@
           <input type="password" id="caregiver-confirm-password" class="form-input" minlength="8" autocomplete="new-password" placeholder="Re-enter your password" required aria-required="true">
         </div>
 
-        <!-- 6. Phone number (Optional) -->
-        <div class="form-group">
-          <label for="caregiver-phone" class="form-label">
-            <span>Phone number</span>
-            <span class="optional-tag">Optional</span>
-          </label>
-          <input type="tel" id="caregiver-phone" class="form-input" autocomplete="tel" placeholder="e.g. +1 555-0199">
-          <span class="form-hint">Optional. Useful if you configure emergency caregiver alerts.</span>
-        </div>
-
         <!-- 7. Required Checkboxes -->
         <fieldset class="checkbox-group" style="border: 1px solid var(--card-border);">
           <legend class="form-label" style="padding: 0 4px; margin-bottom: 6px;">Caregiver Agreement</legend>
@@ -698,26 +693,31 @@
             <input type="checkbox" id="check-terms" required aria-required="true">
             <span class="checkbox-text">I agree to the Terms and Privacy Policy (draft)</span>
           </label>
+          <p class="form-hint">Calls use your device's camera and microphone and are not recorded.</p>
         </fieldset>
 
         <!-- Submit Button -->
         <button type="submit" class="btn-submit" id="submit-btn">
-          <span>Continue to Step 2 (Child Profile)</span>
+          <span>Create account</span>
           <span aria-hidden="true">&rarr;</span>
         </button>
 
       </form>
 
+      <button type="button" class="btn-submit" id="resend-verification-button" hidden>Resend verification email</button>
+
       <!-- Footer navigation -->
       <footer class="auth-card-footer">
         <p>Already have an account? <a href="login.html">Log in here</a></p>
+        <p><a href="select.html?demo=1">Try the demo</a></p>
       </footer>
 
     </section>
   </main>
 
+  <script src="shared.js"></script>
   <!-- ==========================================================================
-       VANILLA JAVASCRIPT: VALIDATION, SHA-256 SALTED HASH & STORAGE
+       VANILLA JAVASCRIPT: ACCOUNT VALIDATION AND EMAIL VERIFICATION
        ========================================================================== -->
   <script>
     // Theme Switcher
@@ -727,7 +727,9 @@
       if (themeBtn) themeBtn.textContent = isTwilight ? '☀️' : '🌙';
       try {
         setStorage('autisense_theme', isTwilight ? 'twilight' : 'daylight');
-      } catch (err) {}
+      } catch (err) {
+        console.warn('[AutiSense Theme] Could not update theme preference:', err);
+      }
     }
 
     try {
@@ -741,44 +743,16 @@
       }
     } catch (err) {}
 
-    /* ==========================================================================
-       CLIENT-SIDE SALTED SHA-256 HASHING (WEB CRYPTO API)
-       NOTE: A Flask backend with secure server-side hashing (e.g. argon2/bcrypt)
-       will replace this client-side demo hashing in production.
-       ========================================================================== */
-    function generateSaltHex(byteLength = 16) {
-      const arr = new Uint8Array(byteLength);
-      crypto.getRandomValues(arr);
-      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function hexToBytes(hex) {
-      const bytes = new Uint8Array(hex.length / 2);
-      for (let i = 0; i < hex.length; i += 2) {
-        bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
-      }
-      return bytes;
-    }
-
-    async function hashPasswordWithSalt(password, saltHex) {
-      const enc = new TextEncoder();
-      const saltBytes = hexToBytes(saltHex);
-      const passBytes = enc.encode(password);
-      const combined = new Uint8Array(saltBytes.length + passBytes.length);
-      combined.set(saltBytes, 0);
-      combined.set(passBytes, saltBytes.length);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', combined);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
     // Form Handling & Validation
     const signupForm = document.getElementById('signup-form');
     const feedbackEl = document.getElementById('form-feedback');
-    let replacementAuthorized = false;
+    const resendButton = document.getElementById('resend-verification-button');
+    let signupEmail = '';
+    let resendCooldown = false;
 
     function showFeedback(message, type = 'error') {
       feedbackEl.className = `feedback-message ${type}`;
-      feedbackEl.innerHTML = `<span aria-hidden="true">${type === 'error' ? '⚠️' : '🌿'}</span> <span>${message}</span>`;
+      feedbackEl.textContent = message;
       feedbackEl.style.display = 'flex';
       feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -786,6 +760,12 @@
     function clearFeedback() {
       feedbackEl.style.display = 'none';
       feedbackEl.innerHTML = '';
+    }
+
+    function showFamilyCode(code) {
+      if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code)) return;
+      document.getElementById('family-code-value').textContent = code;
+      document.getElementById('family-code-result').hidden = false;
     }
 
     signupForm.addEventListener('submit', async (e) => {
@@ -798,7 +778,6 @@
       const language = document.getElementById('caregiver-language').value;
       const password = document.getElementById('caregiver-password').value;
       const confirmPassword = document.getElementById('caregiver-confirm-password').value;
-      const phone = document.getElementById('caregiver-phone').value.trim();
       const isCaregiver = document.getElementById('check-caregiver').checked;
       const agreedTerms = document.getElementById('check-terms').checked;
 
@@ -846,67 +825,75 @@
         return;
       }
 
-      const accountExists = hasStorageKey('autisense_account');
-      if (accountExists === null) {
-        showFeedback('We could not check for an existing account. Please check your browser storage and try again.');
-        return;
-      }
-      if (accountExists && !replacementAuthorized) {
-        document.getElementById('existing-account-choice').hidden = false;
-        document.getElementById('existing-account-choice').style.display = 'flex';
-        document.getElementById('replace-account-confirm').focus();
-        return;
-      }
-
       try {
-        if (replacementAuthorized && !clearAllAutiSenseData()) {
-          showFeedback('We could not replace the saved data. Please check your browser storage and try again.');
-          return;
-        }
-
-        // Hash password with a fresh random salt
-        const salt = generateSaltHex(16);
-        const passwordHash = await hashPasswordWithSalt(password, salt);
-
-        // Store account object in localStorage
-        const accountData = {
+        const result = await accountApiRequest('/api/signup', {
+          method: 'POST',
+          body: JSON.stringify({
           name,
           relationship,
-          email,
+          email: email.toLowerCase(),
           language,
-          phone: phone || null,
-          passwordHash,
-          salt
-        };
-
-        if (!setStorage('autisense_account', accountData)) {
-          showFeedback('We could not save this account. Please try again after checking your browser storage.');
-          return;
-        }
-
-        showFeedback('Account saved! Moving to Step 2: Child Profile...', 'success');
-
-        // Proceed to Step 2
-        setTimeout(() => {
-          window.location.href = 'profile.html';
-        }, 600);
-
+          password
+          })
+        });
+        signupEmail = email.toLowerCase();
+        signupForm.hidden = true;
+        resendButton.hidden = false;
+        showFamilyCode(result.familyCode);
+        showFeedback(result.message || 'Check your email to verify your account.', 'success');
       } catch (err) {
-        console.error('Account storage error:', err);
-        showFeedback('An unexpected issue occurred while saving your profile. Please try again.');
+        if (err.status === 503 && err.message.includes('account was created')) {
+          signupEmail = email.toLowerCase();
+          signupForm.hidden = true;
+          resendButton.hidden = false;
+          showFamilyCode(err.data && err.data.familyCode);
+          showFeedback(err.message);
+        } else if (err.status) {
+          showFeedback(err.message);
+        } else {
+          showFeedback('We could not reach the account service. You can still try the demo.');
+        }
       }
     });
 
-    document.getElementById('replace-account-button').addEventListener('click', () => {
-      if (document.getElementById('replace-account-confirm').value.trim() !== 'REPLACE') {
-        showFeedback('Please type REPLACE exactly to remove the existing account and its data.');
-        document.getElementById('replace-account-confirm').focus();
-        return;
+    resendButton.addEventListener('click', async () => {
+      if (resendCooldown) return;
+      resendButton.disabled = true;
+      try {
+        const result = await accountApiRequest('/api/resend-verification', {
+          method: 'POST',
+          body: JSON.stringify({ email: signupEmail })
+        });
+        showFeedback(result.message, 'success');
+        resendCooldown = true;
+        let seconds = 60;
+        resendButton.textContent = `Resend available in ${seconds}s`;
+        const timer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds <= 0) {
+            window.clearInterval(timer);
+            resendCooldown = false;
+            resendButton.disabled = false;
+            resendButton.textContent = 'Resend verification email';
+          } else {
+            resendButton.textContent = `Resend available in ${seconds}s`;
+          }
+        }, 1000);
+      } catch (err) {
+        resendButton.disabled = false;
+        showFeedback(err.status ? err.message : 'We could not reach the account service. You can still try the demo.');
       }
-      replacementAuthorized = true;
-      signupForm.requestSubmit();
     });
+
+    if (checkIsDemo()) {
+      document.getElementById('signup-demo-banner').hidden = false;
+      signupForm.hidden = true;
+      resendButton.hidden = true;
+      const demoMessage = document.getElementById('demo-signup-message');
+      demoMessage.hidden = false;
+      demoMessage.style.display = 'flex';
+    }
+
   </script>
-  <script src="shared.js"></script>
 </body>
 </html>

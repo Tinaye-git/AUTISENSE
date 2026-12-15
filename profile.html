@@ -11,6 +11,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared.css">
+  <script>
+    (function () {
+      try {
+        const demoMode =
+          new URLSearchParams(window.location.search).get("demo") === "1" ||
+          sessionStorage.getItem("autisense_demo") === "1";
+        if (demoMode) sessionStorage.setItem("autisense_demo", "1");
+        const marker = JSON.parse(localStorage.getItem("autisense_session") || "null");
+        const isAuthenticated =
+          marker &&
+          (typeof marker.userId === "string" || Number.isInteger(marker.userId)) &&
+          typeof marker.email === "string";
+        if (!demoMode && !isAuthenticated) {
+          window.location.replace("index.html");
+        }
+      } catch (error) {
+        window.location.replace("index.html?storage=blocked");
+      }
+    })();
+  </script>
 
   <style>
     /* ==========================================================================
@@ -247,6 +267,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+    #profile-demo-banner[hidden] {
+      display: none !important;
     }
 
     body.theme-twilight .demo-notice-banner {
@@ -728,7 +751,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Top Demo Banner -->
-  <aside class="demo-notice-banner" role="status" aria-label="Demo status banner">
+  <aside class="demo-notice-banner" id="profile-demo-banner" role="status" aria-label="Demo status banner" hidden>
     <span class="demo-pill" aria-hidden="true">Demo</span>
     <span>Demo: no real account is created. Information stays in your own browser.</span>
   </aside>
@@ -803,6 +826,13 @@
             <option value="10-13">10–13 years</option>
             <option value="14-17">14–17 years</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label for="child-age" class="form-label">
+            <span>Age in years</span>
+            <span class="optional-tag">Optional</span>
+          </label>
+          <input type="number" id="child-age" class="form-input" min="3" max="17" step="1" inputmode="numeric" placeholder="e.g. 7">
         </div>
 
         <!-- OPTIONAL SECTION -->
@@ -938,7 +968,7 @@
           </button>
 
           <!-- Skip Optional & Finish Link -->
-          <button type="button" class="btn-skip-subtle" onclick="handleSkipOptional()">
+          <button type="button" class="btn-skip-subtle" id="btn-skip-optional" onclick="handleSkipOptional()">
             Skip optional details and finish
           </button>
         </div>
@@ -975,6 +1005,23 @@
 
     // Avatar Selection Logic
     let selectedAvatar = '🦁';
+    const profileUrl = new URL(window.location.href);
+    const requestedEditChildId = profileUrl.searchParams.get('edit');
+    let editingChildId = null;
+    if (requestedEditChildId) {
+      try {
+        const authorizedEditChildId = sessionStorage.getItem('autisense_child_edit_authorized');
+        sessionStorage.removeItem('autisense_child_edit_authorized');
+        if (authorizedEditChildId === requestedEditChildId) {
+          editingChildId = requestedEditChildId;
+        } else {
+          window.location.replace('caregiver.html#settings');
+        }
+      } catch (error) {
+        console.warn('[AutiSense Profile] Could not verify profile editing permission:', error);
+        window.location.replace('caregiver.html#settings');
+      }
+    }
     const avatarButtons = document.querySelectorAll('.avatar-btn');
     avatarButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1010,7 +1057,7 @@
 
       let saved = [];
       try {
-        saved = JSON.parse(localStorage.getItem('autisense_children') || '[]');
+        saved = getChildren();
       } catch (e) {
         saved = [];
       }
@@ -1033,6 +1080,7 @@
     function collectCurrentChildData() {
       const name = document.getElementById('child-name').value.trim();
       const ageRange = document.getElementById('child-age-range').value;
+      const ageValue = document.getElementById('child-age').value;
 
       if (!name) {
         showFeedback('Please enter your child\'s first name or nickname.');
@@ -1043,6 +1091,11 @@
       if (!ageRange) {
         showFeedback('Please select an age range for your child.');
         document.getElementById('child-age-range').focus();
+        return null;
+      }
+      if (ageValue && (!Number.isInteger(Number(ageValue)) || Number(ageValue) < 3 || Number(ageValue) > 17)) {
+        showFeedback('Please enter an age from 3 to 17, or leave it blank.');
+        document.getElementById('child-age').focus();
         return null;
       }
 
@@ -1057,8 +1110,10 @@
       const supportNeeds = document.getElementById('child-support-needs').value || null;
 
       const childProfile = {
-        id: 'child_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        id: editingChildId || 'child_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        childId: editingChildId || undefined,
         name,
+        age: ageValue ? Number(ageValue) : null,
         ageRange,
         avatar: selectedAvatar,
         communication,
@@ -1075,10 +1130,19 @@
     // Save a child profile to localStorage array
     function saveChildToStorage(childProfile) {
       const children = getChildren();
-      children.push(childProfile);
-      if (!ensureDefaultRoutine(childProfile.id)) return false;
+      if (editingChildId) {
+        const previous = children.find(child => (child.childId || child.id) === editingChildId);
+        if (!previous) return false;
+        childProfile.childId = editingChildId;
+        const index = children.findIndex(child => (child.childId || child.id) === editingChildId);
+        children[index] = { ...previous, ...childProfile };
+      } else {
+        childProfile.childId = childProfile.id;
+        children.push(childProfile);
+        if (!ensureDefaultRoutine(childProfile.childId)) return false;
+      }
       if (!setChildren(children)) return false;
-      if (children.length === 1 && !setActiveChild(childProfile.id)) return false;
+      if (!editingChildId && children.length === 1 && !setActiveChild(childProfile.childId)) return false;
       return true;
     }
 
@@ -1086,6 +1150,7 @@
     function resetFormFields() {
       document.getElementById('child-name').value = '';
       document.getElementById('child-age-range').selectedIndex = 0;
+      document.getElementById('child-age').value = '';
       document.getElementById('child-communication').selectedIndex = 0;
       document.getElementById('child-interests').value = '';
       document.querySelectorAll('input[name="sensory"]:checked').forEach(cb => cb.checked = false);
@@ -1122,6 +1187,7 @@
       clearFeedback();
       const name = document.getElementById('child-name').value.trim();
       const ageRange = document.getElementById('child-age-range').value;
+      const ageValue = document.getElementById('child-age').value;
 
       if (!name) {
         showFeedback('Please provide at least a first name or nickname before finishing.');
@@ -1134,10 +1200,19 @@
         document.getElementById('child-age-range').focus();
         return;
       }
+      if (ageValue && (!Number.isInteger(Number(ageValue)) || Number(ageValue) < 3 || Number(ageValue) > 17)) {
+        showFeedback('Please enter an age from 3 to 17, or leave it blank.');
+        document.getElementById('child-age').focus();
+        return;
+      }
 
       const minimalChild = {
         id: 'child_' + Date.now(),
+        childId: undefined,
         name,
+        age: ageValue
+          ? Number(ageValue)
+          : null,
         ageRange,
         avatar: selectedAvatar || '🦁',
         communication: null,
@@ -1155,7 +1230,9 @@
       showFeedback('Profile saved! Preparing your dashboard...', 'success');
 
       setTimeout(() => {
-        window.location.href = 'select.html';
+        window.location.href = new URLSearchParams(window.location.search).get('return') === 'caregiver'
+          ? 'caregiver.html#settings'
+          : 'select.html';
       }, 500);
     }
 
@@ -1171,15 +1248,47 @@
         showFeedback('We could not save this profile. Please try again after checking your browser storage.');
         return;
       }
-      showFeedback(`Profile for ${child.name} saved! Taking you to your view selector...`, 'success');
+      showFeedback(editingChildId
+        ? `Profile for ${child.name} updated. Returning to the Caregiver Hub...`
+        : `Profile for ${child.name} saved! Taking you to your view selector...`, 'success');
 
       setTimeout(() => {
-        window.location.href = 'select.html';
+        window.location.href = editingChildId || new URLSearchParams(window.location.search).get('return') === 'caregiver'
+          ? 'caregiver.html#settings'
+          : 'select.html';
       }, 500);
     });
 
     // Initialize on page load
     renderSavedChildrenBanner();
+    window.addEventListener('DOMContentLoaded', () => {
+      if (checkIsDemo()) document.getElementById('profile-demo-banner').hidden = false;
+      renderSavedChildrenBanner();
+      if (editingChildId) {
+        const child = getChildren().find(item => (item.childId || item.id) === editingChildId);
+        if (!child) {
+          window.location.replace('caregiver.html#settings');
+          return;
+        }
+        document.getElementById('profile-title').textContent = `Edit ${child.name}'s profile`;
+        document.getElementById('child-name').value = child.name || '';
+        document.getElementById('child-age-range').value = child.ageRange || '';
+        document.getElementById('child-age').value = child.age || '';
+        document.getElementById('child-communication').value = child.communication || '';
+        document.getElementById('child-interests').value = child.interests || '';
+        document.getElementById('child-calmers').value = child.calmers || '';
+        document.getElementById('child-overwhelmers').value = child.overwhelmers || '';
+        document.getElementById('child-support-needs').value = child.supportNeeds || '';
+        document.querySelectorAll('input[name="sensory"]').forEach(input => {
+          input.checked = Array.isArray(child.sensory) && child.sensory.includes(input.value);
+        });
+        const avatarButton = [...avatarButtons].find(button => button.dataset.avatar === child.avatar);
+        if (avatarButton) avatarButton.click();
+        document.getElementById('btn-save-finish').textContent = 'Save profile changes';
+        document.getElementById('btn-add-another').hidden = true;
+        document.getElementById('btn-skip-optional').hidden = true;
+      }
+    });
   </script>
   <script src="shared.js"></script>
 </body>

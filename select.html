@@ -27,14 +27,19 @@
           const protectedPage =
             path.includes("select.html") ||
             path.includes("app.html") ||
-            path.includes("caregiver.html");
+            path.includes("caregiver.html") ||
+            path.includes("profile.html");
           if (!protectedPage) return;
           const demoMode =
             new URLSearchParams(window.location.search).get("demo") === "1" ||
             sessionStorage.getItem("autisense_demo") === "1";
           if (demoMode) sessionStorage.setItem("autisense_demo", "1");
-          const hasAccount = !!localStorage.getItem("autisense_account");
-          if (!hasAccount && !demoMode) {
+          const marker = JSON.parse(localStorage.getItem("autisense_session") || "null");
+          const isAuthenticated =
+            marker &&
+            (typeof marker.userId === "string" || Number.isInteger(marker.userId)) &&
+            typeof marker.email === "string";
+          if (!isAuthenticated && !demoMode) {
             window.location.replace("index.html");
           }
         } catch (e) {
