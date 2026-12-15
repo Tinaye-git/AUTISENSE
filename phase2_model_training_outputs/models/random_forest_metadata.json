@@ -1,0 +1,10 @@
+{
+  "model_name": "random_forest",
+  "n_estimators": 100,
+  "max_depth": 10,
+  "random_state": 42,
+  "class_weight": "balanced",
+  "training_timestamp": "2026-12-15T12:52:12.026173",
+  "n_samples": 19152,
+  "n_features": 23
+}

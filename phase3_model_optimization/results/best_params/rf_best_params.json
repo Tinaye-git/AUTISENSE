@@ -1,0 +1,15 @@
+{
+  "model_name": "random_forest",
+  "best_params": {
+    "n_estimators": 200,
+    "max_depth": 20,
+    "min_samples_split": 50,
+    "min_samples_leaf": 10,
+    "class_weight": "balanced_subsample",
+    "max_features": "sqrt"
+  },
+  "best_score": 0.2472862565326038,
+  "optimization_metric": "f1",
+  "n_splits": 5,
+  "random_state": 42
+}

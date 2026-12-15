@@ -1,0 +1,282 @@
+2026-12-15 13:03:39,886 - INFO - \u2713 Output directories created
+2026-12-15 13:03:39,886 - INFO - ======================================================================
+2026-12-15 13:03:39,886 - INFO - TRAINING PIPELINE INITIALIZED
+2026-12-15 13:03:39,886 - INFO - ======================================================================
+2026-12-15 13:03:39,887 - INFO - Dataset: Cleaned and model ready dataset/autism_assistive_monitoring_model_ready.csv
+2026-12-15 13:03:39,887 - INFO - Output Directory: phase2_model_training_outputs
+2026-12-15 13:03:39,887 - INFO - Random State: 42
+2026-12-15 13:03:39,893 - INFO - Log File: phase2_model_training_outputs\reports\training_execution.log
+2026-12-15 13:03:39,893 - INFO - ======================================================================
+2026-12-15 13:03:39,893 - INFO - 
+======================================================================
+2026-12-15 13:03:39,893 - INFO - PIPELINE EXECUTION STARTED: 2026-12-15 13:03:39
+2026-12-15 13:03:39,893 - INFO - ======================================================================
+
+2026-12-15 13:03:39,893 - INFO - 
+======================================================================
+2026-12-15 13:03:39,893 - INFO - PHASE 1: DATA LOADING AND VALIDATION
+2026-12-15 13:03:39,893 - INFO - ======================================================================
+
+2026-12-15 13:03:39,893 - INFO - Loading dataset from: Cleaned and model ready dataset/autism_assistive_monitoring_model_ready.csv
+2026-12-15 13:03:39,939 - INFO - Dataset loaded successfully: 24192 rows, 27 columns
+2026-12-15 13:03:39,939 - INFO - Validating dataset structure...
+2026-12-15 13:03:39,946 - INFO - \u2713 Dataset structure validation passed
+2026-12-15 13:03:39,946 - INFO - Checking participant overlap...
+2026-12-15 13:03:39,956 - INFO - Training participants: 19
+2026-12-15 13:03:39,956 - INFO - Testing participants: 5
+2026-12-15 13:03:39,956 - INFO - \u2713 No participant overlap - correct splitting!
+2026-12-15 13:03:39,956 - INFO - ======================================================================
+2026-12-15 13:03:39,956 - INFO - DATASET STATISTICS
+2026-12-15 13:03:39,956 - INFO - ======================================================================
+2026-12-15 13:03:39,956 - INFO - Total observations: 24,192
+2026-12-15 13:03:39,965 - INFO - Training set: 19,152 rows (79.2%)
+2026-12-15 13:03:39,966 - INFO - Testing set: 5,040 rows (20.8%)
+2026-12-15 13:03:39,966 - INFO - Overall positive rate: 3.79%
+2026-12-15 13:03:39,967 - INFO - Training set - Positive: 758 (3.96%), Negative: 18,394 (96.04%)
+2026-12-15 13:03:39,968 - INFO - Testing set - Positive: 158 (3.13%), Negative: 4,882 (96.87%)
+2026-12-15 13:03:39,968 - INFO - ======================================================================
+2026-12-15 13:03:39,980 - INFO - Split data: 19152 training, 5040 testing rows
+2026-12-15 13:03:39,980 - INFO - 
+\u2713 Phase 1 completed successfully
+
+2026-12-15 13:03:39,980 - INFO - 
+======================================================================
+2026-12-15 13:03:39,980 - INFO - PHASE 2: FEATURE PREPROCESSING (LEAKAGE PREVENTION)
+2026-12-15 13:03:39,980 - INFO - ======================================================================
+
+2026-12-15 13:03:39,981 - INFO - Identified 23 feature columns
+2026-12-15 13:03:39,981 - INFO - Features: ['age_years', 'sensory_sensitivity_score', 'baseline_hr_bpm', 'baseline_hrv_rmssd_ms', 'heart_rate_bpm', 'hrv_rmssd_ms', 'skin_temp_c', 'movement_intensity', 'ambient_noise_db', 'ambient_light_lux', 'crowd_density_score', 'sleep_hours_previous_night', 'hour_of_day', 'day_of_week', 'activity_context_Eating', 'activity_context_Learning', 'activity_context_Play', 'activity_context_Resting', 'activity_context_Transit', 'activity_context_Walking', 'hydration_status_High', 'hydration_status_Low', 'hydration_status_Normal']
+2026-12-15 13:03:39,981 - INFO - Preparing features and target...
+2026-12-15 13:03:39,985 - INFO - X_train shape: (19152, 23)
+2026-12-15 13:03:39,985 - INFO - y_train shape: (19152,)
+2026-12-15 13:03:39,986 - INFO - X_test shape: (5040, 23)
+2026-12-15 13:03:39,986 - INFO - y_test shape: (5040,)
+2026-12-15 13:03:39,986 - INFO - Fitting StandardScaler on training data ONLY...
+2026-12-15 13:03:40,028 - INFO - \u2713 Scaler fitted on training data
+2026-12-15 13:03:40,028 - INFO - Training data statistics:
+2026-12-15 13:03:40,028 - INFO -   Mean (first 5 features): [-3.68033831e-16 -3.56161772e-17  6.88579426e-16 -2.93833462e-16
+ -1.78080886e-16]
+2026-12-15 13:03:40,029 - INFO -   Std (first 5 features): [1. 1. 1. 1. 1.]
+2026-12-15 13:03:40,029 - INFO - Transforming features...
+2026-12-15 13:03:40,037 - INFO - Post-scaling statistics:
+2026-12-15 13:03:40,037 - INFO -   Training set mean (first 5): [ 3.32417654e-16 -3.56161772e-17 -2.37441182e-17  5.04562511e-17
+  4.74882363e-17]
+2026-12-15 13:03:40,038 - INFO -   Training set std (first 5): [1. 1. 1. 1. 1.]
+2026-12-15 13:03:40,038 - INFO -   Testing set mean (first 5): [-0.30028434 -1.39333765 -0.49722482  0.09981056 -0.35762657]
+2026-12-15 13:03:40,039 - INFO -   Testing set std (first 5): [1.02203838 0.81148113 0.89592802 0.84628967 0.95480956]
+2026-12-15 13:03:40,039 - INFO - \u2713 Features transformed successfully
+2026-12-15 13:03:40,039 - INFO - \u2713 Data leakage prevented - scaler fitted on training data only
+2026-12-15 13:03:40,044 - INFO - \u2713 Scaler saved to: phase2_model_training_outputs\models\feature_scaler.pkl
+2026-12-15 13:03:40,044 - INFO - 
+\u2713 Phase 2 completed successfully
+2026-12-15 13:03:40,044 - INFO - \u2713 Data leakage prevented - scaler fitted on training data only
+
+2026-12-15 13:03:40,044 - INFO - 
+======================================================================
+2026-12-15 13:03:40,045 - INFO - PHASE 3: MODEL TRAINING
+2026-12-15 13:03:40,045 - INFO - ======================================================================
+
+2026-12-15 13:03:40,045 - INFO - Training Model 1/4: Logistic Regression...
+2026-12-15 13:03:40,045 - INFO - ======================================================================
+2026-12-15 13:03:40,045 - INFO - TRAINING LOGISTIC REGRESSION
+2026-12-15 13:03:40,045 - INFO - ======================================================================
+2026-12-15 13:03:40,045 - INFO - Hyperparameters: {'model_name': 'logistic_regression', 'max_iter': 1000, 'random_state': 42, 'class_weight': 'balanced'}
+2026-12-15 13:03:40,045 - INFO - Training data shape: (19152, 23)
+2026-12-15 13:03:40,045 - INFO - Class distribution: [18394   758]
+2026-12-15 13:03:40,090 - INFO - \u2713 Logistic Regression training completed
+2026-12-15 13:03:40,091 - INFO - ======================================================================
+2026-12-15 13:03:40,096 - INFO - \u2713 Model saved to: phase2_model_training_outputs\models\logistic_regression_model.pkl
+2026-12-15 13:03:40,100 - INFO - \u2713 Metadata saved to: phase2_model_training_outputs\models\logistic_regression_metadata.json
+2026-12-15 13:03:40,100 - INFO - \u2713 Logistic Regression completed
+
+2026-12-15 13:03:40,100 - INFO - Training Model 2/4: Random Forest...
+2026-12-15 13:03:40,101 - INFO - ======================================================================
+2026-12-15 13:03:40,101 - INFO - TRAINING RANDOM FOREST
+2026-12-15 13:03:40,101 - INFO - ======================================================================
+2026-12-15 13:03:40,101 - INFO - Hyperparameters: {'model_name': 'random_forest', 'n_estimators': 100, 'max_depth': 10, 'random_state': 42, 'class_weight': 'balanced'}
+2026-12-15 13:03:40,101 - INFO - Training data shape: (19152, 23)
+2026-12-15 13:03:40,101 - INFO - Class distribution: [18394   758]
+2026-12-15 13:03:41,995 - INFO - \u2713 Random Forest training completed
+2026-12-15 13:03:41,995 - INFO - ======================================================================
+2026-12-15 13:03:42,004 - INFO - Feature importance extracted:
+2026-12-15 13:03:42,004 - INFO - Top 5 features:
+2026-12-15 13:03:42,005 - INFO -   hrv_rmssd_ms: 0.1789
+2026-12-15 13:03:42,005 - INFO -   heart_rate_bpm: 0.1594
+2026-12-15 13:03:42,005 - INFO -   skin_temp_c: 0.0783
+2026-12-15 13:03:42,005 - INFO -   movement_intensity: 0.0783
+2026-12-15 13:03:42,005 - INFO -   ambient_noise_db: 0.0603
+2026-12-15 13:03:42,053 - INFO - \u2713 Model saved to: phase2_model_training_outputs\models\random_forest_model.pkl
+2026-12-15 13:03:42,057 - INFO - \u2713 Metadata saved to: phase2_model_training_outputs\models\random_forest_metadata.json
+2026-12-15 13:03:42,068 - INFO - \u2713 Feature importance saved to: phase2_model_training_outputs\models\random_forest_feature_importance.csv
+2026-12-15 13:03:42,068 - INFO - \u2713 Random Forest completed
+
+2026-12-15 13:03:42,069 - INFO - Training Model 3/4: Decision Tree...
+2026-12-15 13:03:42,069 - INFO - ======================================================================
+2026-12-15 13:03:42,069 - INFO - TRAINING DECISION TREE
+2026-12-15 13:03:42,069 - INFO - ======================================================================
+2026-12-15 13:03:42,069 - INFO - Hyperparameters: {'model_name': 'decision_tree', 'max_depth': 10, 'min_samples_split': 50, 'random_state': 42, 'class_weight': 'balanced'}
+2026-12-15 13:03:42,069 - INFO - Training data shape: (19152, 23)
+2026-12-15 13:03:42,069 - INFO - Class distribution: [18394   758]
+2026-12-15 13:03:42,211 - INFO - \u2713 Decision Tree training completed (actual depth: 10)
+2026-12-15 13:03:42,211 - INFO - ======================================================================
+2026-12-15 13:03:42,218 - INFO - \u2713 Model saved to: phase2_model_training_outputs\models\decision_tree_model.pkl
+2026-12-15 13:03:42,222 - INFO - \u2713 Metadata saved to: phase2_model_training_outputs\models\decision_tree_metadata.json
+2026-12-15 13:03:42,222 - INFO - \u2713 Decision Tree completed
+
+2026-12-15 13:03:42,222 - INFO - Training Model 4/4: K-Nearest Neighbors...
+2026-12-15 13:03:42,222 - INFO - ======================================================================
+2026-12-15 13:03:42,222 - INFO - TRAINING K-NEAREST NEIGHBORS
+2026-12-15 13:03:42,222 - INFO - ======================================================================
+2026-12-15 13:03:42,222 - INFO - Hyperparameters: {'model_name': 'knn', 'n_neighbors': 5, 'metric': 'minkowski', 'class_weight_support': False}
+2026-12-15 13:03:42,223 - INFO - Training data shape: (19152, 23)
+2026-12-15 13:03:42,223 - INFO - Class distribution: [18394   758]
+2026-12-15 13:03:42,223 - INFO - Note: KNN does not support class weights
+2026-12-15 13:03:42,228 - INFO - \u2713 KNN training completed (instances stored)
+2026-12-15 13:03:42,228 - INFO - ======================================================================
+2026-12-15 13:03:42,238 - INFO - \u2713 Model saved to: phase2_model_training_outputs\models\knn_model.pkl
+2026-12-15 13:03:42,242 - INFO - \u2713 Metadata saved to: phase2_model_training_outputs\models\knn_metadata.json
+2026-12-15 13:03:42,242 - INFO - \u2713 K-Nearest Neighbors completed
+
+2026-12-15 13:03:42,242 - INFO - \u2713 Phase 3 completed successfully - All 4 models trained
+
+2026-12-15 13:03:42,242 - INFO - 
+======================================================================
+2026-12-15 13:03:42,242 - INFO - PHASE 4: MODEL EVALUATION
+2026-12-15 13:03:42,242 - INFO - ======================================================================
+
+2026-12-15 13:03:42,242 - INFO - Evaluating logistic_regression...
+2026-12-15 13:03:42,244 - INFO - Computing metrics for logistic_regression...
+2026-12-15 13:03:42,267 - INFO -   Accuracy: 0.7998
+2026-12-15 13:03:42,267 - INFO -   Precision (class 1): 0.0905
+2026-12-15 13:03:42,267 - INFO -   Recall (class 1): 0.5949
+2026-12-15 13:03:42,267 - INFO -   F1 (class 1): 0.1571
+2026-12-15 13:03:42,267 - INFO -   ROC-AUC: 0.7527
+2026-12-15 13:03:42,267 - INFO -   PR-AUC: 0.3155
+2026-12-15 13:03:42,271 - INFO - \u2713 Metrics saved to: phase2_model_training_outputs\metrics\logistic_regression_metrics.json
+2026-12-15 13:03:43,004 - INFO - \u2713 Confusion matrix saved to: phase2_model_training_outputs\visualizations\confusion_matrices\logistic_regression_confusion_matrix.png
+2026-12-15 13:03:43,005 - INFO - \u2713 logistic_regression evaluation completed
+
+2026-12-15 13:03:43,005 - INFO - Evaluating random_forest...
+2026-12-15 13:03:43,205 - INFO - Computing metrics for random_forest...
+2026-12-15 13:03:43,291 - INFO -   Accuracy: 0.9673
+2026-12-15 13:03:43,291 - INFO -   Precision (class 1): 0.4186
+2026-12-15 13:03:43,291 - INFO -   Recall (class 1): 0.1139
+2026-12-15 13:03:43,292 - INFO -   F1 (class 1): 0.1791
+2026-12-15 13:03:43,293 - INFO -   ROC-AUC: 0.7155
+2026-12-15 13:03:43,293 - INFO -   PR-AUC: 0.1859
+2026-12-15 13:03:43,303 - INFO - \u2713 Metrics saved to: phase2_model_training_outputs\metrics\random_forest_metrics.json
+2026-12-15 13:03:43,938 - INFO - \u2713 Confusion matrix saved to: phase2_model_training_outputs\visualizations\confusion_matrices\random_forest_confusion_matrix.png
+2026-12-15 13:03:43,938 - INFO - \u2713 random_forest evaluation completed
+
+2026-12-15 13:03:43,938 - INFO - Evaluating decision_tree...
+2026-12-15 13:03:43,940 - INFO - Computing metrics for decision_tree...
+2026-12-15 13:03:43,963 - INFO -   Accuracy: 0.7899
+2026-12-15 13:03:43,963 - INFO -   Precision (class 1): 0.0630
+2026-12-15 13:03:43,963 - INFO -   Recall (class 1): 0.4114
+2026-12-15 13:03:43,963 - INFO -   F1 (class 1): 0.1093
+2026-12-15 13:03:43,963 - INFO -   ROC-AUC: 0.6305
+2026-12-15 13:03:43,964 - INFO -   PR-AUC: 0.1173
+2026-12-15 13:03:43,967 - INFO - \u2713 Metrics saved to: phase2_model_training_outputs\metrics\decision_tree_metrics.json
+2026-12-15 13:03:44,496 - INFO - \u2713 Confusion matrix saved to: phase2_model_training_outputs\visualizations\confusion_matrices\decision_tree_confusion_matrix.png
+2026-12-15 13:03:44,497 - INFO - \u2713 decision_tree evaluation completed
+
+2026-12-15 13:03:44,497 - INFO - Evaluating knn...
+2026-12-15 13:03:45,217 - INFO - Computing metrics for knn...
+2026-12-15 13:03:45,247 - INFO -   Accuracy: 0.9683
+2026-12-15 13:03:45,248 - INFO -   Precision (class 1): 0.0000
+2026-12-15 13:03:45,248 - INFO -   Recall (class 1): 0.0000
+2026-12-15 13:03:45,248 - INFO -   F1 (class 1): 0.0000
+2026-12-15 13:03:45,248 - INFO -   ROC-AUC: 0.5554
+2026-12-15 13:03:45,248 - INFO -   PR-AUC: 0.0392
+2026-12-15 13:03:45,252 - INFO - \u2713 Metrics saved to: phase2_model_training_outputs\metrics\knn_metrics.json
+2026-12-15 13:03:45,762 - INFO - \u2713 Confusion matrix saved to: phase2_model_training_outputs\visualizations\confusion_matrices\knn_confusion_matrix.png
+2026-12-15 13:03:45,762 - INFO - \u2713 knn evaluation completed
+
+2026-12-15 13:03:45,762 - INFO - Generating combined visualizations...
+2026-12-15 13:03:48,017 - INFO - \u2713 Combined confusion matrices saved to: phase2_model_training_outputs\visualizations\confusion_matrices\all_models_confusion_matrices.png
+2026-12-15 13:03:48,704 - INFO - \u2713 ROC curves saved to: phase2_model_training_outputs\visualizations\roc_curves\roc_curves_comparison.png
+2026-12-15 13:03:49,463 - INFO - \u2713 PR curves saved to: phase2_model_training_outputs\visualizations\pr_curves\precision_recall_curves_comparison.png
+2026-12-15 13:03:50,331 - INFO - \u2713 Feature importance plot saved to: phase2_model_training_outputs\visualizations\feature_importance\random_forest_feature_importance.png
+2026-12-15 13:03:50,332 - INFO - 
+\u2713 Phase 4 completed successfully - All evaluations and visualizations generated
+
+2026-12-15 13:03:50,332 - INFO - 
+======================================================================
+2026-12-15 13:03:50,332 - INFO - PHASE 5: REPORT GENERATION
+2026-12-15 13:03:50,332 - INFO - ======================================================================
+
+2026-12-15 13:03:50,364 - INFO - \u2713 Comparison report saved to: phase2_model_training_outputs\reports\model_comparison_report.md
+2026-12-15 13:03:50,368 - INFO - 
+\u2713 Phase 5 completed successfully - Reports generated
+
+2026-12-15 13:03:50,368 - INFO - 
+======================================================================
+2026-12-15 13:03:50,368 - INFO - PIPELINE EXECUTION COMPLETED: 2026-12-15 13:03:50
+2026-12-15 13:03:50,368 - INFO - Total Duration: 10.47 seconds (0.17 minutes)
+2026-12-15 13:03:50,368 - INFO - ======================================================================
+
+2026-12-15 13:03:50,368 - ERROR - 
+======================================================================
+2026-12-15 13:03:50,368 - ERROR - PIPELINE EXECUTION FAILED
+2026-12-15 13:03:50,368 - ERROR - ======================================================================
+2026-12-15 13:03:50,368 - ERROR - Error: 'charmap' codec can't encode character '\u2713' in position 2: character maps to <undefined>
+2026-12-15 13:03:50,370 - ERROR - Traceback:
+Traceback (most recent call last):
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 122, in run
+    self._print_completion_summary()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 332, in _print_completion_summary
+    print("  \u2713 4 trained models (.pkl)")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 2: character maps to <undefined>
+
+
+======================================================================
+AUTISM ASSISTIVE MONITORING SYSTEM
+ML Model Training Pipeline
+======================================================================
+
+
+======================================================================
+MODEL COMPARISON SUMMARY
+======================================================================
+              Model  Accuracy  Precision (Class 1)  Recall (Class 1)  F1-Score (Class 1)  ROC-AUC  PR-AUC  Combined_Score
+Logistic Regression    0.7998               0.0905            0.5949              0.1571   0.7527  0.3155          0.2363
+      Random Forest    0.9673               0.4186            0.1139              0.1791   0.7155  0.1859          0.1825
+      Decision Tree    0.7899               0.0630            0.4114              0.1093   0.6305  0.1173          0.1133
+                Knn    0.9683               0.0000            0.0000              0.0000   0.5554  0.0392          0.0196
+======================================================================
+
+======================================================================
+TRAINING PIPELINE COMPLETED SUCCESSFULLY
+======================================================================
+
+Output Directories:
+  Models:          phase2_model_training_outputs\models
+  Metrics:         phase2_model_training_outputs\metrics
+  Visualizations:  phase2_model_training_outputs\visualizations
+  Reports:         phase2_model_training_outputs\reports
+
+Log File: phase2_model_training_outputs\reports\training_execution.log
+
+Artifacts Generated:
+Traceback (most recent call last):
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 367, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 363, in main
+    pipeline.run()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 122, in run
+    self._print_completion_summary()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\hp\Documents\projects\Autism-project\src\train_all.py", line 332, in _print_completion_summary
+    print("  \u2713 4 trained models (.pkl)")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 2: character maps to <undefined>

@@ -1,0 +1,20 @@
+{
+  "model_name": "random_forest",
+  "accuracy": 0.9672619047619048,
+  "precision_class_0": 0.9719831899139484,
+  "recall_class_0": 0.9948791478902089,
+  "f1_class_0": 0.9832979046462192,
+  "precision_class_1": 0.4186046511627907,
+  "recall_class_1": 0.11392405063291139,
+  "f1_class_1": 0.1791044776119403,
+  "roc_auc": 0.7155087923086096,
+  "pr_auc": 0.18593011799752168,
+  "confusion_matrix": {
+    "tn": 4857,
+    "fp": 25,
+    "fn": 140,
+    "tp": 18
+  },
+  "support_class_0": 4882,
+  "support_class_1": 158
+}
