@@ -6,7 +6,7 @@ remain in the browser's localStorage.
 
 ## Windows setup in 6 steps
 
-1. Open PowerShell in the `backend` folder and create a virtual environment:
+1. Open PowerShell in `app\backend` and create a virtual environment:
    `py -m venv .venv`
 2. Activate it and install dependencies:
    `.\.venv\Scripts\Activate.ps1`
@@ -31,7 +31,7 @@ remain in the browser's localStorage.
 5. Start the backend on port 5000:
    `python app.py`
 6. In a second PowerShell window, start the frontend on port 5500 from the
-   project root with `py -m http.server 5500`, then open
+   `app` folder with `py -m http.server 5500`, then open
    `http://127.0.0.1:5500/signup.html`. Create an account, verify using the
    email or console link, and log in. With SMTP unset, copy the printed
    verification/reset link into the browser.
@@ -106,18 +106,19 @@ is a secure context for camera and microphone access. For two physical devices,
 serve the front end over HTTPS (for example with ngrok) or deploy it. Some
 mobile or college networks may need a TURN server.
 
-From the project root, start the Flask service in one PowerShell window:
+From the repository root, start the Flask service in one PowerShell window:
 
 ```powershell
-py -m venv backend\.venv
-backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
-backend\.venv\Scripts\python.exe backend\app.py
+py -m venv app\backend\.venv
+app\backend\.venv\Scripts\python.exe -m pip install -r app\backend\requirements.txt
+if (-not (Test-Path app\backend\.env)) { Copy-Item app\backend\.env.example app\backend\.env }
+app\backend\.venv\Scripts\python.exe app\backend\app.py
 ```
 
 In another PowerShell window, serve the front end:
 
 ```powershell
+Set-Location app
 py -m http.server 5500 --bind 0.0.0.0
 ```
 

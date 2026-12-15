@@ -264,7 +264,7 @@ async function resetDemoData() {
       : 'Some AutiSense data could not be cleared from this browser.',
     backendReset
       ? 'Demo backend accounts have also been deleted.'
-      : 'Backend accounts were not cleared. To enable demo resets, set ENABLE_DEMO_RESET=true in backend/.env and restart Flask.'
+      : 'Backend accounts were not cleared. To enable demo resets, set ENABLE_DEMO_RESET=true in app/backend/.env and restart Flask.'
   ].join('\n\n');
   window.alert(resultMessage);
   window.location.replace('index.html');

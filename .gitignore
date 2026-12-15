@@ -1,23 +1,20 @@
 
+# Local secrets and app database
 .env
-backend/.env
-backend/accounts.db
-backend/accounts.db-shm
-backend/accounts.db-wal
-backend/.venv/
-__pycache__/
-*.py[cod]
+**/.env
+**/accounts.db
+**/accounts.db-shm
+**/accounts.db-wal
+**/.venv/
 
 # Python environments
-.venv/
-.venv-1/
-.venv-compat/
-__pycache__/
+**/.venv-*/
+**/__pycache__/
 *.py[cod]
 
-# Node and website build output
-website/node_modules/
-website/dist/
+# Node and generated build output
+**/node_modules/
+**/dist/
 
 # Dataset privacy: keep private/participant-level data out of source control
 *.csv
@@ -26,8 +23,8 @@ website/dist/
 *.parquet
 
 # Keep aggregate experimental result files in version control
-!phase2_model_training_outputs/models/random_forest_feature_importance.csv
-!phase3_model_optimization/results/**/*.csv
+!machine-learning/phase2_model_training_outputs/models/random_forest_feature_importance.csv
+!machine-learning/phase3_model_optimization/results/**/*.csv
 
 # Serialized model and archive artifacts
 *.pkl
@@ -36,6 +33,5 @@ website/dist/
 
 # Local logs and editor state
 *.log
-.vscode/
 .idea/
 
